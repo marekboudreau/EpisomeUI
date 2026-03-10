@@ -1,0 +1,14 @@
+{
+  "name": "episome-ui",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^40.8.0"
+  },
+  "dependencies": {
+    "wait-on": "^9.0.4"
+  }
+}

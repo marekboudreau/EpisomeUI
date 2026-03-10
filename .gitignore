@@ -1,0 +1,31 @@
+# --- General ---
+.DS_Store
+*.log
+.vscode/
+.idea/
+/node_modules
+/__pycache__
+
+
+# --- Backend (FastAPI / Python) ---
+backend/.venv/
+backend/__pycache__/
+backend/*.py[cod]
+backend/.env
+backend/.pytest_cache/
+
+# --- Frontend (Vue / TypeScript) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Build files
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# TypeScript
+frontend/*.tsbuildinfo
