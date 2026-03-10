@@ -9,10 +9,7 @@ let vueProcess = null;
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
-    height: 800,
-    webPreferences: {
-      nodeIntegration: true // pour le debug, a enlever plus tard
-    }
+    height: 800
   });
 
   vueProcess = spawn('npm', ['run', 'dev'], {
@@ -23,16 +20,6 @@ function createWindow() {
   const pythonPath = path.join(__dirname, 'backend', '.venv', 'bin', 'python3');
   const scriptPath = path.join(__dirname, 'backend', 'main.py');
   pythonProcess = spawn(pythonPath, [scriptPath]);
-
-    //debug
-  vueProcess.stderr.on('data', (data) => {
-    console.error(`Erreur Vue: ${data}`);
-  });
-  pythonProcess.stderr.on('data', (data) => {
-    console.error(`Erreur Python: ${data}`);
-  });
-  //debug-fin
-
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     console.log("Port détecté, chargement de la fenêtre...");
