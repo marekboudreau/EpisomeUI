@@ -1,4 +1,4 @@
-import Homepage from '@/pages/Homepage.vue'
+import Homepage from '../pages/Homepage.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({

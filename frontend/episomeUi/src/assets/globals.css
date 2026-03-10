@@ -1,0 +1,21 @@
+:root{
+    --background-color: #F1F1F1;
+    --primary-color: #00B6FF;
+}
+
+[data-theme='dark'] {
+    --background-color: #121212
+}
+
+/*style global*/
+body {
+  margin: 0;
+  height: 100vh;
+  background-color: var(--background-color);
+  overflow: hidden; 
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
