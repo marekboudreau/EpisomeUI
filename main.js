@@ -12,6 +12,8 @@ function createWindow() {
     height: 800
   });
 
+  win.setMenuBarVisibility(false);
+
   vueProcess = spawn('npm', ['run', 'dev'], {
     cwd: path.join(__dirname, 'frontend', 'episomeUi'),
     shell: true
