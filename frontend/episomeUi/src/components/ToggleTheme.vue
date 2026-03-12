@@ -20,7 +20,7 @@
 
 <template>
     <button @click="toggleTheme" class="theme-toggle">
-        <Transition name="slide" mode="in-out">
+        <Transition name="slide" mode="out-in">
             <Sun v-if="isDark" :size="40" :stroke-width="1.5" :key="'sun'"/>
             <Moon v-else :size="40" :stroke-width="1.5" :key="'moon'"/>
         </Transition>

@@ -24,11 +24,10 @@ function createWindow() {
   pythonProcess = spawn(pythonPath, [scriptPath]);
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
-    console.log("Port détecté, chargement de la fenêtre...");
     win.loadURL('http://127.0.0.1:5173'); 
+    win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
-
 app.whenReady().then(createWindow);
 
 app.on('window-all-closed', () => {
