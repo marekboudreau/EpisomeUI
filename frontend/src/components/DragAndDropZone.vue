@@ -9,8 +9,11 @@ const handleDrop = (event) => {
 
     const file = event.dataTransfer.files[0]
     const fileExtension = file.name.split('.').pop().toLowerCase();
+    
+    const filePath = window.electronAPI.getFilePath(file);
+
     if(allowedFileExtensions.includes(fileExtension)){
-        console.log(file.name)
+        console.log(filePath)
         //envoie au backend pour algorithme
     }
 }

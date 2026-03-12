@@ -9,13 +9,18 @@ let vueProcess = null;
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
-    height: 800
+    height: 800,
+    webPreferences: {
+      sandbox: false,
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true, 
+      nodeIntegration: false 
+    }
   });
 
   win.setMenuBarVisibility(false);
 
-  vueProcess = spawn('npm', ['run', 'dev'], {
-    cwd: path.join(__dirname, 'frontend', 'episomeUi'),
+  vueProcess = spawn('npx', ['vite', 'frontend', '--config', 'frontend/vite.config.ts'], {
     shell: true
   });
 

@@ -1,6 +1,6 @@
 <script setup>
 import ToggleTheme from '@/components/ToggleTheme.vue';
-import dragAndDropZone from '@/components/dragAndDropZone.vue';
+import dragAndDropZone from '@/components/DragAndDropZone.vue';
 </script>
 
 <template>
