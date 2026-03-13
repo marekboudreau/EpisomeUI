@@ -1,5 +1,6 @@
-const { contextBridge, webUtils } = require('electron');
-
+const { contextBridge, ipcRenderer, webUtils} = require('electron');
+ 
 contextBridge.exposeInMainWorld('electronAPI', {
-    getFilePath: (file) => webUtils.getPathForFile(file)
+   getGenesFromFile: (filePath) => ipcRenderer.invoke('geneReaderService:getGenesFromFile', filePath),
+   getFilePath: (file) => webUtils.getPathForFile(file)
 });

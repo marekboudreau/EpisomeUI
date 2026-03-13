@@ -1,8 +1,11 @@
 <script setup>
 import { ref } from 'vue';
+import geneReaderService from '@/services/geneReaderService';
+import { useRouter } from 'vue-router';
 
 const isFileOverDropZone = ref(false);
 const allowedFileExtensions = ['gbk', 'gff', 'gtf', 'gbff', 'gff3']
+const router = useRouter()
 
 const handleDrop = (event) => {
     isFileOverDropZone.value = false;
@@ -11,10 +14,9 @@ const handleDrop = (event) => {
     const fileExtension = file.name.split('.').pop().toLowerCase();
     
     const filePath = window.electronAPI.getFilePath(file);
-
     if(allowedFileExtensions.includes(fileExtension)){
-        console.log(filePath)
-        //envoie au backend pour algorithme
+        window.electronAPI.getGenesFromFile(filePath)
+        router.push("/result")
     }
 }
 </script>

@@ -1,4 +1,5 @@
 import Homepage from '../pages/Homepage.vue'
+import AnalysisResult from '../pages/AnalysisResult.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -8,6 +9,11 @@ const router = createRouter({
     path: '/',      
     name: 'home',     
     component: Homepage
+    },
+    {
+      path: '/result',
+      name: 'analysis result',
+      component: AnalysisResult
     }
   ],
 })

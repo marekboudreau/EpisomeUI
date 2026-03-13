@@ -4,11 +4,17 @@ import dragAndDropZone from '@/components/DragAndDropZone.vue';
 </script>
 
 <template>
-    <ToggleTheme class="toggleTheme"/>
-    <dragAndDropZone/>
+    <div class="container">
+        <ToggleTheme class="toggleTheme"/>
+        <dragAndDropZone/>
+    </div>
 </template>
 
 <style>
+.container{
+    width: 100%;
+    height: 100%;
+}
 .toggleTheme{
     position: absolute;
     top: 10px;
