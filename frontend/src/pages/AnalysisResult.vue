@@ -4,9 +4,11 @@ import GeneArrow from '../components/GeneArrow.vue';
 import {geneReaderService} from '@/services/geneReaderService';
 import type { Gene } from '@/types/geneType';
 
+const zoom = ref(5000)
 const min = ref(0);
-const max = ref(5000);
-const numberOfTicks = 10;
+const max = ref(zoom.value);
+
+const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
     geneReaderService.init();
@@ -15,14 +17,20 @@ onMounted(() => {
 function getArrowPose(firstNucleoid: number): number{
     const range = max.value - min.value;
 
-    return (firstNucleoid * 100) / range
+    return ((firstNucleoid - min.value) * 100) / range;
 }
 
-const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
+const handleHorizontalScroll = (event: WheelEvent) => {
+    event.preventDefault();
+    const newMin = Math.max(0, min.value + event.deltaY);
+
+    min.value = newMin;
+    max.value = newMin + zoom.value;
+};
 </script>
 
 <template>
-    <div class="container">
+    <div class="container" @wheel="handleHorizontalScroll">
         <div class="viewer-area">
             <div class="arrow-container">
                 <div v-for="gene in genes" :style="{left: getArrowPose(gene.firstNucleoid) + '%'}">
@@ -33,8 +41,8 @@ const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value)
             <div class="scale-line-wrapper">
                 <div class="line"></div>
                 <div class="ticks-wrapper">
-                    <div v-for="i in (numberOfTicks +1)" :key="i" class="tick">
-                        <p>{{ Math.round((max/numberOfTicks) * (i - 1)) }}</p>
+                    <div v-for="gene in genes" :key="gene.firstNucleoid" class="tick" :style="{ left: getArrowPose(gene.firstNucleoid) + '%' }">
+                        <p>{{ gene.firstNucleoid }}</p>
                     </div>
                 </div>
             </div>
@@ -84,17 +92,17 @@ const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value)
     background-color: var(--scale-line-color); 
 }
 .ticks-wrapper {
-    display: flex;
-    justify-content: space-between;
+    position: relative;
     width: 100%;
     z-index: 1;
+    height: 30px;
 }
 .tick {
   width: 2px;
   height: 16px;  
   bottom: 6px;
   background-color: #333;
-  position: relative;
+  position: absolute;
 }
 .tick p {
     position: absolute;

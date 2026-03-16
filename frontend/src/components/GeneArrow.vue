@@ -14,7 +14,7 @@ const width = ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100
 
 <template>
   <svg 
-    :style="{ width: width, transform: isComplement ? 'scaleX(-1)' : 'none', translate: isComplement ? '0 80px' : '0 -100px'}"
+    :style="{ width: width, transform: isComplement ? 'scaleX(-1)' : 'none', translate: isComplement ? '0 70px' : '0 -90px'}"
     height="50" 
     viewBox="0 0 100 20"
     fill="none" 
