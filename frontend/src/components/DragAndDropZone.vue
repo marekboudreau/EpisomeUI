@@ -1,6 +1,6 @@
 <script setup>
+import { geneReaderService } from '@/services/geneReaderService';
 import { ref } from 'vue';
-import geneReaderService from '@/services/geneReaderService';
 import { useRouter } from 'vue-router';
 
 const isFileOverDropZone = ref(false);
@@ -15,7 +15,7 @@ const handleDrop = (event) => {
     
     const filePath = window.electronAPI.getFilePath(file);
     if(allowedFileExtensions.includes(fileExtension)){
-        window.electronAPI.getGenesFromFile(filePath)
+        geneReaderService.start(filePath)
         router.push("/result")
     }
 }

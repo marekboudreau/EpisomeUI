@@ -2,7 +2,10 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const waitOn = require('wait-on');
-import geneReaderService from './frontend/src/services/geneReaderService.ts';
+const fs = require('fs');
+const readline = require('readline');
+
+import {geneReaderService} from './frontend/src/services/geneReaderService.ts';
 
 let pythonProcess = null;
 let vueProcess = null;
@@ -26,9 +29,29 @@ function createWindow() {
     shell: true
   });
 
-  ipcMain.handle("geneReaderService:getGenesFromFile", async (event, filePath) => {
-    const result = await geneReaderService.getGenesFromFile(filePath);
-    return result;
+  ipcMain.on('start-parsing', (event, filePath) => {
+    const rl = readline.createInterface({
+      input: fs.createReadStream(filePath),
+      crlfDelay: Infinity
+    })
+
+    let batch = [] 
+
+    rl.on('line', (line) => {
+      const gene = geneReaderService.parseLine(line);
+      if(gene) {
+        batch.push(gene);
+        if(batch.length >= 100){
+          event.reply('genes-batch', batch);
+          batch = []
+        }
+      }
+    })
+
+    rl.on('close', () => {
+        if (batch.length > 0) event.reply('genes-batch', batch);
+        event.reply('parsing-finished');
+    });
   })
 
   const pythonPath = path.join(__dirname, 'backend', '.venv', 'bin', 'python3');

@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer, webUtils} = require('electron');
  
 contextBridge.exposeInMainWorld('electronAPI', {
-   getGenesFromFile: (filePath) => ipcRenderer.invoke('geneReaderService:getGenesFromFile', filePath),
-   getFilePath: (file) => webUtils.getPathForFile(file)
+   sendStartParsing: (path) => ipcRenderer.send('start-parsing', path),
+   onNewBatch: (callback) => ipcRenderer.on('genes-batch', (event, data) => callback(data)),
+   onParsingState: (callback) => ipcRenderer.on('parsing-status', (event, data) => callback(data)),
+   getFilePath: (file) => webUtils.getPathForFile(file),
 });
