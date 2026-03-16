@@ -62,6 +62,8 @@ const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value)
     position: relative;
     height: 100%;
     width: 100%;
+    top: 50%; 
+    transform: translateY(-50%);
 }
 .arrow-container > div {
     position: absolute;
