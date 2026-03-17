@@ -18,7 +18,7 @@ const width = computed(() => {
 
 <template>
   <svg 
-    :style="{ width: width, transform: isComplement ? 'scaleX(-1)' : 'none', translate: isComplement ? '0 70px' : '0 -90px'}"
+    :style="{ width: width, transform: isComplement ? 'scaleX(-1) translateY(-50%)' : 'translateY(-50%)', translate: isComplement ? '0 80px' : '0 -80px'}"
     height="50" 
     viewBox="0 0 100 20"
     fill="none" 
