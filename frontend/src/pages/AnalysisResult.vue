@@ -4,63 +4,22 @@ import GeneArrow from '../components/GeneArrow.vue';
 import {geneReaderService} from '@/services/geneReaderService';
 import type { Gene } from '@/types/geneType';
 import ScaleBar from '@/components/ScaleBar.vue';
+import { useNavigation } from '../composable/useNavigation';
+import { getArrowPose } from '@/utils/coordinateMapper';
 
-const zoom = ref(5000)
-const min = ref(0);
-const max = ref(zoom.value);
-const isCtrlPressed = ref(false)
-
+const { min, max, handleHorizontalScroll, isCtrlPressed } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
     geneReaderService.init();
-
-    window.addEventListener('keydown', handleKey);
-    window.addEventListener('keyup', handleKey);
 });
-onUnmounted(() => {
-    window.removeEventListener('keydown', handleKey);
-    window.removeEventListener('keyup', handleKey);
-});
-
-function getArrowPose(firstNucleoid: number): number{
-    const range = max.value - min.value;
-
-    return ((firstNucleoid - min.value) * 100) / range;
-}
-
-const handleKey = (event: KeyboardEvent) => {
-  isCtrlPressed.value = event.ctrlKey;
-};
-
-const handleHorizontalScroll = (event: WheelEvent) => {
-    if(isCtrlPressed.value){
-        //zoom
-        const screenZone = (event.currentTarget as HTMLElement).getBoundingClientRect();
-        const mousePercent = (event.clientX - screenZone.left) / screenZone.width
-        const mousePose = min.value + (mousePercent * (max.value - min.value));
-
-        zoom.value = Math.max(100, zoom.value + event.deltaY * 2);
-
-        min.value = mousePose - (zoom.value * mousePercent);
-        max.value = min.value + zoom.value;
-    }
-    else{
-        //scroll gauche/droite
-        event.preventDefault();
-        const newMin = Math.max(0, min.value + event.deltaY);
-
-        min.value = newMin;
-        max.value = newMin + zoom.value;
-    }
-};
 </script>
 
 <template>
     <div class="container" @wheel="handleHorizontalScroll">
         <div class="viewer-area">
             <div class="arrow-container">
-                <div v-for="gene in genes" :style="{left: getArrowPose(gene.firstNucleoid) + '%'}">
+                <div v-for="gene in genes" :style="{left: getArrowPose(gene.firstNucleoid, min, max) + '%'}">
                     <GeneArrow :gene="gene" :range-max="max" :range-min="min"/>
                 </div>  
             </div>

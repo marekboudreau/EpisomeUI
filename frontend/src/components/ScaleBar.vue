@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Gene } from '@/types/geneType';
+import { getArrowPose } from '@/utils/coordinateMapper';
 
 const props = defineProps<{
   genes: Gene[],
@@ -7,18 +8,13 @@ const props = defineProps<{
   max: number
 }>();
 
-function getArrowPose(firstNucleoid: number): number{
-    const range = props.max - props.min;
-
-    return ((firstNucleoid - props.min) * 100) / range;
-}
 </script>
 
 <template>
     <div class="scale-line-wrapper">
         <div class="line"></div>
         <div class="ticks-wrapper">
-            <div v-for="gene in genes" :key="gene.firstNucleoid" class="tick" :style="{ left: getArrowPose(gene.firstNucleoid) + '%' }" :class="gene.isComplement ? 'tick-bottom' : 'tick-top'">
+            <div v-for="gene in genes" :key="gene.firstNucleoid" class="tick" :style="{ left: getArrowPose(gene.firstNucleoid, min, max) + '%' }" :class="gene.isComplement ? 'tick-bottom' : 'tick-top'">
                 <p>{{ gene.firstNucleoid }}</p>
             </div>
         </div>
