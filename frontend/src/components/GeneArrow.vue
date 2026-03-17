@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Gene } from '@/types/geneType';
+import { computed } from 'vue';
 
 const props = defineProps<{
   gene: Gene
@@ -8,8 +9,11 @@ const props = defineProps<{
 }>();
 
 const isComplement = props.gene.isComplement;
-const range = props.rangeMax - props.rangeMin;
-const width = ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
+
+const width = computed(() => {
+  const range = props.rangeMax - props.rangeMin;
+  return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
+})
 </script>
 
 <template>

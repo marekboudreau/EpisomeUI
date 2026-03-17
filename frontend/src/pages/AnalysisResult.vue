@@ -21,11 +21,25 @@ function getArrowPose(firstNucleoid: number): number{
 }
 
 const handleHorizontalScroll = (event: WheelEvent) => {
-    event.preventDefault();
-    const newMin = Math.max(0, min.value + event.deltaY);
+    if(event.ctrlKey){
+        //zoom
+        const screenZone = (event.currentTarget as HTMLElement).getBoundingClientRect();
+        const mousePercent = (event.clientX - screenZone.left) / screenZone.width
+        const mousePose = min.value + (mousePercent * (max.value - min.value));
 
-    min.value = newMin;
-    max.value = newMin + zoom.value;
+        zoom.value = Math.max(100, zoom.value + event.deltaY * 2);
+
+        min.value = mousePose - (zoom.value * mousePercent);
+        max.value = min.value + zoom.value;
+    }
+    else{
+        //scroll gauche/droite
+        event.preventDefault();
+        const newMin = Math.max(0, min.value + event.deltaY);
+
+        min.value = newMin;
+        max.value = newMin + zoom.value;
+    }
 };
 </script>
 
@@ -47,6 +61,7 @@ const handleHorizontalScroll = (event: WheelEvent) => {
                 </div>
             </div>
         </div>
+        <kbd class="ctrlBtnIcon">Ctrl</kbd>
     </div>
 </template>
 
@@ -108,5 +123,11 @@ const handleHorizontalScroll = (event: WheelEvent) => {
     position: absolute;
     transform: translateX(-50%);
     top: 7px;
+}
+.ctrlBtnIcon {
+    position: fixed;   
+    bottom: 20px;   
+    left: 20px;        
+    z-index: 100;
 }
 </style>
