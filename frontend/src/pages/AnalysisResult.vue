@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, type ComputedRef, onMounted, ref } from 'vue';
+import { computed, type ComputedRef, onMounted, onUnmounted, ref } from 'vue';
 import GeneArrow from '../components/GeneArrow.vue';
 import {geneReaderService} from '@/services/geneReaderService';
 import type { Gene } from '@/types/geneType';
+import ScaleBar from '@/components/ScaleBar.vue';
 
 const zoom = ref(5000)
 const min = ref(0);
@@ -14,9 +15,12 @@ const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value)
 onMounted(() => {
     geneReaderService.init();
 
-    //lecture pour le ctrl por zoomer
     window.addEventListener('keydown', handleKey);
     window.addEventListener('keyup', handleKey);
+});
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleKey);
+    window.removeEventListener('keyup', handleKey);
 });
 
 function getArrowPose(firstNucleoid: number): number{
@@ -61,14 +65,7 @@ const handleHorizontalScroll = (event: WheelEvent) => {
                 </div>  
             </div>
 
-            <div class="scale-line-wrapper">
-                <div class="line"></div>
-                <div class="ticks-wrapper">
-                    <div v-for="gene in genes" :key="gene.firstNucleoid" class="tick" :style="{ left: getArrowPose(gene.firstNucleoid) + '%' }" :class="gene.isComplement ? 'tick-bottom' : 'tick-top'">
-                        <p>{{ gene.firstNucleoid }}</p>
-                    </div>
-                </div>
-            </div>
+            <ScaleBar :genes="genes", :min="min" :max="max"/>
         </div>
 
         <div class="zoom-helper" v-if="!isCtrlPressed">
@@ -103,48 +100,6 @@ const handleHorizontalScroll = (event: WheelEvent) => {
 }
 .arrow-container > div {
     position: absolute;
-}
-
-/*scaleLine*/
-.scale-line-wrapper{
-    position: absolute;
-    width: 100%;
-    justify-content: center;
-    display: flex;
-    top: 50%;
-    transform: translateY(-50%);
-}
-.line {
-    position: absolute;
-    width: 115%;             
-    height: 2px;           
-    background-color: var(--scale-line-color); 
-    top: 0;
-}
-.ticks-wrapper {
-    position: relative;
-    width: 100%;
-    z-index: 1;
-}
-.tick {
-  width: 2px;
-  height: 20px;  
-  background-color: #333;
-  position: absolute;
-
-  top: 50%;
-  transform: translateY(-50%);
-}
-.tick p {
-    position: absolute;
-    transform: translateX(-50%);
-}
-
-.tick-top p{
-    bottom: 12px
-}
-.tick-bottom p{
-    top: 12px
 }
 
 /*Annotation en bas a gauche*/
