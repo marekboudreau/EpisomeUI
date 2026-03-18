@@ -1,7 +1,8 @@
 export interface IElectronAPI {
     getFilePath: (file: File) => string;
-    sendStartParsing: (path: string) => void;
-    onNewBatch: (callback: (batch: any[]) => void) => void;
+    sendStartParsing: (path: string, params: { min: number; max: number; requestId: number }) => void;
+    onNewBatch: (callback: (data: { genes: any[], requestId: number }) => void) => void;
+    onParsingState: (callback: (data: { state: string, requestId: number }) => void) => void;
 }
 
 declare global {

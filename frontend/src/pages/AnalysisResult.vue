@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type ComputedRef, onMounted, onUnmounted, ref } from 'vue';
+import { computed, type ComputedRef, onMounted, onUnmounted, ref, watch } from 'vue';
 import GeneArrow from '../components/GeneArrow.vue';
 import {geneReaderService} from '@/services/geneReaderService';
 import type { Gene } from '@/types/geneType';
@@ -13,13 +13,17 @@ const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value)
 onMounted(() => {
     geneReaderService.init();
 });
+
+watch([min, max], ([newMin, newMax]) => {
+    geneReaderService.updateGenes(newMin, newMax);
+});
 </script>
 
 <template>
     <div class="container" @wheel="handleHorizontalScroll">
         <div class="viewer-area">
             <div class="arrow-container">
-                <div v-for="gene in genes" :style="{left: getArrowPose(gene.firstNucleoid, min, max) + '%'}">
+                <div v-for="gene in genes" :key="`${gene.firstNucleoid}-${gene.lastNucleoid}`" :style="{left: getArrowPose(gene.firstNucleoid, min, max) + '%'}">
                     <GeneArrow :gene="gene" :range-max="max" :range-min="min"/>
                 </div>  
             </div>

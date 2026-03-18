@@ -1,10 +1,10 @@
 import { ref, onMounted, onUnmounted } from 'vue';
+import { INITIAL_GENE_RANGE } from '../constants';
 
-const initialZoom = 5000
 export function useNavigation(){
-    const zoom = ref(initialZoom);
+    const zoom = ref(INITIAL_GENE_RANGE);
     const min = ref(0);
-    const max = ref(initialZoom);
+    const max = ref(INITIAL_GENE_RANGE);
     const isCtrlPressed = ref(false);
 
 

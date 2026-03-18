@@ -1,0 +1,1 @@
+export const INITIAL_GENE_RANGE = 5000;
