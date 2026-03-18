@@ -20,7 +20,7 @@ watch([min, max], ([newMin, newMax]) => {
 </script>
 
 <template>
-    <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup">
+    <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
         <div class="viewer-area">
             <div class="arrow-container">
                 <div v-for="gene in genes" :key="`${gene.firstNucleoid}-${gene.lastNucleoid}`" :style="{left: getArrowPose(gene.firstNucleoid, min, max) + '%'}">

@@ -10,6 +10,9 @@ export function useNavigation(){
     const isDragging = ref(false);
     const mousedownPose = ref(0);
     const minOnMousedown = ref(0);
+    const friction = 0.985;
+    const velocity = ref(0);
+    const rafId = ref(0);
 
     const handleKey = (event: KeyboardEvent) => {
         isCtrlPressed.value = event.ctrlKey;
@@ -38,27 +41,45 @@ export function useNavigation(){
     };
 
     //drag pour scroller
+    const applyInertia = () => {
+        if (Math.abs(velocity.value) < 0.1) return;
+
+        const newMin = min.value + velocity.value;
+        min.value = Math.max(0, newMin);
+        max.value = min.value + zoom.value;
+
+        velocity.value *= friction;
+        rafId.value = requestAnimationFrame(applyInertia);
+    };
     const handleMousedown = (e: MouseEvent) => {
         if (isCtrlPressed.value) return;
         
+        cancelAnimationFrame(rafId.value);
+        velocity.value = 0;
+
         isDragging.value = true;
         mousedownPose.value = e.clientX;
         minOnMousedown.value = min.value;
     };
     const handleDrag = (e: MouseEvent) => {
         if (!isDragging.value) return;
+
+        const oldMin = min.value;
         const move = e.clientX - mousedownPose.value;
         
         const screenWidth = window.innerWidth;
         const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
         const deltaNucleotides = move * nucleotidesPerPixel;
 
-        const newMin = minOnMousedown.value - deltaNucleotides;
-        min.value = Math.max(0, newMin);
+        min.value = Math.max(0, minOnMousedown.value - deltaNucleotides);
         max.value = min.value + zoom.value;
+
+        const instantVelocity = min.value - oldMin;
+        velocity.value = (velocity.value * 0.2) + (instantVelocity * 0.8);
     };
     const handleMouseup = () => {
         isDragging.value = false;
+        applyInertia();
     };
 
 
