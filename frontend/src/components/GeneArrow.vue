@@ -6,6 +6,7 @@ const props = defineProps<{
   gene: Gene
   rangeMin: number
   rangeMax: number
+  leftPos: number
 }>();
 
 const isComplement = props.gene.isComplement;
@@ -18,7 +19,7 @@ const width = computed(() => {
 
 <template>
   <svg 
-    :style="{ width: width, transform: isComplement ? 'scaleX(-1) translateY(-50%)' : 'translateY(-50%)', translate: isComplement ? '0 80px' : '0 -80px'}"
+    :style="{position:'absolute', width: width, left: leftPos + '%', transform: isComplement ? 'scaleX(-1) translateY(-50%)' : 'translateY(-50%)', translate: isComplement ? '0 90px' : '0 -90px'}"
     height="50" 
     viewBox="0 0 100 20"
     fill="none" 

@@ -23,12 +23,12 @@ watch([min, max], ([newMin, newMax]) => {
     <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
         <div class="viewer-area">
             <div class="arrow-container">
-                <div v-for="gene in genes" :key="`${gene.firstNucleoid}-${gene.lastNucleoid}`" :style="{left: getArrowPose(gene.firstNucleoid, min, max) + '%'}">
-                    <GeneArrow :gene="gene" :range-max="max" :range-min="min"/>
+                <div v-for="gene in genes" :key="`${gene.firstNucleoid}-${gene.lastNucleoid}`" style="position: absolute; width: 100%; left: 0;">
+                    <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)"/>
                 </div>  
             </div>
 
-            <ScaleBar :genes="genes", :min="min" :max="max"/>
+            <ScaleBar :genes="genes" :min="min" :max="max"/>
         </div>
 
         <div class="zoom-helper" v-if="!isCtrlPressed">
