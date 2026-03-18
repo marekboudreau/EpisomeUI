@@ -7,7 +7,7 @@ import ScaleBar from '@/components/ScaleBar.vue';
 import { useNavigation } from '../composable/useNavigation';
 import { getArrowPose } from '@/utils/coordinateMapper';
 
-const { min, max, handleHorizontalScroll, isCtrlPressed } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
@@ -20,7 +20,7 @@ watch([min, max], ([newMin, newMax]) => {
 </script>
 
 <template>
-    <div class="container" @wheel="handleHorizontalScroll">
+    <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup">
         <div class="viewer-area">
             <div class="arrow-container">
                 <div v-for="gene in genes" :key="`${gene.firstNucleoid}-${gene.lastNucleoid}`" :style="{left: getArrowPose(gene.firstNucleoid, min, max) + '%'}">
@@ -48,6 +48,15 @@ watch([min, max], ([newMin, newMax]) => {
     padding: 0 40px;
     box-sizing: border-box;
 }
+.container.is-dragging {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grabbing !important;
+}
+.container.is-dragging * {
+    pointer-events: none;
+}
+
 .viewer-area {
     position: relative;
     width: 100%;

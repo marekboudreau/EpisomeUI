@@ -7,6 +7,9 @@ export function useNavigation(){
     const max = ref(INITIAL_GENE_RANGE);
     const isCtrlPressed = ref(false);
 
+    const isDragging = ref(false);
+    const mousedownPose = ref(0);
+    const minOnMousedown = ref(0);
 
     const handleKey = (event: KeyboardEvent) => {
         isCtrlPressed.value = event.ctrlKey;
@@ -34,6 +37,31 @@ export function useNavigation(){
         }
     };
 
+    //drag pour scroller
+    const handleMousedown = (e: MouseEvent) => {
+        if (isCtrlPressed.value) return;
+        
+        isDragging.value = true;
+        mousedownPose.value = e.clientX;
+        minOnMousedown.value = min.value;
+    };
+    const handleDrag = (e: MouseEvent) => {
+        if (!isDragging.value) return;
+        const move = e.clientX - mousedownPose.value;
+        
+        const screenWidth = window.innerWidth;
+        const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
+        const deltaNucleotides = move * nucleotidesPerPixel;
+
+        const newMin = minOnMousedown.value - deltaNucleotides;
+        min.value = Math.max(0, newMin);
+        max.value = min.value + zoom.value;
+    };
+    const handleMouseup = () => {
+        isDragging.value = false;
+    };
+
+
     onMounted(() => {
         window.addEventListener('keydown', handleKey);
         window.addEventListener('keyup', handleKey);
@@ -48,6 +76,10 @@ export function useNavigation(){
         max,
         zoom,
         isCtrlPressed,
-        handleHorizontalScroll
+        isDragging,
+        handleHorizontalScroll,
+        handleMousedown,
+        handleDrag,
+        handleMouseup
     };
 }
