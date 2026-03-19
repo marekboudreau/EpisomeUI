@@ -28,12 +28,7 @@ const getXPose = computed(() => {
       vector-effect="non-scaling-stroke"
     />
 
-    <text 
-      x="0" 
-      :y="isComplement ? 90 : 10" 
-      text-anchor="middle" 
-      class="info-text"
-    >
+    <text x="50" :y="isComplement ? 115 : -10" text-anchor="middle" class="info-text" fill="black">
         {{ props.position }}
     </text>
   </svg>
@@ -43,15 +38,5 @@ const getXPose = computed(() => {
 .info-line-svg {
   height: 100px;
   pointer-events: none;
-  overflow: visible;
-}
-.info-text {
-  fill: black;
-  font-size: 11px; 
-  font-family: Arial, sans-serif;
-  vector-effect: non-scaling-stroke;
-
-  transform-box: fill-box;
-  transform-origin: center;
 }
 </style>
