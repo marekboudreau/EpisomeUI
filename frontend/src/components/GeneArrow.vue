@@ -18,20 +18,56 @@ const width = computed(() => {
 </script>
 
 <template>
-  <svg 
-    :style="{position:'absolute', width: width, left: leftPos + '%', transform: isComplement ? 'scaleX(-1) translateY(-50%)' : 'translateY(-50%)', translate: isComplement ? '0 90px' : '0 -90px'}"
-    height="50" 
-    viewBox="0 0 100 20"
-    fill="none" 
-    xmlns="http://www.w3.org/2000/svg"
-    preserveAspectRatio="none"
+  <div 
+    class="arrow-container"
+    :style="{
+      position: 'absolute', 
+      width: width, 
+      left: leftPos + '%', 
+      transform: isComplement ? 'scaleX(-1) translateY(-50%)' : 'translateY(-50%)', 
+      translate: isComplement ? '0 90px' : '0 -90px'
+    }"
   >
-    <polygon 
-      points="0,5 75,5 75,0 100,10 75,20 75,15 0,15" 
-      fill="#4ade80" 
-    />
-  </svg>
+    <svg 
+      class="arrow-svg"
+      width="100%"
+      height="60" 
+      viewBox="0 0 100 30" 
+      fill="none" 
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none"
+    >
+      <path 
+        d="M 2,8 L 75,8 L 98,15 L 75,22 L 2,22 Z" 
+        fill="#4ade80"
+        stroke="#4ade80"
+        stroke-width="4"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </svg>
+  </div>
 </template>
 
 <style scoped>
+.arrow-container{
+  pointer-events: none;
+}
+.arrow-svg {
+  pointer-events: auto; 
+  cursor: pointer;
+  display: block;
+  transition: transform 0.2s ease;
+}
+.arrow-svg:hover {
+  animation: hover-animation 0.7s ease-out forwards;
+}
+
+/*Animations*/
+@keyframes hover-animation {
+  0% {transform: rotateY(0deg) scale(1)}
+  20% {transform: scale(1.25)}
+  60% {transform: scale(1.17)}
+  100% {transform: scale(1.2)}
+}
 </style>
