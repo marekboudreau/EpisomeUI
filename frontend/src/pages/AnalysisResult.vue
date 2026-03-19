@@ -7,7 +7,7 @@ import ScaleBar from '@/components/ScaleBar.vue';
 import { useNavigation } from '../composable/useNavigation';
 import { getArrowPose } from '@/utils/coordinateMapper';
 
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
@@ -32,8 +32,12 @@ watch([min, max], ([newMin, newMax]) => {
         </div>
 
         <div class="zoom-helper" v-if="!isCtrlPressed">
-            <kbd class="ctrlBtnIcon">Ctrl</kbd> 
+            <kbd class="btnPressIcon">Ctrl</kbd> 
             <p>: Zoom</p>
+        </div>
+        <div class="zoom-helper" v-else-if="!isShiftPressed">
+            <kbd class="btnPressIcon">Shift</kbd> 
+            <p>: Zoom Speed x 3</p>
         </div>
     </div>
 </template>
@@ -84,9 +88,10 @@ watch([min, max], ([newMin, newMax]) => {
     align-items: center;
     gap: 5px;
 }
-.ctrlBtnIcon {    
-    border: 2px solid black;
-    border-radius: 7px;
+.btnPressIcon {    
+    border: 1px solid black;
+    background-color: var(--light-blue-color);
+    border-radius: 8px;
     padding: 5px 10px;
 }
 .zoom-helper p {

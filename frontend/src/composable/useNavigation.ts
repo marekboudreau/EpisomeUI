@@ -5,7 +5,9 @@ export function useNavigation(){
     const zoom = ref(INITIAL_GENE_RANGE);
     const min = ref(0);
     const max = ref(INITIAL_GENE_RANGE);
+
     const isCtrlPressed = ref(false);
+    const isShiftPressed = ref(false)
 
     const isDragging = ref(false);
     const mousedownPose = ref(0);
@@ -16,6 +18,7 @@ export function useNavigation(){
 
     const handleKey = (event: KeyboardEvent) => {
         isCtrlPressed.value = event.ctrlKey;
+        isShiftPressed.value = event.shiftKey;
     };
 
     const handleHorizontalScroll = (event: WheelEvent) => {
@@ -25,7 +28,10 @@ export function useNavigation(){
             const mousePercent = (event.clientX - screenZone.left) / screenZone.width
             const mousePose = min.value + (mousePercent * (max.value - min.value));
 
-            zoom.value = Math.max(100, zoom.value + event.deltaY * 2);
+            let zoomScale = event.deltaY * 6
+            if(isShiftPressed.value) zoomScale *= 3
+
+            zoom.value = Math.max(100, zoom.value + zoomScale);
 
             min.value = mousePose - (zoom.value * mousePercent);
             max.value = min.value + zoom.value;
@@ -98,6 +104,7 @@ export function useNavigation(){
         zoom,
         isCtrlPressed,
         isDragging,
+        isShiftPressed,
         handleHorizontalScroll,
         handleMousedown,
         handleDrag,

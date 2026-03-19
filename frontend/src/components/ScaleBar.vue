@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import type { Gene } from '@/types/geneType';
 import { getArrowPose } from '@/utils/coordinateMapper';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { getPixelPose, getNucleoidPose } from '@/utils/coordinateMapper';
+
+const textWidth = 60;
+const scaleLineRef = ref<HTMLElement | null>(null);
+const containerWidth = ref(0);
 
 const props = defineProps<{
   genes: Gene[],
@@ -8,14 +14,56 @@ const props = defineProps<{
   max: number
 }>();
 
+const ticks = computed(() => {
+    if (containerWidth.value <= 0) return [];
+
+    return props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean}[], gene: Gene, i: number) => {
+        const poseInPixel = getPixelPose(gene.firstNucleoid, props.min, props.max, containerWidth.value);
+
+        if (i === 0) {
+            newTicks.push({ tickPose: gene.firstNucleoid, isComplement: gene.isComplement });
+            return newTicks;
+        }
+
+        const lastTick = newTicks[newTicks.length - 1];
+        const lastPose = lastTick!.tickPose;
+        const lastPoseInPixel = getPixelPose(lastPose, props.min, props.max, containerWidth.value);
+
+        const diff = Math.abs(poseInPixel - lastPoseInPixel);
+
+        if(diff > textWidth){
+            newTicks.push({ tickPose: gene.firstNucleoid, isComplement: gene.isComplement });
+        }
+    
+        return newTicks;
+    }, []);
+})
+
+const updateWidth = () => {
+  if (scaleLineRef.value) {
+    containerWidth.value = scaleLineRef.value.clientWidth;
+  }
+};
+
+onMounted(() => {
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+
+    if (scaleLineRef.value) {
+        containerWidth.value = scaleLineRef.value.clientWidth;
+    }
+});
+onUnmounted(() => {
+  window.removeEventListener('resize', updateWidth);
+});
 </script>
 
 <template>
     <div class="scale-line-wrapper">
         <div class="line"></div>
-        <div class="ticks-wrapper">
-            <div v-for="gene in genes" :key="gene.firstNucleoid" class="tick" :style="{ left: getArrowPose(gene.firstNucleoid, min, max) + '%' }" :class="gene.isComplement ? 'tick-bottom' : 'tick-top'">
-                <p>{{ gene.firstNucleoid }}</p>
+        <div ref="scaleLineRef" class="ticks-wrapper">
+            <div v-for="tick in ticks" :key="tick.tickPose" class="tick" :style="{ left: getArrowPose(tick.tickPose, min, max) + '%' }" :class="tick.isComplement ? 'tick-bottom' : 'tick-top'">
+                <p>{{ tick.tickPose }}</p>
             </div>
         </div>
     </div>
