@@ -3,6 +3,8 @@
     --primary-color: #00B6FF;
     --scale-line-color: #828282;
     --light-blue-color: #59D7FF;
+    --light-green-color: #4ade80;
+    --red-color: #FF4124;
 }
 
 [data-theme='dark'] {

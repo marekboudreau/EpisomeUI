@@ -39,7 +39,7 @@ export function useNavigation(){
         else{
             //scroll gauche/droite
             event.preventDefault();
-            const newMin = Math.max(0, min.value + event.deltaY);
+            const newMin = Math.max(0, min.value + event.deltaY * 3);
 
             min.value = newMin;
             max.value = newMin + zoom.value;

@@ -90,7 +90,7 @@ watch([min, max], ([newMin, newMax]) => {
 }
 .btnPressIcon {    
     border: 1px solid black;
-    background-color: var(--light-blue-color);
+    background-color: var(--light-green-color);
     border-radius: 8px;
     padding: 5px 10px;
 }
