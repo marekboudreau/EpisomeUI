@@ -19,6 +19,12 @@ const leftValue = computed(() => props.isAtTheStart ? 'auto' : '100%');
 const topValue = computed(() => props.isComplement ? '100%' : 'auto');
 const bottomValue = computed(() => props.isComplement ? 'auto' : '100%')
 const yScale = computed(() => props.show ? 1 : 0)
+
+const textTransform = computed(() => {
+  const xTranslate = props.isAtTheStart ? 'translateX(-98%)' : 'translateX(-2%)';
+  const mirror = props.isComplement ? 'scaleX(-1)' : 'scaleX(1)';
+  return `${xTranslate} ${mirror}`;
+});
 </script>
 
 <template>
@@ -62,6 +68,6 @@ const yScale = computed(() => props.show ? 1 : 0)
 .text{
   margin: 0;
   line-height: 1;
-  transform: v-bind("isAtTheStart ? 'translateX(-90%)' : 'translateX(-10%)'");
+  transform: v-bind("textTransform");
 }
 </style>
