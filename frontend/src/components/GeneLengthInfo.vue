@@ -15,15 +15,19 @@ const getXPose = computed(() => {
   return props.isComplement ? 0 : 100
 })
 const flexDirection = computed(() => props.isComplement ? 'column' : 'column-reverse');
+const leftValue = computed(() => props.isAtTheStart ? 'auto' : '100%');
+const topValue = computed(() => props.isComplement ? '100%' : 'auto');
+const bottomValue = computed(() => props.isComplement ? 'auto' : '100%')
+const yScale = computed(() => props.show ? 1 : 0)
 </script>
 
 <template>
-  <div :style="{display: 'flex', flexDirection: flexDirection, opacity: props.show ? 1 : 0, left: isAtTheStart ? 'auto' : '100%', top: isComplement ? '100%' : 'auto', bottom: isComplement ? 'auto' : '100%'}">
+  <div class="info-wrapper">
     <svg class="info-line-svg" viewBox="0 0 10 30" width="10" height="30">
       <line 
         class="info-line"
-        x1="0" :y1="0"
-        x2="0" :y2="30"
+        x1="0" :y1="isAtTheStart ? 0 : isComplement ? -10 : 0"
+        x2="0" :y2="isAtTheStart ? 30 : isComplement ? 30 : 42"
         stroke="black" 
         stroke-width="1" 
         stroke-dasharray="2,2" 
@@ -36,6 +40,18 @@ const flexDirection = computed(() => props.isComplement ? 'column' : 'column-rev
 </template>
 
 <style scoped>
+.info-wrapper{
+  position: absolute;
+  display: flex;
+  flex-direction: v-bind(flexDirection);
+  left: v-bind(leftValue);
+  top: v-bind(topValue);
+  bottom: v-bind(bottomValue);
+
+  transform: scaleY(v-bind(yScale));
+  transition: transform 0.2s ease-out;
+  transform-origin: v-bind("isComplement ? 'top' : 'bottom'");
+}
 .info-line-svg {
   display: flex;
   height: 30px;
