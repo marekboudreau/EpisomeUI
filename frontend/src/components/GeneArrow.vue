@@ -35,8 +35,8 @@ const width = computed(() => {
     <svg 
       class="arrow-svg"
       width="100%"
-      height="60" 
-      viewBox="0 0 100 30" 
+      height="28" 
+      viewBox="0 8 100 14" 
       fill="none" 
       xmlns="http://www.w3.org/2000/svg"
       preserveAspectRatio="none"
@@ -64,7 +64,8 @@ const width = computed(() => {
   cursor: pointer;
   z-index: 1;
 
-  margin-top: -30px;
+  height: 28px;
+  margin-top: -14px;
 
   animation: entrance-animation 0.5s ease-out forwards;
 }

@@ -17,7 +17,7 @@ const getXPose = computed(() => {
 </script>
 
 <template>
-  <div :style="{opacity: props.show ? 1 : 0, left: isAtTheStart ? '0%' : '100%', top: isComplement ? '73.3%' : '26.6%'}">
+  <div :style="{opacity: props.show ? 1 : 0, left: isAtTheStart ? '0%' : '100%', top: isComplement ? '100%' : '0%'}">
     <svg class="info-line-svg" viewBox="0 0 10 100" width="10" height="100">
       <line 
         class="info-line"
