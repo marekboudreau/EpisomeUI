@@ -35,7 +35,7 @@ const yScale = computed(() => props.show ? 1 : 0)
       />
     </svg>
 
-    <p class="text">test</p>
+    <p class="text">{{ props.position }}</p>
   </div>
 </template>
 
@@ -43,13 +43,14 @@ const yScale = computed(() => props.show ? 1 : 0)
 .info-wrapper{
   position: absolute;
   display: flex;
+
   flex-direction: v-bind(flexDirection);
   left: v-bind(leftValue);
   top: v-bind(topValue);
   bottom: v-bind(bottomValue);
 
   transform: scaleY(v-bind(yScale));
-  transition: transform 0.2s ease-out;
+  transition: transform 0.15s ease-out;
   transform-origin: v-bind("isComplement ? 'top' : 'bottom'");
 }
 .info-line-svg {
@@ -61,5 +62,6 @@ const yScale = computed(() => props.show ? 1 : 0)
 .text{
   margin: 0;
   line-height: 1;
+  transform: v-bind("isAtTheStart ? 'translateX(-90%)' : 'translateX(-10%)'");
 }
 </style>
