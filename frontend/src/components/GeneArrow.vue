@@ -24,7 +24,7 @@ const width = computed(() => {
     class="arrow-container"
     :style="{
       top: '50%',
-      transform: isComplement ? 'scaleX(-1)' : 'none', 
+      scale: isComplement ? '-1 1' : '1 1',
       translate: isComplement ? '0 105px' : '0 -105px',
       width: width,
       left: leftPos + '%'
