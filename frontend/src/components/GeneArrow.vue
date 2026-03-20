@@ -23,11 +23,11 @@ const width = computed(() => {
   <div 
     class="arrow-container"
     :style="{
-      position: 'absolute', 
-      width: width, 
-      left: leftPos + '%', 
-      transform: isComplement ? 'scaleX(-1) translateY(-50%)' : 'translateY(-50%)', 
-      translate: isComplement ? '0 90px' : '0 -90px'
+      top: '50%',
+      transform: isComplement ? 'scaleX(-1)' : 'none', 
+      translate: isComplement ? '0 105px' : '0 -105px',
+      width: width,
+      left: leftPos + '%'
     }"
     @mouseenter="isHovered = true" 
     @mouseleave="isHovered = false"
@@ -49,41 +49,45 @@ const width = computed(() => {
         stroke-linejoin="round"
         stroke-linecap="round"
       />
-      
-      <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered"/>
-      <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered"/>
     </svg>
+    
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered"/>
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered"/>
   </div>
 </template>
 
 <style scoped>
 .arrow-container{
+  position: absolute;
   pointer-events: none;
-}
-.arrow-svg {
   pointer-events: auto; 
   cursor: pointer;
-  display: block;
-  transition: transform 0.2s ease;
-  overflow: visible;
-  animation: entrance-animation 0.5s ease-out forwards;
   z-index: 1;
+
+  margin-top: -30px;
+
+  animation: entrance-animation 0.5s ease-out forwards;
 }
-.arrow-svg:hover {
+.arrow-container:hover{
   animation: hover-animation 0.7s ease-out forwards;
-  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
   z-index: 2;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
 }
+
+.arrow-svg {
+  overflow: visible;
+}
+
 .gene-length-info{
   z-index: 5;
 }
 
 /*Animations*/
 @keyframes hover-animation {
-  0% {transform: rotateY(0deg) scale(1)}
+  0%  {transform: scale(1)}
   20% {transform: scale(1.25)}
   60% {transform: scale(1.17)}
-  100% {transform: scale(1.2)}
+  100%{transform: scale(1.2)}
 }
 
 @keyframes entrance-animation {
