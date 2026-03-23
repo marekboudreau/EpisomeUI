@@ -1,21 +1,27 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { INITIAL_GENE_RANGE } from '../constants';
+import { LampWallDown } from 'lucide-vue-next';
+
+const FOCUS_PADDING_MULTIPLIER = 0.12;
+const ZOOM_ANIMATION_FRAMES_NUMBER = 20
+
+const zoom = ref(INITIAL_GENE_RANGE);
+const min = ref(0);
+const max = ref(INITIAL_GENE_RANGE);
+
+const isCtrlPressed = ref(false);
+const isShiftPressed = ref(false)
+
+const isDragging = ref(false);
+const mousedownPose = ref(0);
+const minOnMousedown = ref(0);
+const friction = 0.985;
+const velocity = ref(0);
+const rafId = ref(0);
+
+const isFocusing = ref(false)
 
 export function useNavigation(){
-    const zoom = ref(INITIAL_GENE_RANGE);
-    const min = ref(0);
-    const max = ref(INITIAL_GENE_RANGE);
-
-    const isCtrlPressed = ref(false);
-    const isShiftPressed = ref(false)
-
-    const isDragging = ref(false);
-    const mousedownPose = ref(0);
-    const minOnMousedown = ref(0);
-    const friction = 0.985;
-    const velocity = ref(0);
-    const rafId = ref(0);
-
     const handleKey = (event: KeyboardEvent) => {
         isCtrlPressed.value = event.ctrlKey;
         isShiftPressed.value = event.shiftKey;
@@ -48,7 +54,7 @@ export function useNavigation(){
 
     //drag pour scroller
     const applyInertia = () => {
-        if (Math.abs(velocity.value) < 0.1) return;
+        if (Math.abs(velocity.value) < 0.1 || isFocusing.value) return;
 
         const newMin = min.value + velocity.value;
         min.value = Math.max(0, newMin);
@@ -88,6 +94,39 @@ export function useNavigation(){
         applyInertia();
     };
 
+    const focus = (firstCoordinate: number, lastCoordinate: number) => {
+        isFocusing.value = true;
+
+        const padding = (lastCoordinate - firstCoordinate) * FOCUS_PADDING_MULTIPLIER
+        const finalMin = firstCoordinate - padding;
+        const finalMax = lastCoordinate + padding;
+        const zoomStep = ((finalMax - finalMin) - zoom.value) / ZOOM_ANIMATION_FRAMES_NUMBER
+        const minValueStep = (finalMin - min.value) / ZOOM_ANIMATION_FRAMES_NUMBER
+
+        let frame = 0;
+
+        const animateZoomLevel = () => {
+            frame++;
+
+            if(frame <= ZOOM_ANIMATION_FRAMES_NUMBER){
+                min.value += minValueStep;
+                zoom.value += zoomStep;
+                max.value = min.value + zoom.value;
+            }
+            else{
+                min.value = finalMin;
+                max.value = finalMax;
+                zoom.value = finalMax - finalMin
+
+                isFocusing.value = false
+                return;
+            }
+            requestAnimationFrame(animateZoomLevel);
+        }
+
+        animateZoomLevel();
+    }   
+
 
     onMounted(() => {
         window.addEventListener('keydown', handleKey);
@@ -105,9 +144,11 @@ export function useNavigation(){
         isCtrlPressed,
         isDragging,
         isShiftPressed,
+        isFocusing,
         handleHorizontalScroll,
         handleMousedown,
         handleDrag,
-        handleMouseup
+        handleMouseup,
+        focus
     };
 }

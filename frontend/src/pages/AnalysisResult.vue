@@ -51,10 +51,11 @@ watch([min, max], ([newMin, newMax]) => {
     -webkit-user-select: none;
     cursor: grabbing !important;
 }
+/*
 .container.is-dragging * {
     pointer-events: none;
 }
-
+*/
 .viewer-area {
     position: relative;
     width: 100%;

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { Gene } from '@/types/geneType';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import GeneLengthInfo from './GeneLengthInfo.vue';
+import { useNavigation } from '@/composable/useNavigation';
+
+const {focus, isFocusing} = useNavigation();
 
 const props = defineProps<{
   gene: Gene
@@ -12,16 +15,31 @@ const props = defineProps<{
 
 const isComplement = props.gene.isComplement;
 const isHovered = ref(false);
+const isSelected = ref(false);
 
 const width = computed(() => {
   const range = props.rangeMax - props.rangeMin;
   return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
 })
+
+watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
+  if (newMin === undefined || oldMin === undefined || isFocusing.value) return;
+
+  if (isSelected.value && Math.abs(newMin - oldMin) > 5) {
+    isSelected.value = false;
+  }
+});
+
+const showDetails = () => {
+  isSelected.value = true;
+  focus(props.gene.firstNucleoid, props.gene.lastNucleoid)
+}
 </script>
 
 <template>
   <div 
     class="arrow-container"
+    :class="{'arrow-container-selected' : isSelected}"
     :style="{
       top: '50%',
       scale: isComplement ? '-1 1' : '1 1',
@@ -31,6 +49,7 @@ const width = computed(() => {
     }"
     @mouseenter="isHovered = true" 
     @mouseleave="isHovered = false"
+    @click="showDetails"
   >
     <svg 
       class="arrow-svg"
@@ -51,8 +70,8 @@ const width = computed(() => {
       />
     </svg>
     
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered"/>
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered"/>
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered || isSelected" :is-selected="isSelected"/>
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered || isSelected" :is-selected="isSelected"/>
   </div>
 </template>
 
@@ -69,10 +88,15 @@ const width = computed(() => {
 
   animation: entrance-animation 0.5s ease-out forwards;
 }
-.arrow-container:hover{
+.arrow-container:hover,
+.arrow-container-selected {
   animation: hover-animation 0.7s ease-out forwards;
   z-index: 2;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
+}
+
+.arrow-container-selected{
+  /*TODO*/
 }
 
 .arrow-svg {

@@ -6,6 +6,7 @@ const props = defineProps<{
     position: number;
     isComplement: boolean;
     show: boolean;
+    isSelected: boolean;
 }>();
 
 const getXPose = computed(() => {
@@ -21,7 +22,7 @@ const bottomValue = computed(() => props.isComplement ? 'auto' : '100%')
 const yScale = computed(() => props.show ? 1 : 0)
 
 const textTransform = computed(() => {
-  const xTranslate = props.isAtTheStart ? 'translateX(-98%)' : 'translateX(-2%)';
+  const xTranslate = props.isAtTheStart ? props.isSelected ? 'translateX(-50%)' : 'translateX(-98%)' : props.isSelected ? 'translateX(-50%)' : 'translateX(-2%)';
   const mirror = props.isComplement ? 'scaleX(-1)' : 'scaleX(1)';
   return `${xTranslate} ${mirror}`;
 });
@@ -69,5 +70,7 @@ const textTransform = computed(() => {
   margin: 0;
   line-height: 1;
   transform: v-bind("textTransform");
+
+  transition: transform 0.3s ease-out;
 }
 </style>
