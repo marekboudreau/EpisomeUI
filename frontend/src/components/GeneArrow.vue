@@ -4,13 +4,14 @@ import { computed, ref, watch } from 'vue';
 import GeneLengthInfo from './GeneLengthInfo.vue';
 import { useNavigation } from '@/composable/useNavigation';
 
-const {focus, isFocusing} = useNavigation();
+const {focus, isFocusing, stopFocusing} = useNavigation();
 
 const props = defineProps<{
   gene: Gene
   rangeMin: number
   rangeMax: number
   leftPos: number
+  isAnyGeneSelected: boolean
 }>();
 
 const isComplement = props.gene.isComplement;
@@ -22,11 +23,13 @@ const width = computed(() => {
   return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
 })
 
+//Enlever le focus au mouvement
 watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
   if (newMin === undefined || oldMin === undefined || isFocusing.value) return;
 
   if (isSelected.value && Math.abs(newMin - oldMin) > 5) {
     isSelected.value = false;
+    stopFocusing()
   }
 });
 
@@ -39,7 +42,7 @@ const showDetails = () => {
 <template>
   <div 
     class="arrow-container"
-    :class="{'arrow-container-selected' : isSelected}"
+    :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected}"
     :style="{
       top: '50%',
       scale: isComplement ? '-1 1' : '1 1',
@@ -87,12 +90,16 @@ const showDetails = () => {
   margin-top: -14px;
 
   animation: entrance-animation 0.5s ease-out forwards;
+  transition: opacity 0.5s ease;
 }
 .arrow-container:hover,
 .arrow-container-selected {
   animation: hover-animation 0.7s ease-out forwards;
   z-index: 2;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
+}
+.arrow-container-hidden{ 
+  opacity: 0;
 }
 
 .arrow-container-selected{

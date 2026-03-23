@@ -55,34 +55,71 @@ function createWindow() {
     };
 
     let batch = [] 
+    let currentGene = null;
 
     rl.on('line', (line) => {
-      const gene = geneReaderService.parseLine(line);
+      const newGene = geneReaderService.parseLine(line);
+      
+      if (newGene) {
+        if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
+          if (newGene.type === 'cds') currentGene.type = 'cds';
+          return; 
+        }
+        if (currentGene) {
+          if (currentGene.lastNucleoid >= min - buffer) {
+            batch.push(currentGene);
+            if (batch.length >= 100) {
+              event.reply('genes-batch', { genes: batch, requestId: requestId });
+              batch = [];
+            }
+          }
+        }
 
-      if (gene && gene.firstNucleoid > max + buffer) {
-        rl.close();
-        stream.destroy();
+        if (newGene.firstNucleoid > max + buffer) {
+          currentGene = null;
+          rl.close();
+          stream.destroy();
+          return;
+        }
+
+        currentGene = newGene;
         return; 
       }
 
-      if(gene && gene.lastNucleoid >= min - buffer) {
-        batch.push(gene);
-        if(batch.length >= 100){
-          event.reply('genes-batch', {genes: batch, requestId: requestId});
-          batch = []
+      if (currentGene) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('/gene=')) 
+            currentGene.name = (currentGene.name || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/locus_tag=')) 
+            currentGene.locusTag = (currentGene.locusTag || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/product=')) 
+            currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/protein_id=')) 
+            currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/translation=')) {
+            currentGene.translation = (currentGene.translation || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+            currentGene.isReadingTranslation = true;
+        } else if (currentGene.isReadingTranslation && !trimmed.startsWith('/')) {
+            currentGene.translation += trimmed.replace(/[\s"]/g, '');
+        } else if (trimmed.startsWith('/')) {
+            currentGene.isReadingTranslation = false;
         }
       }
-    })
-
-    rl.on('error', (err) => {
-        if (err.name === 'AbortError') return;
     });
 
     rl.on('close', () => {
       if (signal.aborted) return;
+      if (currentGene && currentGene.lastNucleoid >= min - buffer) {
+        batch.push(currentGene);
+      }
 
       if (batch.length > 0) event.reply('genes-batch', { genes: batch, requestId: requestId });
       event.reply('parsing-status', {state: 'finished', requestId: requestId});
+    });
+
+
+    rl.on('error', (err) => {
+        if (err.name === 'AbortError') return;
     });
   })
 

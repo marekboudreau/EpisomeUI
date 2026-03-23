@@ -20,6 +20,7 @@ const velocity = ref(0);
 const rafId = ref(0);
 
 const isFocusing = ref(false)
+const isAnyGeneSelected = ref(false)
 
 export function useNavigation(){
     const handleKey = (event: KeyboardEvent) => {
@@ -96,6 +97,7 @@ export function useNavigation(){
 
     const focus = (firstCoordinate: number, lastCoordinate: number) => {
         isFocusing.value = true;
+        isAnyGeneSelected.value = true
 
         const padding = (lastCoordinate - firstCoordinate) * FOCUS_PADDING_MULTIPLIER
         const finalMin = firstCoordinate - padding;
@@ -125,7 +127,11 @@ export function useNavigation(){
         }
 
         animateZoomLevel();
-    }   
+    }
+    
+    const stopFocusing = () => {
+        isAnyGeneSelected.value = false;
+    }
 
 
     onMounted(() => {
@@ -145,10 +151,12 @@ export function useNavigation(){
         isDragging,
         isShiftPressed,
         isFocusing,
+        isAnyGeneSelected,
         handleHorizontalScroll,
         handleMousedown,
         handleDrag,
         handleMouseup,
-        focus
+        focus,
+        stopFocusing
     };
 }

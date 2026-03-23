@@ -6,10 +6,9 @@ import type { Gene } from '@/types/geneType';
 import ScaleBar from '@/components/ScaleBar.vue';
 import { useNavigation } from '../composable/useNavigation';
 import { getArrowPose } from '@/utils/coordinateMapper';
-import keyLegend from '@/components/keyLegend.vue';
 import KeyLegend from '@/components/keyLegend.vue';
 
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
@@ -25,12 +24,12 @@ watch([min, max], ([newMin, newMax]) => {
     <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
         <div class="viewer-area">
             <div class="arrow-container">
-                <div v-for="gene in genes" :key="`${gene.firstNucleoid}-${gene.lastNucleoid}`" style="position: absolute; width: 100%; left: 0;">
-                    <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)"/>
+                <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
+                    <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
                 </div>  
             </div>
 
-            <ScaleBar :genes="genes" :min="min" :max="max"/>
+            <ScaleBar :genes="genes" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/>
         </div>
         <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
     </div>

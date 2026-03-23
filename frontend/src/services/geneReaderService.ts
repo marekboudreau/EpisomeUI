@@ -23,6 +23,7 @@ export class geneReaderService{
         window.electronAPI.onParsingState((data: { state: string, requestId: number }) => {
             if (data.state === 'finished' && data.requestId === this.currentRequestId) {
                 this.genes.value = [...this.nextGeneBatch];
+                this.nextGeneBatch = [];
             }
         });
     }
@@ -30,6 +31,7 @@ export class geneReaderService{
     public static start(filePath: string, min: number, max: number){
         this.currentRequestId++;
         this.genes.value = [];
+        this.nextGeneBatch = [];
         this.currentPath = filePath;
         window.electronAPI.sendStartParsing(filePath, {min, max, requestId: this.currentRequestId})
     }
@@ -57,19 +59,55 @@ export class geneReaderService{
     }
 
     public static parseLine(line: string): Gene | null {
-        const RANGE_REGEX = /(\d+)\.\.(\d+)/;
-        if(line.includes('gene')){
-            const geneCoordinates = line.match(RANGE_REGEX)
-            if(geneCoordinates && geneCoordinates[1] && geneCoordinates[2]){
-                const isComplement = line.includes("complement")
+        if (line.startsWith('#')) return null
 
+        //gff3
+        const GFF_REGEX = /^[^\t ]+[\t ]+[^\t ]+[\t ]+(gene|CDS)[\t ]+(\d+)[\t ]+(\d+)[\t ]+[^\t ]+[\t ]+([+\-])/i;
+        const gffMatch = line.match(GFF_REGEX);
+
+        if (gffMatch) {
+            const columns = line.split('\t');
+            const attributes = columns[8] || "";
+
+            const nameMatch = attributes.match(/Name=([^;]+)/i);
+            const idMatch = attributes.match(/ID=([^;]+)/i);
+            const productMatch = attributes.match(/product=([^;]+)/i);
+            const locusMatch = attributes.match(/locus_tag=([^;]+)/i);
+            const translationMatch = attributes.match(/translation=([^;]+)/i);
+            const proteinMatch = attributes.match(/protein_id=([^;]+)/i);
+
+            return {
+                type: (gffMatch?.[1] ?? "gene").toLowerCase(),
+                isComplement: gffMatch[4] === '-',
+                firstNucleoid: Number(gffMatch[2]),
+                lastNucleoid: Number(gffMatch[3]),
+                name: (nameMatch?.[1] ?? idMatch?.[1] ?? ""),
+                locusTag: (locusMatch?.[1] ?? idMatch?.[1] ?? ""),
+                product: decodeURIComponent(productMatch?.[1] ?? ""),
+                protein: proteinMatch?.[1] ?? "",
+                translation: translationMatch?.[1] ?? ""
+            };
+        }
+
+        //gbff
+        const RANGE_REGEX = /(\d+)\.\.(\d+)/;
+        if (line.includes('gene') || line.includes('CDS')) {
+            const gbMatch = line.match(RANGE_REGEX);
+            if (gbMatch) {
                 return {
-                    isComplement: isComplement,
-                    firstNucleoid: Number(geneCoordinates[1]), 
-                    lastNucleoid: Number(geneCoordinates[2])
-                }
+                    type: line.includes('CDS') ? 'cds' : 'gene',
+                    isComplement: line.includes("complement"),
+                    firstNucleoid: Number(gbMatch[1]),
+                    lastNucleoid: Number(gbMatch[2]),
+                    name: "", 
+                    locusTag: "",
+                    product: "",
+                    protein: "",
+                    translation: ""
+                };
             }
         }
-        return null
+
+        return null;
     }
 }
