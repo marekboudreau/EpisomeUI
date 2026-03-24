@@ -6,7 +6,6 @@ const props = defineProps<{
     position: number;
     isComplement: boolean;
     show: boolean;
-    isSelected: boolean;
 }>();
 
 const flexDirection = computed(() => props.isComplement ? 'column' : 'column-reverse');
@@ -16,7 +15,6 @@ const bottomValue = computed(() => props.isComplement ? 'auto' : '100%')
 const yScale = computed(() => props.show ? 1 : 0)
 
 const textTransform = computed(() => {
-  if (props.isSelected) return 'translateX(-50%)';
   if (props.isAtTheStart) return 'translateX(-100%)';
   return 'translateX(0%)';
 });
@@ -86,6 +84,5 @@ const textTransform = computed(() => {
   line-height: 1;
   transform: v-bind("textTransform");
   text-align: v-bind("props.isAtTheStart ? 'right' : 'left'");
-  transition: transform 0.3s ease-out;
 }
 </style>

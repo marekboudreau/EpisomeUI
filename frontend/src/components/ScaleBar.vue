@@ -3,11 +3,13 @@ import type { Gene } from '@/types/geneType';
 import { getArrowPose } from '@/utils/coordinateMapper';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { getPixelPose, getNucleoidPose } from '@/utils/coordinateMapper';
+import { useNavigation } from '@/composable/useNavigation';
 
-//TODO: changer le systeme pour que le zoome filtre les genes trop petits
 const textWidth = 70;
 const scaleLineRef = ref<HTMLElement | null>(null);
 const containerWidth = ref(0);
+
+const {selectedGene} = useNavigation();
 
 const props = defineProps<{
   genes: Gene[],
@@ -17,9 +19,16 @@ const props = defineProps<{
 }>();
 
 const ticks = computed(() => {
-    if (containerWidth.value <= 0 || props.isGeneSelected) return [];
+    if (containerWidth.value <= 0) return [];
 
-    const newGenes = props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean, realTickPose: number}[], gene: Gene, i: number, originalGenes) => {
+    if(props.isGeneSelected && selectedGene.value){
+        return[
+            {tickPose: 0, isComplement: selectedGene.value.isComplement, tickPoseOnScale: selectedGene.value.firstNucleoid},
+            {tickPose: 100, isComplement: selectedGene.value.isComplement, tickPoseOnScale: selectedGene.value.lastNucleoid}
+        ]
+    }
+
+    const newGenes = props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean, tickPoseOnScale: number}[], gene: Gene, i: number, originalGenes) => {
         if (gene.firstNucleoid < props.min || gene.firstNucleoid > props.max) {
             return newTicks;
         }
@@ -29,15 +38,15 @@ const ticks = computed(() => {
         const widthInPixel = lastNucleoidInPixel - firstNucleoidInPixel;
 
         if (newTicks.length === 0) { //mettre le premier de la liste
-            newTicks.push({ tickPose: gene.firstNucleoid, isComplement: gene.isComplement, realTickPose: gene.firstNucleoid });
+            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, props.min, props.max), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
             return newTicks;
         }
 
         const lastAddedTick = newTicks[newTicks.length - 1];
-        const lastAddedTickInPixel = getPixelPose(lastAddedTick!.tickPose, props.min, props.max, containerWidth.value);
+        const lastAddedTickInPixel = getPixelPose(lastAddedTick!.tickPoseOnScale, props.min, props.max, containerWidth.value);
 
         if (widthInPixel >= textWidth || firstNucleoidInPixel > lastAddedTickInPixel + textWidth) {
-            newTicks.push({ tickPose: gene.firstNucleoid, isComplement: gene.isComplement, realTickPose: gene.firstNucleoid });
+            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, props.min, props.max), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
         }
         return newTicks
     }, []);
@@ -68,8 +77,8 @@ onUnmounted(() => {
         <div class="line"></div>
         <div ref="scaleLineRef" class="ticks-wrapper">
             <TransitionGroup name="tick-fade" tag="div" class="ticks-container">
-                <div v-for="tick in ticks" :key="tick.realTickPose" class="tick" :style="{ left: getArrowPose(tick.tickPose, min, max) + '%' }" :class="tick.isComplement ? 'tick-bottom' : 'tick-top'">
-                    <p>{{ tick.realTickPose }}</p>
+                <div v-for="tick in ticks" :key="tick.tickPoseOnScale" class="tick" :style="{ left: tick.tickPose + '%' }" :class="tick.isComplement ? 'tick-bottom' : 'tick-top'">
+                    <p>{{ tick.tickPoseOnScale }}</p>
                 </div>
             </TransitionGroup>
         </div>
@@ -83,7 +92,9 @@ onUnmounted(() => {
     justify-content: center;
     display: flex;
     top: 50%;
-    transform: translateY(-50%);
+
+    transform: v-bind("isGeneSelected ? 'translateY(250px)' : 'translateY(-50%)'");
+    transition: transform 0.5s ease-in-out;
 }
 .line {
     position: absolute;

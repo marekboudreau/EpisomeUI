@@ -3,8 +3,10 @@ import type { Gene } from '@/types/geneType';
 import { computed, ref, watch } from 'vue';
 import GeneLengthInfo from './GeneLengthInfo.vue';
 import { useNavigation } from '@/composable/useNavigation';
+import { useArrowMorph } from '@/composable/useArrowMorph';
 
 const {focus, isFocusing, stopFocusing} = useNavigation();
+const {arrowTipSize, arrowHeight} = useArrowMorph();
 
 const props = defineProps<{
   gene: Gene
@@ -17,9 +19,6 @@ const props = defineProps<{
 const isComplement = props.gene.isComplement;
 const isHovered = ref(false);
 const isSelected = ref(false);
-
-const arrrowHeight = ref(28)
-const arrowTipSize = ref(25);
 
 const width = computed(() => {
   const range = props.rangeMax - props.rangeMin;
@@ -47,8 +46,7 @@ watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax
 
 const showDetails = () => {
   isSelected.value = true;
-  focus(props.gene.firstNucleoid, props.gene.lastNucleoid)
-  
+  focus(props.gene.firstNucleoid, props.gene.lastNucleoid, props.gene)
 }
 </script>
 
@@ -58,7 +56,7 @@ const showDetails = () => {
     :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected}"
     :style="{
       top: '50%',
-      translate: isComplement ? '0 105px' : '0 -105px',
+      translate: isSelected ? '0 0' : (isComplement ? '0 105px' : '0 -105px'),
       width: width,
       left: leftPos + '%'
     }"
@@ -106,8 +104,8 @@ const showDetails = () => {
       />
     </svg>
     
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered || isSelected" :is-selected="isSelected"/>
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered || isSelected" :is-selected="isSelected"/>
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
   </div>
 </template>
 
@@ -119,11 +117,11 @@ const showDetails = () => {
   cursor: pointer;
   z-index: 1;
 
-  height: v-bind("arrrowHeight + 'px'");
-  margin-top: -14px;
+  height: v-bind("arrowHeight + 'px'");
+  margin-top: v-bind("-(arrowHeight / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.5s ease, height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;;
 }
 .arrow-container:hover,
 .arrow-container-selected {
@@ -133,10 +131,6 @@ const showDetails = () => {
 }
 .arrow-container-hidden{ 
   opacity: 0;
-}
-
-.arrow-container-selected{
-  /*TODO*/
 }
 
 .arrow-svg {

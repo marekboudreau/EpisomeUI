@@ -1,6 +1,10 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { INITIAL_GENE_RANGE } from '../constants';
 import { LampWallDown } from 'lucide-vue-next';
+import { useArrowMorph } from './useArrowMorph';
+import type { Gene } from '@/types/geneType';
+
+const {morphArrowToNormal, MorphArrowToFocus} = useArrowMorph();
 
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 20
@@ -21,6 +25,7 @@ const rafId = ref(0);
 
 const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
+const selectedGene = ref<Gene | null>()
 
 export function useNavigation(){
     const handleKey = (event: KeyboardEvent) => {
@@ -95,9 +100,10 @@ export function useNavigation(){
         applyInertia();
     };
 
-    const focus = (firstCoordinate: number, lastCoordinate: number) => {
+    const focus = (firstCoordinate: number, lastCoordinate: number, gene: Gene) => {
         isFocusing.value = true;
         isAnyGeneSelected.value = true
+        selectedGene.value = gene
 
         const padding = (lastCoordinate - firstCoordinate) * FOCUS_PADDING_MULTIPLIER
         const finalMin = firstCoordinate - padding;
@@ -127,10 +133,13 @@ export function useNavigation(){
         }
 
         animateZoomLevel();
+        MorphArrowToFocus();
     }
     
     const stopFocusing = () => {
         isAnyGeneSelected.value = false;
+        morphArrowToNormal()
+        selectedGene.value = null
     }
 
 
@@ -152,6 +161,7 @@ export function useNavigation(){
         isShiftPressed,
         isFocusing,
         isAnyGeneSelected,
+        selectedGene,
         handleHorizontalScroll,
         handleMousedown,
         handleDrag,
