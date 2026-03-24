@@ -18,10 +18,22 @@ const isComplement = props.gene.isComplement;
 const isHovered = ref(false);
 const isSelected = ref(false);
 
+const arrrowHeight = ref(28)
+const arrowTipSize = ref(25);
+
 const width = computed(() => {
   const range = props.rangeMax - props.rangeMin;
   return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
 })
+
+const arrowPath = computed(() => {
+  const tipBase = 100 - arrowTipSize.value;
+  return `M 0,8 L ${tipBase},8 L 100,15 L ${tipBase},22 L 0,22 Z`;
+});
+const complementArrowPath = computed(() => {
+  const tipBase = arrowTipSize.value;
+  return `M 100,8 L ${tipBase},8 L 0,15 L ${tipBase},22 L 100,22 Z`;
+});
 
 //Enlever le focus au mouvement
 watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
@@ -36,6 +48,7 @@ watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax
 const showDetails = () => {
   isSelected.value = true;
   focus(props.gene.firstNucleoid, props.gene.lastNucleoid)
+  
 }
 </script>
 
@@ -64,7 +77,7 @@ const showDetails = () => {
       v-if="!isComplement"
     >
       <path 
-        d="M 2,8 L 75,8 L 98,15 L 75,22 L 2,22 Z" 
+        :d="arrowPath"
         fill="var(--light-blue-color)"
         stroke="var(--light-blue-color)"
         stroke-width="4"
@@ -84,7 +97,7 @@ const showDetails = () => {
       v-else
     >
       <path 
-        d="M 98,8 L 25,8 L 2,15 L 25,22 L 98,22 Z" 
+        :d="complementArrowPath"
         fill="var(--red-color)"
         stroke="var(--red-color)"
         stroke-width="4"
@@ -106,7 +119,7 @@ const showDetails = () => {
   cursor: pointer;
   z-index: 1;
 
-  height: 28px;
+  height: v-bind("arrrowHeight + 'px'");
   margin-top: -14px;
 
   animation: entrance-animation 0.5s ease-out forwards;
