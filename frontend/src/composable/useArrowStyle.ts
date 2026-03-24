@@ -1,0 +1,28 @@
+import { computed, ref } from "vue";
+import { useArrowMorph } from "./useArrowMorph";
+
+export function useArrowStyle(props: any){
+    const {height, tipSize} = useArrowMorph();
+
+    const width = computed(() => {
+        const range = props.rangeMax - props.rangeMin;
+        return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
+    })
+
+    const arrowPath = computed(() => {
+        const tipBase = 100 - tipSize.value;
+        return `M 0,8 L ${tipBase},8 L 100,15 L ${tipBase},22 L 0,22 Z`;
+    });
+    const complementArrowPath = computed(() => {
+        const tipBase = tipSize.value;
+        return `M 100,8 L ${tipBase},8 L 0,15 L ${tipBase},22 L 100,22 Z`;
+    });
+
+    return{
+        height,
+        tipSize,
+        width,
+        arrowPath,
+        complementArrowPath,
+    }
+}

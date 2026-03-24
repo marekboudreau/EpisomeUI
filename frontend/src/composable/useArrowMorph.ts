@@ -1,26 +1,28 @@
 import { ref } from "vue";
+import { useArrowStyle } from "./useArrowStyle";
 
 const DEFAULT_ARROW_HEIGHT = 30;
 const DEFAULT_ARROW_TIP_SIZE = 25
 
-const arrowHeight = ref(DEFAULT_ARROW_HEIGHT)
-const arrowTipSize = ref(DEFAULT_ARROW_TIP_SIZE);
+const height = ref(DEFAULT_ARROW_HEIGHT)
+const tipSize = ref(DEFAULT_ARROW_TIP_SIZE);
 
 export function useArrowMorph(){
-    const MorphArrowToFocus = () => {
-        arrowHeight.value = 250;
-        arrowTipSize.value = 5;
+    const morphToFocus = () => {
+        height.value = 250;
+        tipSize.value = 5;
     }
 
-    const morphArrowToNormal = () => {
-        arrowHeight.value = DEFAULT_ARROW_HEIGHT;
-        arrowTipSize.value = DEFAULT_ARROW_TIP_SIZE;
+    const morphToNormal = () => {
+        height.value = DEFAULT_ARROW_HEIGHT;
+        tipSize.value = DEFAULT_ARROW_TIP_SIZE;
     }
 
     return{
-        arrowHeight,
-        arrowTipSize,
-        morphArrowToNormal,
-        MorphArrowToFocus
+        height, 
+        tipSize, 
+        morphToFocus, 
+        morphToNormal
     }
+
 }

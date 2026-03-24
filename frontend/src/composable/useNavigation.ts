@@ -1,10 +1,11 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { INITIAL_GENE_RANGE } from '../constants';
 import { LampWallDown } from 'lucide-vue-next';
-import { useArrowMorph } from './useArrowMorph';
+import { useArrowStyle } from './useArrowStyle';
 import type { Gene } from '@/types/geneType';
+import { useArrowMorph } from './useArrowMorph';
 
-const {morphArrowToNormal, MorphArrowToFocus} = useArrowMorph();
+const {morphToNormal, morphToFocus} = useArrowMorph();
 
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 20
@@ -133,12 +134,12 @@ export function useNavigation(){
         }
 
         animateZoomLevel();
-        MorphArrowToFocus();
+        morphToFocus();
     }
     
     const stopFocusing = () => {
         isAnyGeneSelected.value = false;
-        morphArrowToNormal()
+        morphToNormal()
         selectedGene.value = null
     }
 

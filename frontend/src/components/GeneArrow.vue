@@ -3,10 +3,7 @@ import type { Gene } from '@/types/geneType';
 import { computed, ref, watch } from 'vue';
 import GeneLengthInfo from './GeneLengthInfo.vue';
 import { useNavigation } from '@/composable/useNavigation';
-import { useArrowMorph } from '@/composable/useArrowMorph';
-
-const {focus, isFocusing, stopFocusing} = useNavigation();
-const {arrowTipSize, arrowHeight} = useArrowMorph();
+import { useArrowStyle } from '@/composable/useArrowStyle';
 
 const props = defineProps<{
   gene: Gene
@@ -16,23 +13,12 @@ const props = defineProps<{
   isAnyGeneSelected: boolean
 }>();
 
+const {focus, isFocusing, stopFocusing} = useNavigation();
+const {height, width, arrowPath, complementArrowPath} = useArrowStyle(props);
+
 const isComplement = props.gene.isComplement;
 const isHovered = ref(false);
 const isSelected = ref(false);
-
-const width = computed(() => {
-  const range = props.rangeMax - props.rangeMin;
-  return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
-})
-
-const arrowPath = computed(() => {
-  const tipBase = 100 - arrowTipSize.value;
-  return `M 0,8 L ${tipBase},8 L 100,15 L ${tipBase},22 L 0,22 Z`;
-});
-const complementArrowPath = computed(() => {
-  const tipBase = arrowTipSize.value;
-  return `M 100,8 L ${tipBase},8 L 0,15 L ${tipBase},22 L 100,22 Z`;
-});
 
 //Enlever le focus au mouvement
 watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
@@ -103,7 +89,7 @@ const showDetails = () => {
         stroke-linecap="round"
       />
     </svg>
-    
+
     <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
   </div>
@@ -117,8 +103,8 @@ const showDetails = () => {
   cursor: pointer;
   z-index: 1;
 
-  height: v-bind("arrowHeight + 'px'");
-  margin-top: v-bind("-(arrowHeight / 2) + 'px'");
+  height: v-bind("height + 'px'");
+  margin-top: v-bind("-(height / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
   transition: opacity 0.5s ease, height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;;
