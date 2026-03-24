@@ -56,7 +56,7 @@ const showDetails = () => {
     <svg 
       class="arrow-svg"
       width="100%"
-      height="28" 
+      height="100%" 
       viewBox="0 8 100 14" 
       fill="none" 
       xmlns="http://www.w3.org/2000/svg"
@@ -65,17 +65,18 @@ const showDetails = () => {
     >
       <path 
         d="M 2,8 L 75,8 L 98,15 L 75,22 L 2,22 Z" 
-        :fill="isComplement ? 'var(--red-color)' : 'var(--light-blue-color)'"
-        :stroke="isComplement ? 'var(--red-color)' : 'var(--light-blue-color)'"
+        fill="var(--light-blue-color)"
+        stroke="var(--light-blue-color)"
         stroke-width="4"
         stroke-linejoin="round"
         stroke-linecap="round"
       />
     </svg>
+
     <svg 
       class="arrow-svg"
       width="100%"
-      height="28" 
+      height="100%" 
       viewBox="0 8 100 14" 
       fill="none" 
       xmlns="http://www.w3.org/2000/svg"
