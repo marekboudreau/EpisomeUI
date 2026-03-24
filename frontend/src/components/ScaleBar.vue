@@ -17,7 +17,7 @@ const props = defineProps<{
 }>();
 
 const ticks = computed(() => {
-    if (containerWidth.value <= 0) return [];
+    if (containerWidth.value <= 0 || props.isGeneSelected) return [];
 
     const newGenes = props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean, realTickPose: number}[], gene: Gene, i: number, originalGenes) => {
         if (gene.firstNucleoid < props.min || gene.firstNucleoid > props.max) {
@@ -41,17 +41,6 @@ const ticks = computed(() => {
         }
         return newTicks
     }, []);
-/*
-    if(props.isGeneSelected && newGenes.length >= 2){
-        if(newGenes[0]){
-            const firstGene = newGenes[0];
-            const lastGene = newGenes[newGenes.length - 1]
-
-            const scaleValue = ((lastGene!.tickPose - firstGene.tickPose) * 0.2)/2
-            firstGene.tickPose -= scaleValue;
-            lastGene!.tickPose += scaleValue;
-        }
-    }*/
     return newGenes
 })
 

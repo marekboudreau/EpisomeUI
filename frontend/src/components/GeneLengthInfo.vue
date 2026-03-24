@@ -9,27 +9,20 @@ const props = defineProps<{
     isSelected: boolean;
 }>();
 
-const getXPose = computed(() => {
-  if(props.isAtTheStart){
-      return props.isComplement ? 100 : 0
-  }
-  return props.isComplement ? 0 : 100
-})
 const flexDirection = computed(() => props.isComplement ? 'column' : 'column-reverse');
-const leftValue = computed(() => props.isAtTheStart ? 'auto' : '100%');
+const leftValue = computed(() => props.isAtTheStart ? '0%' : '100%');
 const topValue = computed(() => props.isComplement ? '100%' : 'auto');
 const bottomValue = computed(() => props.isComplement ? 'auto' : '100%')
 const yScale = computed(() => props.show ? 1 : 0)
 
 const textTransform = computed(() => {
-  const xTranslate = props.isAtTheStart ? props.isSelected ? 'translateX(-50%)' : 'translateX(-98%)' : props.isSelected ? 'translateX(-50%)' : 'translateX(-2%)';
-  const mirror = props.isComplement ? 'scaleX(-1)' : 'scaleX(1)';
-  return `${xTranslate} ${mirror}`;
+  if (props.isSelected) return 'translateX(-50%)'
+  return props.isAtTheStart ? 'translateX(-100%)' : 'translateX(-0%)';
 });
 </script>
 
 <template>
-  <div class="info-wrapper">
+  <div class="info-wrapper" v-if="!isComplement">
     <svg class="info-line-svg" viewBox="0 0 10 30" width="10" height="30">
       <line 
         class="info-line"
@@ -42,6 +35,21 @@ const textTransform = computed(() => {
       />
     </svg>
 
+    <p class="text">{{ props.position }}</p>
+  </div>
+
+  <div class="info-wrapper" v-else>
+    <svg class="info-line-svg" viewBox="0 0 10 30" width="10" height="30">
+      <line 
+        class="info-line"
+        x1="0" y1="0"
+        x2="0" y2="30"
+        stroke="black" 
+        stroke-width="1" 
+        stroke-dasharray="2,2" 
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
     <p class="text">{{ props.position }}</p>
   </div>
 </template>

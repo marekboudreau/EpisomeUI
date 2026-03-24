@@ -45,7 +45,6 @@ const showDetails = () => {
     :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected}"
     :style="{
       top: '50%',
-      scale: isComplement ? '-1 1' : '1 1',
       translate: isComplement ? '0 105px' : '0 -105px',
       width: width,
       left: leftPos + '%'
@@ -62,11 +61,31 @@ const showDetails = () => {
       fill="none" 
       xmlns="http://www.w3.org/2000/svg"
       preserveAspectRatio="none"
+      v-if="!isComplement"
     >
       <path 
         d="M 2,8 L 75,8 L 98,15 L 75,22 L 2,22 Z" 
         :fill="isComplement ? 'var(--red-color)' : 'var(--light-blue-color)'"
         :stroke="isComplement ? 'var(--red-color)' : 'var(--light-blue-color)'"
+        stroke-width="4"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </svg>
+    <svg 
+      class="arrow-svg"
+      width="100%"
+      height="28" 
+      viewBox="0 8 100 14" 
+      fill="none" 
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none"
+      v-else
+    >
+      <path 
+        d="M 98,8 L 25,8 L 2,15 L 25,22 L 98,22 Z" 
+        fill="var(--red-color)"
+        stroke="var(--red-color)"
         stroke-width="4"
         stroke-linejoin="round"
         stroke-linecap="round"
