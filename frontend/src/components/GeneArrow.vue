@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import GeneLengthInfo from './GeneLengthInfo.vue';
 import { useNavigation } from '@/composable/useNavigation';
 import { useArrowStyle } from '@/composable/useArrowStyle';
+import ArrowShape from './ArrowShape.vue';
 
 const props = defineProps<{
   gene: Gene
@@ -14,7 +15,7 @@ const props = defineProps<{
 }>();
 
 const {focus, isFocusing, stopFocusing} = useNavigation();
-const {height, width, arrowPath, complementArrowPath} = useArrowStyle(props);
+const {height, width} = useArrowStyle(props);
 
 const isComplement = props.gene.isComplement;
 const isHovered = ref(false);
@@ -50,46 +51,7 @@ const showDetails = () => {
     @mouseleave="isHovered = false"
     @click="showDetails"
   >
-    <svg 
-      class="arrow-svg"
-      width="100%"
-      height="100%" 
-      viewBox="0 8 100 14" 
-      fill="none" 
-      xmlns="http://www.w3.org/2000/svg"
-      preserveAspectRatio="none"
-      v-if="!isComplement"
-    >
-      <path 
-        :d="arrowPath"
-        fill="var(--light-blue-color)"
-        stroke="var(--light-blue-color)"
-        stroke-width="4"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-      />
-    </svg>
-
-    <svg 
-      class="arrow-svg"
-      width="100%"
-      height="100%" 
-      viewBox="0 8 100 14" 
-      fill="none" 
-      xmlns="http://www.w3.org/2000/svg"
-      preserveAspectRatio="none"
-      v-else
-    >
-      <path 
-        :d="complementArrowPath"
-        fill="var(--red-color)"
-        stroke="var(--red-color)"
-        stroke-width="4"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-      />
-    </svg>
-
+    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"/>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
   </div>
@@ -118,11 +80,6 @@ const showDetails = () => {
 .arrow-container-hidden{ 
   opacity: 0;
 }
-
-.arrow-svg {
-  overflow: visible;
-}
-
 .gene-length-info{
   z-index: 5;
 }

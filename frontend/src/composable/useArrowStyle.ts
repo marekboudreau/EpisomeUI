@@ -1,7 +1,14 @@
 import { computed, ref } from "vue";
 import { useArrowMorph } from "./useArrowMorph";
+import type { Gene } from "@/types/geneType";
 
-export function useArrowStyle(props: any){
+interface ArrowStyleProps {
+    gene: Gene;
+    rangeMin: number;
+    rangeMax: number;
+}
+
+export function useArrowStyle(props: ArrowStyleProps){
     const {height, tipSize} = useArrowMorph();
 
     const width = computed(() => {
