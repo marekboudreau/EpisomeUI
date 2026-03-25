@@ -28,6 +28,19 @@ const containerStyle = computed(() => ({
   left: props.leftPos + '%'
 }));
 
+const leftGap = computed(() => {
+  return props.gene.isComplement ? '5%' : '0%';
+})
+const sectionGap = computed(() => {
+  return props.gene.isComplement ? '15px' : '30px';
+})
+const translationValueWidth = computed(() => {
+  return props.gene.isComplement ? '85%' : '90%';
+})
+const depthColor = computed(() => {
+  return props.gene.isComplement ? 'var(--dark-red-color)' : 'var(--dark-blue-color)';
+})
+
 //Enlever le focus au mouvement
 watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
   if (newMin === undefined || oldMin === undefined || isFocusing.value) return;
@@ -114,7 +127,9 @@ const showDetails = () => {
   height: 100%;
   width: 100%;
   
-  gap: 30px;
+  gap: v-bind(sectionGap);
+
+  left: v-bind(leftGap);
 }
 .global-info-section{
   display: flex;
@@ -123,7 +138,7 @@ const showDetails = () => {
 }
 .depth{
   display: flex;
-  background-color: var(--dark-blue-color);
+  background-color: v-bind(depthColor);
   box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.15);
   border-radius: 6px;
 }
@@ -163,7 +178,7 @@ const showDetails = () => {
 .translation-value{
   flex-grow: 1;
   display: flex;
-  width: 90%;
+  width: v-bind(translationValueWidth);
   padding: 8px;
 
   overflow-y: auto;
