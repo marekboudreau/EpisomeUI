@@ -21,6 +21,13 @@ const isComplement = props.gene.isComplement;
 const isHovered = ref(false);
 const isSelected = ref(false);
 
+const containerStyle = computed(() => ({
+  top: '50%',
+  translate: isSelected.value ? '0 0' : (props.gene.isComplement ? '0 105px' : '0 -105px'),
+  width: width.value,
+  left: props.leftPos + '%'
+}));
+
 //Enlever le focus au mouvement
 watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
   if (newMin === undefined || oldMin === undefined || isFocusing.value) return;
@@ -41,17 +48,30 @@ const showDetails = () => {
   <div 
     class="arrow-container"
     :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected}"
-    :style="{
-      top: '50%',
-      translate: isSelected ? '0 0' : (isComplement ? '0 105px' : '0 -105px'),
-      width: width,
-      left: leftPos + '%'
-    }"
+    :style="containerStyle"
     @mouseenter="isHovered = true" 
     @mouseleave="isHovered = false"
     @click="showDetails"
   >
     <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"/>
+
+    <div v-if="isSelected" class="gene-info">
+      <div class="global-info-section">
+        <span class="depth gene-info-label"><span>Name: </span><span class="gene-info-label-value">{{ props.gene.name }}</span></span>
+
+        <div class="info-spacer"></div>
+
+        <span class="depth gene-info-label"><span>Locus Tag: </span><span class="gene-info-label-value">{{ props.gene.locusTag }}</span></span>
+        <span class="depth gene-info-label"><span>Type: </span><span class="gene-info-label-value">{{ props.gene.type }}</span></span>
+        <span class="depth gene-info-label"><span>Producing: </span><span class="gene-info-label-value">{{ props.gene.product }}</span></span>
+        <span class="depth gene-info-label"><span>Protein ID: </span><span class="gene-info-label-value">{{ props.gene.protein }}</span></span>
+      </div>
+
+      <div class="translation-section">
+        <span class="translation-label">Translation: </span>
+        <span class="depth translation-value">{{ props.gene.translation }}</span>
+      </div>
+    </div>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
   </div>
@@ -84,6 +104,74 @@ const showDetails = () => {
   z-index: 5;
 }
 
+
+
+.gene-info {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+
+  height: 100%;
+  width: 100%;
+  
+  gap: 30px;
+}
+.global-info-section{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.depth{
+  display: flex;
+  background-color: var(--dark-blue-color);
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+}
+.gene-info-label {
+  padding: 5px 10px;
+
+  justify-content: space-between;
+  width: 370px;
+  gap: 20px;
+  
+  color: white;
+}
+.gene-info-label-value{
+  flex-grow: 1;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: break-word;
+
+  color: var(--green-color);
+}
+.info-spacer{
+  flex-grow: 1;
+}
+
+
+.translation-section{
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  align-items: flex-start;
+}
+.translation-label{
+  padding: 3px 5px;
+  border-radius: 3;
+  color: white;
+}
+.translation-value{
+  flex-grow: 1;
+  display: flex;
+  width: 90%;
+  padding: 8px;
+
+  overflow-y: auto;
+  word-break: break-all;
+  white-space: normal;
+
+  color: var(--green-color);
+}
 /*Animations*/
 @keyframes hover-animation {
   0%  {transform: scale(1)}
