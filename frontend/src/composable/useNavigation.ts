@@ -33,14 +33,25 @@ const selectedGene = ref<Gene | null>()
 export function useNavigation(){
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
-        console.log(TOTAL_GENOME_LENGTH.value)
     }
+
+    const applyLimits = () => {
+        if (zoom.value > TOTAL_GENOME_LENGTH.value) {
+            zoom.value = TOTAL_GENOME_LENGTH.value;
+        }
+        if (min.value < 0) {
+            min.value = 0;
+        }
+        if ((min.value + zoom.value) > TOTAL_GENOME_LENGTH.value) {
+            min.value = TOTAL_GENOME_LENGTH.value - zoom.value;
+        }
+        max.value = min.value + zoom.value;
+    };
 
     const handleKey = (event: KeyboardEvent) => {
         isCtrlPressed.value = event.ctrlKey;
         isShiftPressed.value = event.shiftKey;
     };
-
     const handleHorizontalScroll = (event: WheelEvent) => {
         if(isCtrlPressed.value){
             //zoom
@@ -52,8 +63,7 @@ export function useNavigation(){
             if(isShiftPressed.value) zoomScale *= 3
 
             zoom.value = Math.max(100, zoom.value + zoomScale);
-
-            min.value = mousePose - (zoom.value * mousePercent);
+            min.value = mousePose - (zoom.value * mousePercent);;
             max.value = min.value + zoom.value;
         }
         else{
@@ -61,18 +71,24 @@ export function useNavigation(){
             event.preventDefault();
 
             const newMin = Math.max(0, min.value + (event.deltaX + event.deltaY) * 2);
-            min.value = newMin;
-            max.value = newMin + zoom.value;
+            const newMax = newMin + zoom.value
+
+            if(newMax <= TOTAL_GENOME_LENGTH.value){
+                min.value = newMin;
+                max.value = newMin + zoom.value;
+            }
         }
+        applyLimits();
     };
 
     //drag pour scroller
     const applyInertia = () => {
         if (Math.abs(velocity.value) < 0.1 || isFocusing.value) return;
 
-        const newMin = min.value + velocity.value;
-        min.value = Math.max(0, newMin);
+        min.value = min.value + velocity.value;
         max.value = min.value + zoom.value;
+
+        applyLimits();
 
         velocity.value *= friction;
         rafId.value = requestAnimationFrame(applyInertia);
@@ -97,8 +113,10 @@ export function useNavigation(){
         const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
         const deltaNucleotides = move * nucleotidesPerPixel;
 
-        min.value = Math.max(0, minOnMousedown.value - deltaNucleotides);
+        min.value = minOnMousedown.value - (move * nucleotidesPerPixel);
         max.value = min.value + zoom.value;
+
+        applyLimits()
 
         const instantVelocity = min.value - oldMin;
         velocity.value = (velocity.value * 0.2) + (instantVelocity * 0.8);
