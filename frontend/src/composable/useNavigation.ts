@@ -10,6 +10,8 @@ const {morphToNormal, morphToFocus} = useArrowMorph();
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 20
 
+const TOTAL_GENOME_LENGTH = ref(0);
+
 const zoom = ref(INITIAL_GENE_RANGE);
 const min = ref(0);
 const max = ref(INITIAL_GENE_RANGE);
@@ -29,6 +31,11 @@ const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 
 export function useNavigation(){
+    const setTotalGenomeLength = (totalGenomeLength: number) => {
+        TOTAL_GENOME_LENGTH.value = totalGenomeLength;
+        console.log(TOTAL_GENOME_LENGTH.value)
+    }
+
     const handleKey = (event: KeyboardEvent) => {
         isCtrlPressed.value = event.ctrlKey;
         isShiftPressed.value = event.shiftKey;
@@ -163,6 +170,7 @@ export function useNavigation(){
         isFocusing,
         isAnyGeneSelected,
         selectedGene,
+        setTotalGenomeLength,
         handleHorizontalScroll,
         handleMousedown,
         handleDrag,

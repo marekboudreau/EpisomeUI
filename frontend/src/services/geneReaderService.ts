@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import type {Gene} from '../types/geneType'
 import { ref } from 'vue';
+import { useNavigation } from '@/composable/useNavigation';
 
 const timeLimitBeforeGeneUpdate = 200
 
@@ -13,7 +14,10 @@ export class geneReaderService{
     private static debounceTimer: ReturnType<typeof setTimeout> | null = null;
     private static lastGeneUpdateRequest = 0;
 
-    public static init(){
+    public static init(setTotalGenomeLength: (len: number) => void){
+        window.electronAPI.onGenomeLength((data: { length: number }) => {
+            setTotalGenomeLength(data.length);
+        });
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
             if (data.requestId === this.currentRequestId) {
                 this.nextGeneBatch.push(...data.genes);
@@ -56,6 +60,25 @@ export class geneReaderService{
         this.lastGeneUpdateRequest = Date.now();
         this.nextGeneBatch = [];
         window.electronAPI.sendStartParsing(this.currentPath, { min, max, requestId});
+    }
+
+    public static getTotalLength(line: string): number | null {
+        // GFF3
+        if (line.startsWith('##sequence-region')) {
+            const parts = line.split(/\s+/);
+            if (parts.length >= 4) return Number(parts[3]);
+        }
+        // GFF3 2
+        if (line.includes('\tregion\t')) {
+            const cols = line.split('\t');
+            if (cols[4]) return Number(cols[4]);
+        }
+        // GBFF
+        if (line.trim().startsWith('source')) {
+            const match = line.match(/(\d+)\.\.(\d+)/);
+            if (match) return Number(match[2]);
+        }
+        return null;
     }
 
     public static parseLine(line: string): Gene | null {

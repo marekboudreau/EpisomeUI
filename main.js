@@ -56,10 +56,18 @@ function createWindow() {
 
     let batch = [] 
     let currentGene = null;
+    let totalGenomLengthFound = false;
 
     rl.on('line', (line) => {
-      const newGene = geneReaderService.parseLine(line);
+      if (!totalGenomLengthFound) {
+        const length = geneReaderService.getTotalLength(line);
+        if (length !== null) {
+          event.reply('genome-length', { length, requestId });
+          totalGenomLengthFound = true;
+        }
+      }
       
+      const newGene = geneReaderService.parseLine(line);
       if (newGene) {
         if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
           if (newGene.type === 'cds') currentGene.type = 'cds';
@@ -129,7 +137,7 @@ function createWindow() {
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     win.loadURL('http://127.0.0.1:5173'); 
-   // win.webContents.openDevTools()
+    win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
 app.whenReady().then(createWindow);

@@ -8,11 +8,11 @@ import { useNavigation } from '../composable/useNavigation';
 import { getArrowPose } from '@/utils/coordinateMapper';
 import KeyLegend from '@/components/keyLegend.vue';
 
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected, setTotalGenomeLength } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
-    geneReaderService.init();
+    geneReaderService.init(setTotalGenomeLength);
 });
 
 watch([min, max], ([newMin, newMax]) => {
