@@ -80,10 +80,8 @@ const showDetails = () => {
         <span class="depth gene-info-label"><span>Protein ID: </span><span class="gene-info-label-value">{{ props.gene.protein }}</span></span>
       </div>
 
-      <div class="translation-section">
-        <span class="translation-label">Translation: </span>
-        <span class="depth translation-value">{{ props.gene.translation }}</span>
-      </div>
+      <span class="translation-label">Translation: </span>
+      <span class="depth translation-value">{{ props.gene.translation }}</span>
     </div>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
@@ -121,17 +119,20 @@ const showDetails = () => {
 
 .gene-info {
   position: absolute;
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: 370px 1fr;
+  grid-template-rows: auto 1fr;
 
   height: 100%;
   width: 100%;
-  
-  gap: v-bind(sectionGap);
-
   left: v-bind(leftGap);
+  align-content: center;
+
+  column-gap: v-bind(sectionGap);
 }
 .global-info-section{
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -143,10 +144,11 @@ const showDetails = () => {
   border-radius: 6px;
 }
 .gene-info-label {
+  box-sizing: border-box;
   padding: 5px 10px;
 
   justify-content: space-between;
-  width: 370px;
+  width: 100%;
   gap: 20px;
   
   color: white;
@@ -171,12 +173,15 @@ const showDetails = () => {
   align-items: flex-start;
 }
 .translation-label{
-  padding: 3px 5px;
-  border-radius: 3;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
   color: white;
 }
 .translation-value{
-  flex-grow: 1;
+  grid-column: 2;
+  grid-row: 2;
+
   display: flex;
   width: v-bind(translationValueWidth);
   padding: 8px;
