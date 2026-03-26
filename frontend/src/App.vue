@@ -12,6 +12,14 @@
 
 <style>
 
+body {
+  margin: 0;
+  height: 100vh;
+  background-color: var(--background-color);
+  overflow: hidden; 
+  font-family: var(--main-font);
+}
+
 #app {
   position: relative;
   width: 100vw;    
@@ -26,7 +34,6 @@
   width: 100%;
 }
 
-/* 2. La nouvelle page arrive de la gauche (-100%) */
 .slide-enter-from {
   transform: translateX(-100%);
 }
@@ -34,7 +41,6 @@
   transform: translateX(0);
 }
 
-/* 3. L'ancienne page sort par la droite (100%) */
 .slide-leave-to {
   transform: translateX(100%);
 }

@@ -25,7 +25,7 @@ function createWindow() {
     }
   });
 
-  //win.setMenuBarVisibility(false);
+//  win.setMenuBarVisibility(false);
 
   vueProcess = spawn('npx', ['vite', 'frontend', '--config', 'frontend/vite.config.ts'], {
     shell: true
@@ -137,7 +137,7 @@ function createWindow() {
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     win.loadURL('http://127.0.0.1:5173'); 
-    win.webContents.openDevTools()
+    //win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
 app.whenReady().then(createWindow);

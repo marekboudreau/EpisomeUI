@@ -8,21 +8,19 @@
     --green-color: #14FF00;
     --red-color: #FF4124;
     --dark-red-color: #DB4125;
+    --greyed-out-color: #888888;
+
+    --main-font: 'CashMarket', sans-serif;
 }
+
+@font-face {
+  font-family: 'CashMarket';
+  src: url('./assets/fonts/CashMarket.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 
 [data-theme='dark'] {
     --background-color: #121212
-}
-
-/*style global*/
-body {
-  margin: 0;
-  height: 100vh;
-  background-color: var(--background-color);
-  overflow: hidden; 
-}
-
-#app {
-  width: 100%;
-  height: 100%;
 }

@@ -5,7 +5,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { getPixelPose, getNucleoidPose } from '@/utils/coordinateMapper';
 import { useNavigation } from '@/composable/useNavigation';
 
-const textWidth = 70;
+const textWidth = 90;
 const scaleLineRef = ref<HTMLElement | null>(null);
 const containerWidth = ref(0);
 
