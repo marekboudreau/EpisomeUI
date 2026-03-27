@@ -12,7 +12,6 @@ const flexDirection = computed(() => props.isComplement ? 'column' : 'column-rev
 const leftValue = computed(() => props.isAtTheStart ? '-2%' : '102%');
 const topValue = computed(() => props.isComplement ? '100%' : 'auto');
 const bottomValue = computed(() => props.isComplement ? 'auto' : '100%')
-const yScale = computed(() => props.show ? 1 : 0)
 
 const textTransform = computed(() => {
   if (props.isAtTheStart) return 'translateX(-100%)';
@@ -21,12 +20,12 @@ const textTransform = computed(() => {
 </script>
 
 <template>
-  <div class="info-wrapper" v-if="!isComplement">
+  <div class="info-wrapper" :class="{ 'info-wrapper-visible': props.show }">
     <svg class="info-line-svg" viewBox="0 0 1 30" width="1" height="30">
       <line 
         class="info-line"
-        x1="0" :y1="isAtTheStart ? 0 : isComplement ? -10 : 0"
-        x2="0" :y2="isAtTheStart ? 30 : isComplement ? 30 : 42"
+        x1="0" :y1="isComplement ? (isAtTheStart ? -10 : 0) : 0"
+        x2="0" :y2="isComplement ? 30 : (isAtTheStart ? 30 : 42)"
         stroke="black" 
         stroke-width="1" 
         stroke-dasharray="2,2" 
@@ -34,21 +33,6 @@ const textTransform = computed(() => {
       />
     </svg>
 
-    <p class="text">{{ props.position }}</p>
-  </div>
-
-  <div class="info-wrapper" v-else>
-    <svg class="info-line-svg" viewBox="0 0 1 30" width="1" height="30">
-      <line 
-        class="info-line"
-        x1="0" :y1="isAtTheStart ? -10 : 0"
-        x2="0" y2="30"
-        stroke="black" 
-        stroke-width="1" 
-        stroke-dasharray="2,2" 
-        vector-effect="non-scaling-stroke"
-      />
-    </svg>
     <p class="text">{{ props.position }}</p>
   </div>
 </template>
@@ -63,15 +47,17 @@ const textTransform = computed(() => {
   top: v-bind(topValue);
   bottom: v-bind(bottomValue);
 
-  transform: scaleY(v-bind(yScale));
+  transform: scaleY(0);
   transform-origin: v-bind("isComplement ? 'top' : 'bottom'");
 
   width: 0; 
   white-space: nowrap;
-
   align-items: flex-start;
 
   transition: transform 0.15s ease-out;
+}
+.info-wrapper-visible{
+  transform: scaleY(1);
 }
 .info-line-svg {
   display: flex;
