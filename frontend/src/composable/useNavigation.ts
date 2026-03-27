@@ -8,7 +8,8 @@ import { useArrowMorph } from './useArrowMorph';
 const {morphToNormal, morphToFocus} = useArrowMorph();
 
 const FOCUS_PADDING_MULTIPLIER = 0.12;
-const ZOOM_ANIMATION_FRAMES_NUMBER = 20
+const BOUNCE_MULTIPLIER = 0.1;
+const ZOOM_ANIMATION_FRAMES_NUMBER = 40
 
 const TOTAL_GENOME_LENGTH = ref(0);
 
@@ -131,9 +132,12 @@ export function useNavigation(){
         isAnyGeneSelected.value = true
         selectedGene.value = gene
 
-        const padding = (lastCoordinate - firstCoordinate) * FOCUS_PADDING_MULTIPLIER
+        const length = lastCoordinate - firstCoordinate
+        const padding = length * FOCUS_PADDING_MULTIPLIER
+
         const finalMin = firstCoordinate - padding;
         const finalMax = lastCoordinate + padding;
+        
         const zoomStep = ((finalMax - finalMin) - zoom.value) / ZOOM_ANIMATION_FRAMES_NUMBER
         const minValueStep = (finalMin - min.value) / ZOOM_ANIMATION_FRAMES_NUMBER
 

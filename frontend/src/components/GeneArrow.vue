@@ -102,19 +102,27 @@ const showDetails = () => {
   animation: entrance-animation 0.5s ease-out forwards;
   transition: opacity 0.5s ease, height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;;
 }
+
 .arrow-container:hover,
 .arrow-container-selected {
-  animation: hover-animation 0.7s ease-out forwards;
   z-index: 2;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
 }
+.arrow-container:hover {
+  animation: hover-animation 0.7s ease-out forwards;
+}
+.arrow-container-selected {
+  z-index: 2;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
+  animation: selected-rubber-animation 0.6s ease-out forwards !important;
+}
+
 .arrow-container-hidden{ 
   opacity: 0;
 }
 .gene-length-info{
   z-index: 5;
 }
-
 
 
 .gene-info {
@@ -205,5 +213,11 @@ const showDetails = () => {
   50% {transform: scaleX(0.9);}
   80% {transform: scaleX(1.05);}
   100% {transform: scaleX(1);}
+}
+@keyframes selected-rubber-animation {
+  0%   { transform: scale(1, 1); }
+  40%  { transform: scale(1.3, 0.85); }
+  70%  { transform: scale(1.1, 1.25); }
+  100% { transform: scale(1.2, 1.2); } 
 }
 </style>
