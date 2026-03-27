@@ -72,7 +72,7 @@ const showDetails = () => {
   margin-top: v-bind("-(height / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
- transition: opacity 0.5s ease, height 0.5s ease-out, margin-top 0.5s ease-out,/* translate 0.5s ease-out;*/
+  /*transition: height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;*/
 }
 
 .arrow-container:hover,
@@ -84,6 +84,7 @@ const showDetails = () => {
   animation: hover-animation 0.7s ease-out forwards;
 }
 .arrow-container-selected {
+  transition: none !important;
   animation: selected-rubber-animation 0.6s ease-out forwards !important;
 }
 
