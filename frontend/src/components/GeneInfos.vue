@@ -34,7 +34,7 @@ const depthColor = computed(() => {
       </div>
 
       <span class="translation-label">Translation: </span>
-      <span class="depth translation-value">{{ props.gene.translation }}</span>
+      <span class="depth translation-value" @wheel.stop>{{ props.gene.translation }}</span>
     </div>
 </template>
 
@@ -117,6 +117,7 @@ const depthColor = computed(() => {
   overflow-y: auto;
   word-break: break-all;
   white-space: normal;
+  overscroll-behavior: contain;
 
   color: var(--green-color);
 }
