@@ -72,7 +72,7 @@ const showDetails = () => {
   margin-top: v-bind("-(height / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
-  /*transition: height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;*/
+  transition: margin-top 0.5s ease-out
 }
 
 .arrow-container:hover,
@@ -85,7 +85,7 @@ const showDetails = () => {
 }
 .arrow-container-selected {
   transition: none !important;
-  animation: selected-rubber-animation 0.6s ease-out forwards !important;
+  animation: selected-rubber-animation 0.7s ease-out forwards !important;
 }
 
 .arrow-container-hidden{ 
@@ -121,7 +121,7 @@ const showDetails = () => {
   100% {transform: scaleX(1);}
 }
 @keyframes selected-rubber-animation {
-  0%   { transform: scale(1, 1); }
+  0%   { transform: scale(1, 1) }
   40%  { transform: scale(1.3, 0.85); }
   70%  { transform: scale(1.1, 1.25); }
   100% { transform: scale(1.2, 1.2); } 
