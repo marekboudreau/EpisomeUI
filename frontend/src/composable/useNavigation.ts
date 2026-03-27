@@ -172,6 +172,9 @@ export function useNavigation(){
         selectedGene.value = null
     }
 
+    const getVelocity = () => {
+        return velocity.value
+    }
 
     onMounted(() => {
         window.addEventListener('keydown', handleKey);
@@ -198,6 +201,7 @@ export function useNavigation(){
         handleDrag,
         handleMouseup,
         focus,
-        stopFocusing
+        stopFocusing,
+        getVelocity
     };
 }

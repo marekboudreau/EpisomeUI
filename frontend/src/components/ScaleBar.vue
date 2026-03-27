@@ -9,7 +9,7 @@ const textWidth = 90;
 const scaleLineRef = ref<HTMLElement | null>(null);
 const containerWidth = ref(0);
 
-const {selectedGene} = useNavigation();
+const {selectedGene, getVelocity} = useNavigation();
 
 const props = defineProps<{
   genes: Gene[],
@@ -53,6 +53,15 @@ const ticks = computed(() => {
     return newGenes
 })
 
+const dynamicTransitionDuration = computed(() => {
+    const speed = Math.abs(getVelocity());
+    
+    if (speed < 0.5) return '0.4s';
+    if (speed < 2) return '0.1s'; 
+    
+    return '0.05s'; // Scroll très rapide : transition quasi-instantanée (50ms)
+});
+
 const updateWidth = () => {
   if (scaleLineRef.value) {
     containerWidth.value = scaleLineRef.value.clientWidth;
@@ -94,7 +103,7 @@ onUnmounted(() => {
     top: 50%;
 
     transform: v-bind("isGeneSelected ? 'translateY(250px)' : 'translateY(-50%)'");
-    transition: transform 0.5s ease-in-out;
+    transition: transform v-bind(dynamicTransitionDuration) ease-in-out;
 }
 .line {
     position: absolute;
