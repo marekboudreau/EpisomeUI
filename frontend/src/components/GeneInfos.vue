@@ -21,7 +21,7 @@ const depthColor = computed(() => {
 </script>
 
 <template>
-    <div class="gene-info">
+    <div class="container">
       <div class="global-info-section">
         <span class="depth gene-info-label"><span>Name: </span><span class="gene-info-label-value">{{ props.gene.name }}</span></span>
 
@@ -38,9 +38,8 @@ const depthColor = computed(() => {
     </div>
 </template>
 
-<style>
-
-.gene-info {
+<style scoped>
+.container {
   position: absolute;
   display: grid;
   grid-template-columns: 370px 1fr;
@@ -55,10 +54,11 @@ const depthColor = computed(() => {
 }
 .global-info-section{
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 2 / 3;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  height: 100%;
 }
 .depth{
   display: flex;
@@ -83,6 +83,7 @@ const depthColor = computed(() => {
   overflow-wrap: break-word;
 
   color: var(--green-color);
+  height: 100%;
 }
 .info-spacer{
   flex-grow: 1;
@@ -105,7 +106,11 @@ const depthColor = computed(() => {
   grid-column: 2;
   grid-row: 2;
 
-  display: flex;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+
+  display: block;
   width: v-bind(translationValueWidth);
   padding: 8px;
 

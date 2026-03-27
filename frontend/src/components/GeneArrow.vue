@@ -54,7 +54,7 @@ const showDetails = () => {
     @click="showDetails"
   >
     <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"/>
-    <GeneInfos v-if="isSelected" :gene="props.gene"/>
+    <GeneInfos class="gene-info-hidden" :class="{'gene-info' : isSelected}" :gene="props.gene"/>
 
     <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
     <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
@@ -72,7 +72,7 @@ const showDetails = () => {
   margin-top: v-bind("-(height / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
-  transition: opacity 0.5s ease, height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;;
+  transition: opacity 0.5s ease, height 0.5s ease-out, margin-top 0.5s ease-out, translate 0.5s ease-out;
 }
 
 .arrow-container:hover,
@@ -92,6 +92,18 @@ const showDetails = () => {
 }
 .gene-length-info{
   z-index: 5;
+}
+
+:deep(.gene-info-hidden){
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center;
+}
+:deep(.gene-info-hidden.gene-info){
+  transform: scale(1) !important;
+  opacity: 1 !important;
+  transition-delay: 0.5s;
 }
 /*Animations*/
 @keyframes hover-animation {
