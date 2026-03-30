@@ -104,7 +104,7 @@ const showDetails = () => {
 :deep(.gene-info-hidden.gene-info){
   transform: scale(1) !important;
   opacity: 1 !important;
-  transition-delay: 0.4s;
+  transition-delay: 0.5s;
 }
 /*Animations*/
 @keyframes hover-animation {
