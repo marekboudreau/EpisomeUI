@@ -5,8 +5,8 @@ import { useRouter } from 'vue-router';
 import { INITIAL_GENE_RANGE } from '../constants';
 
 const isFileOverDropZone = ref(false);
-const allowedFileExtensions = ['gbk', 'gff', 'gtf', 'gbff', 'gff3']
 const router = useRouter()
+const allowedFileExtensions = ['gbff', 'gff3']
 
 const handleDrop = (event) => {
     isFileOverDropZone.value = false;

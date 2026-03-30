@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, dialog } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const waitOn = require('wait-on');
@@ -8,13 +8,55 @@ const readline = require('readline');
 import {geneReaderService} from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
+let win;
 let pythonProcess = null;
 let vueProcess = null;
 let currentAbortController = null;
 const buffer = 5000;
 
+const isMac = process.platform === 'darwin';
+
+const template = [
+  ...(isMac ? [{ role: 'appMenu' }] : []),
+  {
+    label: 'File',
+    submenu: [
+      {
+        label: 'Import file...',
+        accelerator: 'CmdOrCtrl+O',
+        click: async () => {
+          const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+            properties: ['openFile'],
+            filters: [
+              { name: 'GenoBank Files', extensions: ['gbff', 'gff3'] },
+              { name: 'All Files', extensions: ['*'] }
+            ]
+          });
+
+          if (!canceled && filePaths.length > 0) {
+            win.webContents.send('selected-file', filePaths[0]);
+          }
+        }
+      },
+      { type: 'separator' },
+      { role: isMac ? 'close' : 'quit', label: 'Quitter' }
+    ]
+  },
+  {
+    label: 'Edit',
+    submenu: [
+      { role: 'copy' },
+      { role: 'paste' },
+      { role: 'selectAll' }
+    ]
+  }
+];
+
+const menu = Menu.buildFromTemplate(template);
+Menu.setApplicationMenu(menu);
+
 function createWindow() {
-  const win = new BrowserWindow({
+  win = new BrowserWindow({
     width: 1200,
     height: 800,
     webPreferences: {

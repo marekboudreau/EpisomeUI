@@ -1,4 +1,27 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { onMounted, onUnmounted } from 'vue';
+import { geneReaderService } from './services/geneReaderService';
+import router from './router';
+import { INITIAL_GENE_RANGE } from '@/constants'; // Ajuste le chemin selon ton projet
+
+const allowedFileExtensions = ['gbff', 'gff3']
+
+onMounted(() => {
+  window.electronAPI.onSelectedFile((filePath: string) => {
+    if (!filePath) return;
+
+    const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
+    if (allowedFileExtensions.includes(fileExtension)) {
+        geneReaderService.start(filePath, 0, INITIAL_GENE_RANGE);
+        router.push("/result");
+    }
+  });
+});
+
+onUnmounted(() => {
+  // Optionnel : nettoyer l'écouteur si nécessaire selon ton preload.js
+});
+</script>
 
 <template>
   <div id="app">
