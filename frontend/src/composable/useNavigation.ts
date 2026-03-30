@@ -4,6 +4,7 @@ import { LampWallDown } from 'lucide-vue-next';
 import { useArrowStyle } from './useArrowStyle';
 import type { Gene } from '@/types/geneType';
 import { useArrowMorph } from './useArrowMorph';
+import type { Position } from '@/types/positionType';
 
 const {morphToNormal, morphToFocus} = useArrowMorph();
 
@@ -30,6 +31,8 @@ const rafId = ref(0);
 const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
+
+let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE};
 
 export function useNavigation(){
     const setTotalGenomeLength = (totalGenomeLength: number) => {
@@ -128,6 +131,8 @@ export function useNavigation(){
     };
 
     const focus = (firstCoordinate: number, lastCoordinate: number, gene: Gene) => {
+        lastPoseBeforeFocus = {min: min.value, max: max.value, zoom: zoom.value}
+
         isFocusing.value = true;
         isAnyGeneSelected.value = true
         selectedGene.value = gene
@@ -166,10 +171,17 @@ export function useNavigation(){
         morphToFocus();
     }
     
-    const stopFocusing = () => {
+    const stopFocusing = (resetPose: boolean) => {
+        cancelAnimationFrame(rafId.value);
         isAnyGeneSelected.value = false;
         morphToNormal()
         selectedGene.value = null
+
+        if(resetPose){
+            max.value = lastPoseBeforeFocus.max
+            min.value = lastPoseBeforeFocus.min
+            zoom.value = lastPoseBeforeFocus.zoom
+        }
     }
 
     const getVelocity = () => {

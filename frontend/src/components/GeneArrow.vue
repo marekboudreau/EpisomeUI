@@ -28,19 +28,27 @@ const containerStyle = computed(() => ({
   left: props.leftPos + '%'
 }));
 
+const closeButtonHorizontalPose = computed(() => {
+  return props.gene.isComplement ? {right: "-5px"} : {left: "-5px"};
+})
+
 //Enlever le focus au mouvement
 watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
   if (newMin === undefined || oldMin === undefined || isFocusing.value) return;
 
   if (isSelected.value && Math.abs(newMin - oldMin) > 5) {
     isSelected.value = false;
-    stopFocusing()
+    stopFocusing(false)
   }
 });
 
 const showDetails = () => {
   isSelected.value = true;
   focus(props.gene.firstNucleoid, props.gene.lastNucleoid, props.gene)
+}
+const stopShowingDetails = () => {
+  isSelected.value = false;
+  stopFocusing(false)
 }
 </script>
 
@@ -54,6 +62,9 @@ const showDetails = () => {
     @click="showDetails"
   >
     <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"/>
+
+    <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']" @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose"/>
+
     <GeneInfos class="gene-info-hidden" :class="{'gene-info' : isSelected}" :gene="props.gene"/>
 
     <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
@@ -106,6 +117,40 @@ const showDetails = () => {
   opacity: 1 !important;
   transition-delay: 0.5s;
 }
+
+/*Close button*/
+.close-button, .close-button-invisible {
+  position: absolute;
+  top: -15px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--scale-line-color);
+
+  display: flex;
+  height: 40px;
+  width: 40px;
+  
+  transition: font-size 0.8s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.1s ease-out, color 0.2s ease-out;
+}
+
+.close-button {
+  font-size: 1.4rem;
+  opacity: 1;
+  pointer-events: auto;
+
+  transform: scale(1);
+}
+.close-button:hover{
+  transform: scale(1.3);
+  color: black;
+}
+.close-button-invisible {
+  font-size: 0rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /*Animations*/
 @keyframes hover-animation {
   0%  {transform: scale(1)}
