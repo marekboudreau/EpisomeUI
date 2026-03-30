@@ -48,7 +48,7 @@ const showDetails = () => {
 }
 const stopShowingDetails = () => {
   isSelected.value = false;
-  stopFocusing(false)
+  stopFocusing(true)
 }
 </script>
 

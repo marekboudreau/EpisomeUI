@@ -74,7 +74,7 @@ export function useNavigation(){
             //scroll gauche/droite
             event.preventDefault();
 
-            const newMin = Math.max(0, min.value + (event.deltaX + event.deltaY) * 2);
+            const newMin = Math.max(0, min.value + (event.deltaX + event.deltaY) * 3);
             const newMax = newMin + zoom.value
 
             if(newMax <= TOTAL_GENOME_LENGTH.value){
