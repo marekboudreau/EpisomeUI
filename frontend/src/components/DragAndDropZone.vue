@@ -3,22 +3,20 @@ import { geneReaderService } from '@/services/geneReaderService';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { INITIAL_GENE_RANGE } from '../constants';
+import { useTabs } from '@/composable/useTabs';
 
 const isFileOverDropZone = ref(false);
 const router = useRouter()
-const allowedFileExtensions = ['gbff', 'gff3']
+const {addTab} = useTabs()
 
 const handleDrop = (event) => {
     isFileOverDropZone.value = false;
 
     const file = event.dataTransfer.files[0]
-    const fileExtension = file.name.split('.').pop().toLowerCase();
-    
     const filePath = window.electronAPI.getFilePath(file);
-    if(allowedFileExtensions.includes(fileExtension)){
-        geneReaderService.start(filePath, 0, INITIAL_GENE_RANGE)
-        router.push("/result")
-    }
+
+    addTab(filePath);
+    router.push("/result")
 }
 </script>
 

@@ -9,9 +9,11 @@ import { getArrowPose } from '@/utils/coordinateMapper';
 import KeyLegend from '@/components/keyLegend.vue';
 import TabBar from '@/components/TabBar.vue';
 
+//initialisation regle il faut maintenant gerer les changement de tabs
+
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected, setTotalGenomeLength } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
-const activeTab = ref(1);
+const activeTab = ref(0);
 
 onMounted(() => {
     geneReaderService.init(setTotalGenomeLength);
@@ -26,7 +28,7 @@ watch([min, max], ([newMin, newMax]) => {
     <div class="page-wrapper">
         <TabBar v-model="activeTab"/>
 
-        <div v-if="activeTab === 1" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
+        <div v-if="activeTab === 0" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
             <div class="viewer-area">
                 <div class="arrow-container">
                     <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
@@ -39,7 +41,7 @@ watch([min, max], ([newMin, newMax]) => {
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
         </div>
 
-        <div v-if="activeTab === 2" class="container">
+        <div v-if="activeTab === 1" class="container">
             <p>deuxieme onglet</p>
         </div>
     </div>
