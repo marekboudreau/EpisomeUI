@@ -40,10 +40,6 @@ watch([min, max], ([newMin, newMax]) => {
             </div>
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
         </div>
-
-        <div v-if="activeTab === 1" class="container">
-            <p>deuxieme onglet</p>
-        </div>
     </div>
 </template>
 

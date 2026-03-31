@@ -3,33 +3,35 @@ import { useNavigation } from "./useNavigation";
 import { geneReaderService } from "@/services/geneReaderService";
 import { INITIAL_GENE_RANGE } from "@/constants";
 import router from "@/router";
+import { readonly, ref } from "vue";
 
 const allowedFileExtensions = ['gbff', 'gff3']
-let tabs : TabState[] = [];
+const tabs = ref<TabState[]>([]);
+
 const {min, max, zoom, selectedGene, focus} = useNavigation();
 
 export function useTabs(){
     const saveTabState = (tabIndex: number) => {
-        tabs[tabIndex] = {
+        tabs.value[tabIndex] = {
             min: min.value,
             max: max.value,
             zoom: zoom.value,
             selectedGene: selectedGene.value ? selectedGene.value : null,
-            filePath: tabs[tabIndex]!.filePath
+            filePath: tabs.value[tabIndex]!.filePath
 
         }
     }
 
     const showTab = (index: number) => {
-        const filePath = tabs[index]!.filePath;
+        const filePath = tabs.value[index]!.filePath;
         geneReaderService.start(filePath, 0, INITIAL_GENE_RANGE);
 
-        min.value = tabs[index]!.min
-        max.value = tabs[index]!.max
-        zoom.value = tabs[index]!.zoom
+        min.value = tabs.value[index]!.min
+        max.value = tabs.value[index]!.max
+        zoom.value = tabs.value[index]!.zoom
 
-        if(tabs[index]?.selectedGene){
-            const selectedGene = tabs[index].selectedGene;
+        if(tabs.value[index]?.selectedGene){
+            const selectedGene = tabs.value[index].selectedGene;
 
             focus(selectedGene.firstNucleoid, selectedGene.lastNucleoid, selectedGene)
         }
@@ -38,16 +40,16 @@ export function useTabs(){
     const addTab = (filePath: string) => {
         const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
         if (allowedFileExtensions.includes(fileExtension)) {
-            tabs.push({
+            tabs.value.push({
                 min: 0,
                 max: INITIAL_GENE_RANGE,
                 zoom: INITIAL_GENE_RANGE,
                 selectedGene: null,
                 filePath: filePath
             })
-            showTab(tabs.length - 1)
+            showTab(tabs.value.length - 1)
         }
     }
 
-    return{saveTabState, addTab}
+    return{saveTabState, addTab, tabs:readonly(tabs), showTab}
 }
