@@ -7,9 +7,11 @@ import ScaleBar from '@/components/ScaleBar.vue';
 import { useNavigation } from '../composable/useNavigation';
 import { getArrowPose } from '@/utils/coordinateMapper';
 import KeyLegend from '@/components/keyLegend.vue';
+import TabBar from '@/components/TabBar.vue';
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected, setTotalGenomeLength } = useNavigation();
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
+const activeTab = ref(1);
 
 onMounted(() => {
     geneReaderService.init(setTotalGenomeLength);
@@ -21,26 +23,41 @@ watch([min, max], ([newMin, newMax]) => {
 </script>
 
 <template>
-    <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
-        <div class="viewer-area">
-            <div class="arrow-container">
-                <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
-                    <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
-                </div>  
-            </div>
+    <div class="page-wrapper">
+        <TabBar v-model="activeTab"/>
 
-            <ScaleBar :genes="genes" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/>
+        <div v-if="activeTab === 1" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
+            <div class="viewer-area">
+                <div class="arrow-container">
+                    <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
+                        <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
+                    </div>  
+                </div>
+
+                <ScaleBar :genes="genes" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/>
+            </div>
+            <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
         </div>
-        <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
+
+        <div v-if="activeTab === 2" class="container">
+            <p>deuxieme onglet</p>
+        </div>
     </div>
 </template>
 
 <style>
+.page-wrapper{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
 .container{
     position: relative;
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
     justify-content: center; 
     padding: 0 40px;
     box-sizing: border-box;
@@ -50,11 +67,6 @@ watch([min, max], ([newMin, newMax]) => {
     -webkit-user-select: none;
     cursor: grabbing !important;
 }
-/*
-.container.is-dragging * {
-    pointer-events: none;
-}
-*/
 .viewer-area {
     position: relative;
     width: 100%;

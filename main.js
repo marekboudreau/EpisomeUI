@@ -67,8 +67,6 @@ function createWindow() {
     }
   });
 
-//  win.setMenuBarVisibility(false);
-
   vueProcess = spawn('npx', ['vite', 'frontend', '--config', 'frontend/vite.config.ts'], {
     shell: true
   });

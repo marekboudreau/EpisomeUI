@@ -1,5 +1,15 @@
+import type { Gene } from "./geneType";
+
 export interface Position{
     min: number;
     max: number;
     zoom: number;
+}
+
+export interface TabState{
+    min: number;
+    max: number;
+    zoom: number;
+    selectedGene: Gene | null;
+    filePath: string;
 }
