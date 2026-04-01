@@ -11,5 +11,6 @@ export interface TabState{
     max: number;
     zoom: number;
     selectedGene: Gene | null;
-    filePath: string;
+    filePath: string | null;
+    name: string;
 }

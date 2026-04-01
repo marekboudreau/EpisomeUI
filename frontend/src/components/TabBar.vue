@@ -1,22 +1,39 @@
 <script setup lang="ts">
 import { useTabs } from '@/composable/useTabs';
+import { ref } from 'vue';
+import ContextMenu from './ContextMenu.vue';
 
 //const activeTab = defineModel<number>();
-const {saveTabState, addTab, tabs, showTab, activeTab} = useTabs()
+const {addEmptyTab, tabs, showTab, activeTab, deleteTab} = useTabs()
+const menuRef = ref();
+const targetIndex = ref(0);
 
+const menuOptions = [
+    {
+        label: "delete",
+        action: () => {deleteTab(targetIndex.value)}
+    }
+]
+
+const handleRightClick = (event: MouseEvent, index: number) => {
+    targetIndex.value = index
+    menuRef.value.open(event);
+}
 </script>
 
 <template>
     <div class="tab-bar">
-        <div class="tab-list">
-            <div v-for="(tab, index) in tabs" :key="tab.filePath" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="showTab(index)">
-                <p class="text">tab</p>
+        <TransitionGroup name="tabs" tag="div" class="tab-list">
+            <div v-for="(tab, index) in tabs" :key="index + (tab?.filePath || 'empty')" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)">
+                <p class="text">{{ tab.name }}</p>
             </div>
-        </div>
-
-        <div class="add-tab-section">
+        </TransitionGroup>
+        
+        <div class="add-tab-section" @click="addEmptyTab">
             <span class="pi pi-plus plus-text"></span>
         </div>
+
+        <ContextMenu ref="menuRef" :options="menuOptions" />
     </div>
 </template>
 
@@ -25,6 +42,7 @@ const {saveTabState, addTab, tabs, showTab, activeTab} = useTabs()
     display: flex;
     width: 100%;
     height: 25px;
+
 
     background-color: var(--top-bar-background-color);
 }
@@ -77,12 +95,18 @@ const {saveTabState, addTab, tabs, showTab, activeTab} = useTabs()
 .add-tab-section:hover{
     width: 5%;
 }
+.add-tab-section:active{
+    width: 4%;
+}
 
 .tab-list:hover .add-tab-section{
     width: 3%;
 }
 .tab-bar:has(.add-tab-section:hover) .tab-list{
     width: 95%;
+}
+.tab-bar:has(.add-tab-section:active) .tab-list {
+    width: 96%;
 }
 
 .plus-text{
@@ -91,5 +115,19 @@ const {saveTabState, addTab, tabs, showTab, activeTab} = useTabs()
 .add-tab-section:hover .plus-text,
 .tab-bar:has(.tab-list:hover) .plus-text {
     opacity: 1;
+}
+
+/*Transitions pour les tabs*/
+.tabs-enter-from{
+    opacity: 0;
+    transform: translateX(30px);
+    /*transform: scaleX(0.1);*/
+}
+.tabs-enter-active {
+    transition: all 0.3s ease-out;
+}
+.tabs-enter-to {
+    opacity: 1;
+    transform: translateX(0);
 }
 </style>

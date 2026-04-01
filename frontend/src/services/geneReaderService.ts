@@ -33,8 +33,6 @@ export class geneReaderService{
     }
 
     public static start(filePath: string, min: number, max: number){
-        console.log("🚀 START APPELÉ - Nouveau fichier :", filePath);
-        
         this.currentRequestId++;
         this.genes.value = [];
         this.nextGeneBatch = [];
@@ -43,9 +41,6 @@ export class geneReaderService{
     }
 
     public static updateGenes(min: number, max: number){
-        console.log("Fichier actuel:", this.currentPath); // Vérifie si c'est le bon fichier
-        console.log("Range demandé:", min, max);
-
         if (!this.currentPath) return;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
 

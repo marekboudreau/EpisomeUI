@@ -9,11 +9,12 @@ import { getArrowPose } from '@/utils/coordinateMapper';
 import KeyLegend from '@/components/keyLegend.vue';
 import TabBar from '@/components/TabBar.vue';
 import { useTabs } from '@/composable/useTabs';
+import Homepage from './Homepage.vue';
 
 //initialisation regle il faut maintenant gerer les changement de tabs
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected, setTotalGenomeLength } = useNavigation();
-const {activeTab} = useTabs();
+const {activeTab, isCurrentTabDefined} = useTabs();
 
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
@@ -22,8 +23,6 @@ onMounted(() => {
 });
 
 watch([min, max, activeTab], () => {
-    console.log("👁️ WATCH PAGE - ActiveTab:", activeTab.value);
-    console.log("👁️ WATCH PAGE - Service Path:", geneReaderService['currentPath']);
     geneReaderService.updateGenes(min.value, max.value);
 });
 </script>
@@ -32,7 +31,7 @@ watch([min, max, activeTab], () => {
     <div class="page-wrapper">
         <TabBar v-model="activeTab"/>
 
-        <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
+        <div v-if="isCurrentTabDefined" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
             <div class="viewer-area">
                 <div class="arrow-container">
                     <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
@@ -43,6 +42,9 @@ watch([min, max, activeTab], () => {
                 <ScaleBar :genes="genes" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/>
             </div>
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
+        </div>
+        <div v-else class="container">
+            <Homepage/>
         </div>
     </div>
 </template>
