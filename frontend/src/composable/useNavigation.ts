@@ -6,8 +6,6 @@ import type { Gene } from '@/types/geneType';
 import { useArrowMorph } from './useArrowMorph';
 import type { Position } from '@/types/positionType';
 
-const {morphToNormal, morphToFocus} = useArrowMorph();
-
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const BOUNCE_MULTIPLIER = 0.1;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 40
@@ -32,9 +30,12 @@ const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 
+let isSetup = false;
 let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE};
 
 export function useNavigation(){
+    const {morphToNormal, morphToFocus} = useArrowMorph();
+    
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
     }
@@ -189,12 +190,11 @@ export function useNavigation(){
     }
 
     onMounted(() => {
-        window.addEventListener('keydown', handleKey);
-        window.addEventListener('keyup', handleKey);
-    });
-    onUnmounted(() => {
-        window.removeEventListener('keydown', handleKey);
-        window.removeEventListener('keyup', handleKey);
+        if(!isSetup){
+            window.addEventListener('keydown', handleKey);
+            window.addEventListener('keyup', handleKey);
+            isSetup = true
+        }
     });
 
     return {

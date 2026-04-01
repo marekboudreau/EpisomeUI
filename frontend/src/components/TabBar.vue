@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { useTabs } from '@/composable/useTabs';
 
-const activeTab = defineModel<number>();
-const {saveTabState, addTab, tabs, showTab} = useTabs()
+//const activeTab = defineModel<number>();
+const {saveTabState, addTab, tabs, showTab, activeTab} = useTabs()
 
-const switchTab = (tab: number) => {//peut etre mettre tout dans le useTabs pour centraliser ce serais peut etre mieux
-    saveTabState(activeTab.value || 0)
-    showTab(tab)
-    activeTab.value = tab
-}
 </script>
 
 <template>
     <div class="tab-bar">
         <div class="tab-list">
-            <div v-for="(tab, index) in tabs" :key="tab.filePath" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="switchTab(index)">
+            <div v-for="(tab, index) in tabs" :key="tab.filePath" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="showTab(index)">
                 <p class="text">tab</p>
             </div>
         </div>

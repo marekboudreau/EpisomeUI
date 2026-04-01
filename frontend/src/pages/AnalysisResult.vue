@@ -8,19 +8,23 @@ import { useNavigation } from '../composable/useNavigation';
 import { getArrowPose } from '@/utils/coordinateMapper';
 import KeyLegend from '@/components/keyLegend.vue';
 import TabBar from '@/components/TabBar.vue';
+import { useTabs } from '@/composable/useTabs';
 
 //initialisation regle il faut maintenant gerer les changement de tabs
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected, setTotalGenomeLength } = useNavigation();
+const {activeTab} = useTabs();
+
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
-const activeTab = ref(0);
 
 onMounted(() => {
     geneReaderService.init(setTotalGenomeLength);
 });
 
-watch([min, max], ([newMin, newMax]) => {
-    geneReaderService.updateGenes(newMin, newMax);
+watch([min, max, activeTab], () => {
+    console.log("👁️ WATCH PAGE - ActiveTab:", activeTab.value);
+    console.log("👁️ WATCH PAGE - Service Path:", geneReaderService['currentPath']);
+    geneReaderService.updateGenes(min.value, max.value);
 });
 </script>
 
@@ -28,7 +32,7 @@ watch([min, max], ([newMin, newMax]) => {
     <div class="page-wrapper">
         <TabBar v-model="activeTab"/>
 
-        <div v-if="activeTab === 0" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
+        <div class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
             <div class="viewer-area">
                 <div class="arrow-container">
                     <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
