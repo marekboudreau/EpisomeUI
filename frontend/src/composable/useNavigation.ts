@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { INITIAL_GENE_RANGE } from '../constants';
 import { LampWallDown } from 'lucide-vue-next';
 import { useArrowStyle } from './useArrowStyle';
@@ -37,18 +37,31 @@ export function useNavigation(){
     const {morphToNormal, morphToFocus} = useArrowMorph();
     
     const setTotalGenomeLength = (totalGenomeLength: number) => {
+        const previousLength = TOTAL_GENOME_LENGTH.value;
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
+
+        if(TOTAL_GENOME_LENGTH.value === 0 || previousLength !== totalGenomeLength){
+            min.value = 0;
+            zoom.value = INITIAL_GENE_RANGE;
+            max.value = INITIAL_GENE_RANGE;
+
+            velocity.value = 0;
+            cancelAnimationFrame(rafId.value);
+        }
     }
 
     const applyLimits = () => {
-        if (zoom.value > TOTAL_GENOME_LENGTH.value) {
-            zoom.value = TOTAL_GENOME_LENGTH.value;
+        if(TOTAL_GENOME_LENGTH.value > 0){
+            if(zoom.value > TOTAL_GENOME_LENGTH.value) {
+                zoom.value = TOTAL_GENOME_LENGTH.value;
+            }
+
+            if((min.value + zoom.value) > TOTAL_GENOME_LENGTH.value) {
+                min.value = TOTAL_GENOME_LENGTH.value - zoom.value;
+            }
         }
         if (min.value < 0) {
             min.value = 0;
-        }
-        if ((min.value + zoom.value) > TOTAL_GENOME_LENGTH.value) {
-            min.value = TOTAL_GENOME_LENGTH.value - zoom.value;
         }
         max.value = min.value + zoom.value;
     };

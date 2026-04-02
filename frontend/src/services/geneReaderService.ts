@@ -34,14 +34,18 @@ export class geneReaderService{
 
     public static start(filePath: string, min: number, max: number){
         this.currentRequestId++;
+        const requestId = this.currentRequestId;
+
         this.genes.value = [];
         this.nextGeneBatch = [];
         this.currentPath = filePath;
+
         window.electronAPI.sendStartParsing(filePath, {min, max, requestId: this.currentRequestId})
     }
 
     public static updateGenes(min: number, max: number){
         if (!this.currentPath) return;
+        if (this.nextGeneBatch.length > 0) return;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
 
         if(Date.now() - this.lastGeneUpdateRequest > timeLimitBeforeGeneUpdate){
@@ -51,6 +55,14 @@ export class geneReaderService{
                 this.executeLoad(min, max)
             }, 50);
         }
+    }
+
+    public static clear() {
+        this.currentPath = "";
+        this.genes.value = [];
+        this.nextGeneBatch = [];
+        this.currentRequestId = 0;
+        if (this.debounceTimer) clearTimeout(this.debounceTimer);
     }
 
     private static executeLoad(min: number, max: number) {

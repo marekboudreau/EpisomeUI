@@ -4,16 +4,21 @@ import { geneReaderService } from './services/geneReaderService';
 import router from './router';
 import { INITIAL_GENE_RANGE } from '@/constants'; // Ajuste le chemin selon ton projet
 import { useTabs } from './composable/useTabs';
+import { useNavigation } from './composable/useNavigation';
 
 const {addTab} = useTabs()
+const { setTotalGenomeLength } = useNavigation();
+
+window.electronAPI.onSelectedFile((filePath: string) => {
+    if (!filePath) return;
+    addTab(filePath);
+    if (router.currentRoute.value.path !== "/result") {
+        router.push("/result");
+    }
+});
 
 onMounted(() => {
-  window.electronAPI.onSelectedFile((filePath: string) => {
-    if (!filePath) return;
-
-    addTab(filePath);
-    router.push("/result");
-  });
+  geneReaderService.init(setTotalGenomeLength);
 });
 
 onUnmounted(() => {

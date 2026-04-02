@@ -7,6 +7,7 @@ export interface Position{
 }
 
 export interface TabState{
+    id: string;
     min: number;
     max: number;
     zoom: number;

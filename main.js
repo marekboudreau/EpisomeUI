@@ -8,11 +8,13 @@ const readline = require('readline');
 import {geneReaderService} from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
+const buffer = 5000;
+
 let win;
 let pythonProcess = null;
 let vueProcess = null;
 let currentAbortController = null;
-const buffer = 5000;
+let lastProcessedFilePath = null;
 
 const isMac = process.platform === 'darwin';
 
@@ -96,10 +98,15 @@ function createWindow() {
 
     let batch = [] 
     let currentGene = null;
+
+    const isNewFile = filePath !== lastProcessedFilePath
+    if(isNewFile){
+      lastProcessedFilePath = filePath
+    }
     let totalGenomLengthFound = false;
 
     rl.on('line', (line) => {
-      if (!totalGenomLengthFound) {
+      if (!totalGenomLengthFound && isNewFile) {
         const length = geneReaderService.getTotalLength(line);
         if (length !== null) {
           event.reply('genome-length', { length, requestId });
@@ -170,6 +177,10 @@ function createWindow() {
         if (err.name === 'AbortError') return;
     });
   })
+
+  ipcMain.on('clear-service-state', () => {
+    lastProcessedFilePath = null;
+  });
 
   const pythonPath = path.join(__dirname, 'backend', '.venv', 'bin', 'python3');
   const scriptPath = path.join(__dirname, 'backend', 'main.py');

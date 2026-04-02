@@ -16,7 +16,10 @@ const handleDrop = (event) => {
     const filePath = window.electronAPI.getFilePath(file);
 
     addTab(filePath);
-    router.push("/result")
+    
+    if (router.currentRoute.value.path !== "/result") {
+        router.push("/result");
+    }
 }
 </script>
 

@@ -9,7 +9,7 @@ import router from '@/router';
 const activeTab = ref<number>(0);
 const allowedFileExtensions = ['gbff', 'gff3']
 const tabs = ref<TabState[]>([]);
-const isCurrentTabDefined = ref();
+const isCurrentTabDefined = ref(false);
 
 export function useTabs(){
     const {min, max, zoom, selectedGene, focus} = useNavigation();
@@ -40,12 +40,13 @@ export function useTabs(){
         
         isCurrentTabDefined.value = true;
         const filePath = selectedTab!.filePath;
-        geneReaderService.start(filePath, 0, INITIAL_GENE_RANGE);
+
+        //geneReaderService.genes.value = [];
+        geneReaderService.start(filePath, selectedTab!.min, selectedTab!.max);
 
         min.value = selectedTab!.min
         max.value = selectedTab!.max
         zoom.value = selectedTab!.zoom
-
         if(tabs.value[index]?.selectedGene){
             const selectedGene = tabs.value[index].selectedGene;
 
@@ -57,33 +58,36 @@ export function useTabs(){
 
     const addTab = (filePath: string) => {
         const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
-        if (allowedFileExtensions.includes(fileExtension)) {
-            if(tabs.value[activeTab.value]?.filePath === null){
-                tabs.value[activeTab.value] = {
-                    min: 0,
-                    max: INITIAL_GENE_RANGE,
-                    zoom: INITIAL_GENE_RANGE,
-                    selectedGene: null,
-                    filePath: filePath,
-                    name: getFileName(filePath)
-                }
-            }else{
-                tabs.value.push({
-                    min: 0,
-                    max: INITIAL_GENE_RANGE,
-                    zoom: INITIAL_GENE_RANGE,
-                    selectedGene: null,
-                    filePath: filePath,
-                    name: getFileName(filePath)
-                })
-            }
-            showTab(tabs.value.length - 1)
+        if (!allowedFileExtensions.includes(fileExtension)) return
+
+        const emptyTabIndex = tabs.value.findIndex(t => t.filePath === null);
+
+
+        const newTab: TabState = {
+            id: emptyTabIndex !== -1 ? tabs.value[emptyTabIndex]!.id : crypto.randomUUID(),
+            min: 0,
+            max: INITIAL_GENE_RANGE,
+            zoom: INITIAL_GENE_RANGE,
+            selectedGene: null,
+            filePath: filePath,
+            name: getFileName(filePath)
+        };
+
+        isCurrentTabDefined.value = false;
+
+        if (emptyTabIndex !== -1) {
+            tabs.value[emptyTabIndex] = newTab;
+            showTab(emptyTabIndex);
+        } else {
+            tabs.value.push(newTab);
+            showTab(tabs.value.length - 1);
         }
     }
 
     const addEmptyTab = () =>{
         saveTabState(activeTab.value)
         tabs.value.push({
+            id: crypto.randomUUID(),
             min: 0,
             max: INITIAL_GENE_RANGE,
             zoom: INITIAL_GENE_RANGE,
@@ -117,6 +121,7 @@ export function useTabs(){
         if(tabs.value.length === 0){
             isCurrentTabDefined.value = false
             activeTab.value = 0
+            geneReaderService.clear();
             router.push("/")
         }else if(activeTab.value === index){
             showTab(Math.max(0, index-1))

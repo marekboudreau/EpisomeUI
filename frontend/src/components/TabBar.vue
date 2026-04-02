@@ -1,9 +1,10 @@
 <script setup lang="ts">
+//deleter et remettre fais une barre vide, ajouter animation au delete, faire que au relachement du clique la section + revienne taille normal
 import { useTabs } from '@/composable/useTabs';
 import { ref } from 'vue';
 import ContextMenu from './ContextMenu.vue';
 
-//const activeTab = defineModel<number>();
+
 const {addEmptyTab, tabs, showTab, activeTab, deleteTab} = useTabs()
 const menuRef = ref();
 const targetIndex = ref(0);
@@ -24,7 +25,7 @@ const handleRightClick = (event: MouseEvent, index: number) => {
 <template>
     <div class="tab-bar">
         <TransitionGroup name="tabs" tag="div" class="tab-list">
-            <div v-for="(tab, index) in tabs" :key="index + (tab?.filePath || 'empty')" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)">
+            <div v-for="(tab, index) in tabs" :key="tab.id" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)">
                 <p class="text">{{ tab.name }}</p>
             </div>
         </TransitionGroup>

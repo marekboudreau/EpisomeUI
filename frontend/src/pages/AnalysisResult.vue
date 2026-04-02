@@ -13,17 +13,17 @@ import Homepage from './Homepage.vue';
 
 //initialisation regle il faut maintenant gerer les changement de tabs
 
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected, setTotalGenomeLength } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
 const {activeTab, isCurrentTabDefined} = useTabs();
 
 const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
-onMounted(() => {
-    geneReaderService.init(setTotalGenomeLength);
-});
-
 watch([min, max, activeTab], () => {
     geneReaderService.updateGenes(min.value, max.value);
+});
+
+
+watch(isCurrentTabDefined, (newVal) => {
 });
 </script>
 
