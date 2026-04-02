@@ -38,8 +38,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div v-if="visible" class="context-menu">
-        <div v-for="option in options" :key="option.label" class="menu-item" @click="option.action">
+    <div v-if="visible" class="context-menu" :key="x + y">
+        <div v-for="option in options" :key="option.label" class="menu-item" :class="{'delete-item': option.label.toLowerCase() === 'delete'}" @click="option.action">
             <p>{{ option.label }}</p>
         </div>
     </div>
@@ -49,25 +49,63 @@ onUnmounted(() => {
 .context-menu {
     position: fixed;
     z-index: 1000;
-    background: var(--background-color);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    border-radius: 6px;
-    padding: 5px 0;
-    min-width: 150px;
+    width: 150px;
+
+    transform: scaleX(1);
+    transform-origin: left center;
+
     top: v-bind(top);
     left: v-bind(left);
+
+    background: rgba(128, 128, 128, 0.15);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--scale-line-color);
+    border-radius: 30px;
+
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    overflow: hidden;
+
+    animation: entrance-animation 0.3s linear forwards;
+
+    transition: 
+        width 0.3s cubic-bezier(0.15, 1.8, 0.4, 1),
+        margin-left 0.3s cubic-bezier(0.15, 1.8, 0.4, 1),
+        transform 0.3s cubic-bezier(0.15, 1.8, 0.4, 1);
 }
+.context-menu:hover{
+    width: 170px;
+    margin-left: -10px;
+    transform: scaleX(1.05);
+}
+
 .menu-item {
-    padding: 8px 12px;
-    cursor: pointer;
-    font-size: 14px;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+
+    width: 100%;
+    height: 40px;
+
+    cursor: pointer;
+    font-size: 20px;
 }
 .menu-item:hover {
-    background-color: var(--primary-color);
-    color: white;
+    background: color-mix(in srgb, var(--primary-color), transparent 50%);
+}
+.delete-item:hover {
+    background: color-mix(in srgb, var(--red-color), transparent 50%);
+}
+
+.menu-item p{
+    margin: 0;
+}
+
+/*Animations*/
+@keyframes entrance-animation{
+    0%  {transform: scaleX(0)}
+    40% {transform: scaleX(1.2)}
+    70% {transform: scaleX(0.9)}
+    100%{transform: scaleX(1)}
 }
 </style>
