@@ -2,6 +2,8 @@
 import type { Option } from '@/types/contextMenuType';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
+const isClosing = ref(false);
+
 const props = defineProps<{
     options: Option[];
 }>();
@@ -17,7 +19,12 @@ const open = (event: MouseEvent) => {
     visible.value = true;
 };
 const close = () => {
-    visible.value = false
+    isClosing.value = true;
+    
+    setTimeout(() => {
+        visible.value = false;
+        isClosing.value = false;
+    }, 200);
 }
 
 const top = computed(() => {
@@ -38,7 +45,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div v-if="visible" class="context-menu" :key="x + y">
+    <div v-if="visible" class="context-menu" :class="{ 'context-menu-closing': isClosing }" :key="x + y">
         <div v-for="option in options" :key="option.label" class="menu-item" :class="{'delete-item': option.label.toLowerCase() === 'delete'}" @click="option.action">
             <p>{{ option.label }}</p>
         </div>
@@ -77,6 +84,11 @@ onUnmounted(() => {
     margin-left: -10px;
     transform: scaleX(1.05);
 }
+.context-menu-closing {
+    transform-origin: center center !important;
+    animation: closing-animation 0.17s ease-in forwards !important;
+    pointer-events: none;
+}
 
 .menu-item {
     display: flex;
@@ -107,5 +119,11 @@ onUnmounted(() => {
     40% {transform: scaleX(1.2)}
     70% {transform: scaleX(0.9)}
     100%{transform: scaleX(1)}
+}
+
+@keyframes closing-animation{
+    0% {transform: scaleX(1)}
+    40% {transform: scaleX(1.5)}
+    100% {transform: scaleX(0)}
 }
 </style>

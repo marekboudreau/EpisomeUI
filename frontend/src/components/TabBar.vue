@@ -48,6 +48,8 @@ const handleRightClick = (event: MouseEvent, index: number) => {
     background-color: var(--top-bar-background-color);
 }
 .tab-list{
+    position: relative;
+
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -130,5 +132,29 @@ const handleRightClick = (event: MouseEvent, index: number) => {
 .tabs-enter-to {
     opacity: 1;
     transform: translateX(0);
+}
+
+
+.tabs-move {
+  transition: transform 0.3s ease;
+}
+
+
+.tabs-leave-from {
+    opacity: 1;
+    max-width: 300px;
+    flex: 1;
+}
+.tabs-leave-active {
+    transition: all 0.3s ease-out;
+
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: 300px;
+}
+.tabs-leave-to {
+    opacity: 0;
+    width: 0;
+    flex: 0;
 }
 </style>
