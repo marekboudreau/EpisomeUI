@@ -12,7 +12,7 @@ const tabs = ref<TabState[]>([]);
 const isCurrentTabDefined = ref(false);
 
 export function useTabs(){
-    const {min, max, zoom, selectedGene, focus} = useNavigation();
+    const {min, max, zoom, selectedGene, isAnyGeneSelected, focus} = useNavigation();
 
     const saveTabState = (tabIndex: number) => {
         const tab = tabs.value[tabIndex];
@@ -41,19 +41,19 @@ export function useTabs(){
         isCurrentTabDefined.value = true;
         const filePath = selectedTab!.filePath;
 
-        //geneReaderService.genes.value = [];
         geneReaderService.start(filePath, selectedTab!.min, selectedTab!.max);
 
         min.value = selectedTab!.min
         max.value = selectedTab!.max
         zoom.value = selectedTab!.zoom
-        if(tabs.value[index]?.selectedGene){
-            const selectedGene = tabs.value[index].selectedGene;
 
-            focus(selectedGene.firstNucleoid, selectedGene.lastNucleoid, selectedGene)
+        if(selectedTab!.selectedGene){
+            selectedGene.value = selectedTab!.selectedGene;
+            isAnyGeneSelected.value = true;
         }
-
         activeTab.value = index;
+        
+        geneReaderService.updateGenes(min.value, max.value);
     }
 
     const addTab = (filePath: string) => {

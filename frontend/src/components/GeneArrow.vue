@@ -15,11 +15,16 @@ const props = defineProps<{
   isAnyGeneSelected: boolean
 }>();
 
-const {focus, isFocusing, stopFocusing} = useNavigation();
+const {focus, isFocusing, stopFocusing, selectedGene} = useNavigation();
 const {height, width} = useArrowStyle(props);
 
 const isHovered = ref(false);
-const isSelected = ref(false);
+
+const isSelected = computed(() => {
+  if (!selectedGene.value) return false;
+  return props.gene.firstNucleoid === selectedGene.value.firstNucleoid && 
+         props.gene.lastNucleoid === selectedGene.value.lastNucleoid;
+});
 
 const containerStyle = computed(() => ({
   top: '50%',
@@ -32,22 +37,10 @@ const closeButtonHorizontalPose = computed(() => {
   return props.gene.isComplement ? {right: "-5px"} : {left: "-5px"};
 })
 
-//Enlever le focus au mouvement
-watch(() => [props.rangeMin, props.rangeMax], ([newMin, newMax], [oldMin, oldMax]) => {
-  if (newMin === undefined || oldMin === undefined || isFocusing.value) return;
-
-  if (isSelected.value && Math.abs(newMin - oldMin) > 5) {
-    isSelected.value = false;
-    stopFocusing(false)
-  }
-});
-
 const showDetails = () => {
-  isSelected.value = true;
   focus(props.gene.firstNucleoid, props.gene.lastNucleoid, props.gene)
 }
 const stopShowingDetails = () => {
-  isSelected.value = false;
   stopFocusing(true)
 }
 </script>

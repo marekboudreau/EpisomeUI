@@ -7,7 +7,6 @@ import { useArrowMorph } from './useArrowMorph';
 import type { Position } from '@/types/positionType';
 
 const FOCUS_PADDING_MULTIPLIER = 0.12;
-const BOUNCE_MULTIPLIER = 0.1;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 40
 
 const TOTAL_GENOME_LENGTH = ref(0);
@@ -30,12 +29,25 @@ const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 
+let globalMorphToNormal: () => void = () => {};
+
 let isSetup = false;
 let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE};
 
+watch([min, max], ([newMin], [oldMin]) => {
+    if (isFocusing.value || !selectedGene.value || oldMin === undefined) return;
+    
+    if (Math.abs(newMin - oldMin) > 5) {
+        isAnyGeneSelected.value = false;
+        selectedGene.value = null;
+        globalMorphToNormal();
+    }
+});
+
 export function useNavigation(){
     const {morphToNormal, morphToFocus} = useArrowMorph();
-    
+    globalMorphToNormal = morphToNormal;
+
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         const previousLength = TOTAL_GENOME_LENGTH.value;
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
