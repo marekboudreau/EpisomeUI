@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted, watch, type InjectionKey, inject } from 'vue';
 import { INITIAL_GENE_RANGE } from '../constants';
 import { LampWallDown } from 'lucide-vue-next';
 import { useArrowStyle } from './useArrowStyle';
@@ -9,44 +9,42 @@ import type { Position } from '@/types/positionType';
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 40
 
-const TOTAL_GENOME_LENGTH = ref(0);
+export const NAV_KEY = Symbol() as InjectionKey<ReturnType<typeof createNavigation>>;
 
-const zoom = ref(INITIAL_GENE_RANGE);
-const min = ref(0);
-const max = ref(INITIAL_GENE_RANGE);
+export function createNavigation() {
+    const TOTAL_GENOME_LENGTH = ref(0);
 
-const isCtrlPressed = ref(false);
-const isShiftPressed = ref(false)
+    const zoom = ref(INITIAL_GENE_RANGE);
+    const min = ref(0);
+    const max = ref(INITIAL_GENE_RANGE);
 
-const isDragging = ref(false);
-const mousedownPose = ref(0);
-const minOnMousedown = ref(0);
-const friction = 0.985;
-const velocity = ref(0);
-const rafId = ref(0);
+    const isCtrlPressed = ref(false);
+    const isShiftPressed = ref(false)
 
-const isFocusing = ref(false)
-const isAnyGeneSelected = ref(false)
-const selectedGene = ref<Gene | null>()
+    const isDragging = ref(false);
+    const mousedownPose = ref(0);
+    const minOnMousedown = ref(0);
+    const friction = 0.985;
+    const velocity = ref(0);
+    const rafId = ref(0);
 
-let globalMorphToNormal: () => void = () => {};
+    const isFocusing = ref(false)
+    const isAnyGeneSelected = ref(false)
+    const selectedGene = ref<Gene | null>()
 
-let isSetup = false;
-let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE};
+    let lastPoseBeforeFocus: Position = { min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE };
 
-watch([min, max], ([newMin], [oldMin]) => {
-    if (isFocusing.value || !selectedGene.value || oldMin === undefined) return;
-    
-    if (Math.abs(newMin - oldMin) > 5) {
-        isAnyGeneSelected.value = false;
-        selectedGene.value = null;
-        globalMorphToNormal();
-    }
-});
-
-export function useNavigation(){
     const {morphToNormal, morphToFocus} = useArrowMorph();
-    globalMorphToNormal = morphToNormal;
+
+    watch([min, max], ([newMin], [oldMin]) => {
+        if (isFocusing.value || !selectedGene.value || oldMin === undefined) return;
+        
+        if (Math.abs(newMin - oldMin) > 5) {
+            isAnyGeneSelected.value = false;
+            selectedGene.value = null;
+            morphToNormal();
+        }
+    });
 
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         const previousLength = TOTAL_GENOME_LENGTH.value;
@@ -157,8 +155,7 @@ export function useNavigation(){
     };
 
     const focus = (firstCoordinate: number, lastCoordinate: number, gene: Gene) => {
-        lastPoseBeforeFocus = {min: min.value, max: max.value, zoom: zoom.value}
-
+        lastPoseBeforeFocus = { min: min.value, max: max.value, zoom: zoom.value };
         isFocusing.value = true;
         isAnyGeneSelected.value = true
         selectedGene.value = gene
@@ -215,11 +212,15 @@ export function useNavigation(){
     }
 
     onMounted(() => {
-        if(!isSetup){
-            window.addEventListener('keydown', handleKey);
-            window.addEventListener('keyup', handleKey);
-            isSetup = true
-        }
+        window.addEventListener('keydown', handleKey);
+        window.addEventListener('keyup', handleKey);
+    });
+
+    onUnmounted(() => {
+        // On fait le ménage quand l'onglet est fermé
+        window.removeEventListener('keydown', handleKey);
+        window.removeEventListener('keyup', handleKey);
+        cancelAnimationFrame(rafId.value); // On stop l'inertie si elle tourne
     });
 
     return {
@@ -240,5 +241,11 @@ export function useNavigation(){
         focus,
         stopFocusing,
         getVelocity
-    };
+    };   
+}
+
+export function useNavigation() {
+    const nav = inject(NAV_KEY);
+    if (!nav) throw new Error("useNavigation must be used within createNavigation provider");
+    return nav;
 }
