@@ -63,8 +63,7 @@ export function useTabs(){
         }
     }
 
-    const addEmptyTab = () =>{
-        saveTabState(activeTab.value)
+    const addEmptyTab = () => {
         tabs.value.push({
             id: crypto.randomUUID(),
             min: 0,
@@ -73,10 +72,10 @@ export function useTabs(){
             selectedGene: null,
             filePath: null,
             name: "New tab"
-        })
-        showTab(tabs.value.length - 1)
-    }
-
+        });
+        showTab(tabs.value.length - 1);
+    };
+    
     const getFileName = (filepath: string) => {
         const baseName = filepath.split('/').pop() || '';
         const name =  baseName.replace(/\.[^/.]+$/, "");

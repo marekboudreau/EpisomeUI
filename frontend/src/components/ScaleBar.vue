@@ -9,12 +9,10 @@ const textWidth = 90;
 const scaleLineRef = ref<HTMLElement | null>(null);
 const containerWidth = ref(0);
 
-const {selectedGene, getVelocity} = useNavigation();
+const { min, max, selectedGene, getVelocity } = useNavigation();
 
 const props = defineProps<{
   genes: Gene[],
-  min: number,
-  max: number,
   isGeneSelected: boolean
 }>();
 
@@ -29,24 +27,24 @@ const ticks = computed(() => {
     }
 
     const newGenes = props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean, tickPoseOnScale: number}[], gene: Gene, i: number, originalGenes) => {
-        if (gene.firstNucleoid < props.min || gene.firstNucleoid > props.max) {
+        if (gene.firstNucleoid < min.value || gene.firstNucleoid > max.value) {
             return newTicks;
         }
         
-        const firstNucleoidInPixel = getPixelPose(gene.firstNucleoid, props.min, props.max, containerWidth.value);
-        const lastNucleoidInPixel = getPixelPose(gene.lastNucleoid, props.min, props.max, containerWidth.value)
+        const firstNucleoidInPixel = getPixelPose(gene.firstNucleoid, min.value, max.value, containerWidth.value);
+        const lastNucleoidInPixel = getPixelPose(gene.lastNucleoid, min.value, max.value, containerWidth.value)
         const widthInPixel = lastNucleoidInPixel - firstNucleoidInPixel;
 
         if (newTicks.length === 0) { //mettre le premier de la liste
-            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, props.min, props.max), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
+            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, min.value, max.value), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
             return newTicks;
         }
 
         const lastAddedTick = newTicks[newTicks.length - 1];
-        const lastAddedTickInPixel = getPixelPose(lastAddedTick!.tickPoseOnScale, props.min, props.max, containerWidth.value);
+        const lastAddedTickInPixel = getPixelPose(lastAddedTick!.tickPoseOnScale, min.value, max.value, containerWidth.value);
 
         if (widthInPixel >= textWidth || firstNucleoidInPixel > lastAddedTickInPixel + textWidth) {
-            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, props.min, props.max), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
+            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, min.value, max.value), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
         }
         return newTicks
     }, []);

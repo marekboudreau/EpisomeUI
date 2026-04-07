@@ -1,13 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
-import { geneReaderService } from './services/geneReaderService';
 import router from './router';
-import { INITIAL_GENE_RANGE } from '@/constants'; // Ajuste le chemin selon ton projet
 import { useTabs } from './composable/useTabs';
-import { useNavigation } from './composable/useNavigation';
 
 const {addTab} = useTabs()
-const { setTotalGenomeLength } = useNavigation();
 
 window.electronAPI.onSelectedFile((filePath: string) => {
     if (!filePath) return;
@@ -15,14 +10,6 @@ window.electronAPI.onSelectedFile((filePath: string) => {
     if (router.currentRoute.value.path !== "/result") {
         router.push("/result");
     }
-});
-
-onMounted(() => {
-  geneReaderService.init(setTotalGenomeLength);
-});
-
-onUnmounted(() => {
-  // Optionnel : nettoyer l'écouteur si nécessaire selon ton preload.js
 });
 </script>
 

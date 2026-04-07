@@ -14,12 +14,18 @@ const props = defineProps<{
 
 const nav = createNavigation();
 provide(NAV_KEY, nav);
-const { min, max, handleHorizontalScroll, handleMousedown, handleDrag, handleMouseup, 
+const { min, max, handleHorizontalScroll, handleMousedown, handleDrag, handleMouseup, setTotalGenomeLength,
         isDragging, isCtrlPressed, isShiftPressed, isAnyGeneSelected } = nav;
 
 const genes = computed(() => geneReaderService.genes.value);
 
 onMounted(() => {
+    geneReaderService.init(setTotalGenomeLength);
+    
+    if (props.tab.filePath) {
+        geneReaderService.start(props.tab.filePath, props.tab.min, props.tab.max);
+    }
+
     nav.min.value = props.tab.min;
     nav.max.value = props.tab.max;
     nav.zoom.value = props.tab.zoom;

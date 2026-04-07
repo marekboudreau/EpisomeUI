@@ -6,17 +6,22 @@ import { useNavigation } from '@/composable/useNavigation';
 import { useArrowStyle } from '@/composable/useArrowStyle';
 import ArrowShape from './ArrowShape.vue';
 import GeneInfos from './GeneInfos.vue';
+import { getArrowPose } from '@/utils/coordinateMapper';
 
 const props = defineProps<{
   gene: Gene
-  rangeMin: number
-  rangeMax: number
-  leftPos: number
   isAnyGeneSelected: boolean
 }>();
 
-const {focus, isFocusing, stopFocusing, selectedGene} = useNavigation();
-const {height, width} = useArrowStyle(props);
+const { min, max, focus, stopFocusing, selectedGene } = useNavigation();
+const currentLeftPos = computed(() => getArrowPose(props.gene.firstNucleoid, min.value, max.value));
+
+const styleParams = computed(() => ({
+  gene: props.gene,
+  rangeMin: min.value,
+  rangeMax: max.value
+}));
+const { height, width } = useArrowStyle(styleParams as any);
 
 const isHovered = ref(false);
 
@@ -30,7 +35,7 @@ const containerStyle = computed(() => ({
   top: '50%',
   translate: isSelected.value ? '0 0' : (props.gene.isComplement ? '0 105px' : '0 -105px'),
   width: width.value,
-  left: props.leftPos + '%'
+  left: currentLeftPos.value + '%'
 }));
 
 const closeButtonHorizontalPose = computed(() => {
@@ -54,7 +59,7 @@ const stopShowingDetails = () => {
     @mouseleave="isHovered = false"
     @click="showDetails"
   >
-    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"/>
+    <ArrowShape :gene="props.gene" :range-max="max" :range-min="min"/>
 
     <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']" @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose"/>
 
