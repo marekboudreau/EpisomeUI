@@ -143,5 +143,13 @@ export function useTabs(){
         }
     }
 
-    return{addTab, tabs:readonly(tabs), addEmptyTab, showTab, deleteTab, activeTab:readonly(activeTab), isCurrentTabDefined:readonly(isCurrentTabDefined)}
+    const changeTabOrder = (insertedIndex: number, indexToChange: number) => {
+        const [movedTab] = tabs.value.splice(insertedIndex, 1);
+
+        if (movedTab) {
+            tabs.value.splice(indexToChange, 0, movedTab);
+        }
+    }
+
+    return{addTab, tabs:readonly(tabs), addEmptyTab, showTab, changeTabOrder, deleteTab, activeTab:readonly(activeTab), isCurrentTabDefined:readonly(isCurrentTabDefined)}
 }

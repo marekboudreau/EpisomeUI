@@ -1,11 +1,11 @@
 <script setup lang="ts">
 //deleter et remettre fais une barre vide, ajouter animation au delete, faire que au relachement du clique la section + revienne taille normal
 import { useTabs } from '@/composable/useTabs';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import ContextMenu from './ContextMenu.vue';
 
 
-const {addEmptyTab, tabs, showTab, activeTab, deleteTab} = useTabs()
+const {addEmptyTab, tabs, showTab, activeTab, deleteTab, changeTabOrder} = useTabs()
 const menuRef = ref();
 const targetIndex = ref(0);
 
@@ -16,6 +16,7 @@ const draggedWidth = ref(0);
 const draggedHeight = ref(0);
 const left = ref(0);
 const top = ref(0);
+const offset = { x: 0, y: 0 };
 
 const menuOptions = [
     {
@@ -29,23 +30,46 @@ const handleRightClick = (event: MouseEvent, index: number) => {
     menuRef.value.open(event);
 }
 
+//logique de deplacement des tabs
+const handleMouseEnter = async (index: number) => {
+    console.log("handlemouseenter default")
+    if(draggedTabIndex.value === null || draggedTabIndex.value === index) return
+    console.log("handlemouseenter reel")
+
+    const draggedTabIndexValue = draggedTabIndex.value 
+    draggedTabIndex.value = null;
+
+    changeTabOrder(draggedTabIndexValue, index)
+    
+    //await nextTick();
+
+    mousedownTabIndex.value = index;
+}
 
 const handleDragStart = (event: MouseEvent, index: number) => {
     if (event.button !== 0) return;
     mousedownTabIndex.value = index;
-    
+
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     draggedWidth.value = rect.width;
     draggedHeight.value = rect.height;
 
+    offset.x = event.clientX - rect.left;
+    offset.y = event.clientY - rect.top;
+
     window.addEventListener('mousemove', updateGrabbedTabPosition);
     window.addEventListener('mouseup', handleMouseUp);
 }
-const updateGrabbedTabPosition = (event: MouseEvent) => {4
-    draggedTabIndex.value = mousedownTabIndex.value
-    
-    left.value = event.clientX;
-    top.value = event.clientY;
+const updateGrabbedTabPosition = (event: MouseEvent) => {
+
+    if (mousedownTabIndex.value !== null) {
+        draggedTabIndex.value = mousedownTabIndex.value;
+        mousedownTabIndex.value = null;
+    }
+    if (draggedTabIndex.value !== null) {
+        left.value = event.clientX - offset.x;
+        top.value = event.clientY - offset.y;
+    }
 }
 const handleMouseUp = () => {
     draggedTabIndex.value = null;
@@ -62,7 +86,7 @@ const handleMouseUp = () => {
             <div v-for="(tab, index) in tabs" :key="tab.id"
                 class="tab" :class="{'inactive-tab' : activeTab !== index, 'dragged-tab' : draggedTabIndex === index}"
                 @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)"
-                @mousedown="handleDragStart($event, index)">
+                @mousedown="handleDragStart($event, index)" @mouseenter="handleMouseEnter(index)">
 
                     <p class="text">{{ tab.name }}</p>
             </div>
@@ -129,6 +153,8 @@ const handleMouseUp = () => {
 
     width: v-bind(draggedWidth + 'px');
     height: v-bind(draggedHeight + 'px');
+
+    pointer-events: none;
 }
 
 .text{
