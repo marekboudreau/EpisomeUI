@@ -1,13 +1,21 @@
 <script setup lang="ts">
 //deleter et remettre fais une barre vide, ajouter animation au delete, faire que au relachement du clique la section + revienne taille normal
 import { useTabs } from '@/composable/useTabs';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ContextMenu from './ContextMenu.vue';
 
 
 const {addEmptyTab, tabs, showTab, activeTab, deleteTab} = useTabs()
 const menuRef = ref();
 const targetIndex = ref(0);
+
+const draggedTabIndex = ref<number | null>(null);
+const mousedownTabIndex = ref<number | null>(null);
+
+const draggedWidth = ref(0);
+const draggedHeight = ref(0);
+const left = ref(0);
+const top = ref(0);
 
 const menuOptions = [
     {
@@ -20,13 +28,43 @@ const handleRightClick = (event: MouseEvent, index: number) => {
     targetIndex.value = index
     menuRef.value.open(event);
 }
+
+
+const handleDragStart = (event: MouseEvent, index: number) => {
+    if (event.button !== 0) return;
+    mousedownTabIndex.value = index;
+    
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    draggedWidth.value = rect.width;
+    draggedHeight.value = rect.height;
+
+    window.addEventListener('mousemove', updateGrabbedTabPosition);
+    window.addEventListener('mouseup', handleMouseUp);
+}
+const updateGrabbedTabPosition = (event: MouseEvent) => {4
+    draggedTabIndex.value = mousedownTabIndex.value
+    
+    left.value = event.clientX;
+    top.value = event.clientY;
+}
+const handleMouseUp = () => {
+    draggedTabIndex.value = null;
+    mousedownTabIndex.value = null;
+
+    window.removeEventListener('mousemove', updateGrabbedTabPosition);
+    window.removeEventListener('mouseup', handleMouseUp);
+}
 </script>
 
 <template>
     <div class="tab-bar">
         <TransitionGroup name="tabs" tag="div" class="tab-list">
-            <div v-for="(tab, index) in tabs" :key="tab.id" class="tab" :class="{'inactive-tab' : activeTab !== index}" @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)">
-                <p class="text">{{ tab.name }}</p>
+            <div v-for="(tab, index) in tabs" :key="tab.id"
+                class="tab" :class="{'inactive-tab' : activeTab !== index, 'dragged-tab' : draggedTabIndex === index}"
+                @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)"
+                @mousedown="handleDragStart($event, index)">
+
+                    <p class="text">{{ tab.name }}</p>
             </div>
         </TransitionGroup>
         
@@ -76,10 +114,23 @@ const handleRightClick = (event: MouseEvent, index: number) => {
     cursor: pointer;
 
     transition: box-shadow 0.2s ease;
+
+    user-select: none; 
+    -webkit-user-select: none;
 } 
 .inactive-tab{
     box-shadow: 0 -4px 5px rgba(0, 0, 0, 0), inset 0 4px 5px rgba(0, 0, 0, 0.6);
 }
+.dragged-tab{
+    position: fixed;
+
+    left: v-bind(left + 'px');
+    top: v-bind(top + 'px');
+
+    width: v-bind(draggedWidth + 'px');
+    height: v-bind(draggedHeight + 'px');
+}
+
 .text{
     margin: 0;
     padding: 0;
