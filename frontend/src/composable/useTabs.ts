@@ -5,6 +5,7 @@ import { INITIAL_GENE_RANGE } from "@/constants";
 import { readonly, ref } from "vue";
 import ContextMenu from "@/components/ContextMenu.vue";
 import router from '@/router';
+import { useArrowMorph } from "./useArrowMorph";
 
 const activeTab = ref<number>(0);
 const allowedFileExtensions = ['gbff', 'gff3']
@@ -12,7 +13,8 @@ const tabs = ref<TabState[]>([]);
 const isCurrentTabDefined = ref(false);
 
 export function useTabs(){
-    const {min, max, zoom, selectedGene, isAnyGeneSelected, focus} = useNavigation();
+    const {min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic} = useNavigation();
+    const {morphToFocus, morphToNormal} = useArrowMorph()
 
     const saveTabState = (tabIndex: number) => {
         const tab = tabs.value[tabIndex];
@@ -29,6 +31,9 @@ export function useTabs(){
     }
 
     const showTab = (index: number) => {
+        stopPhysic()
+        isSwitchingTab.value = true;
+
         saveTabState(activeTab.value)
 
         const selectedTab = tabs.value[index];
@@ -50,10 +55,20 @@ export function useTabs(){
         if(selectedTab!.selectedGene){
             selectedGene.value = selectedTab!.selectedGene;
             isAnyGeneSelected.value = true;
+            morphToFocus();
+        }else {
+            selectedGene.value = null;
+            isAnyGeneSelected.value = false;
+            morphToNormal()
         }
+
         activeTab.value = index;
         
         geneReaderService.updateGenes(min.value, max.value);
+
+        setTimeout(() => {
+            isSwitchingTab.value = false;
+        }, 50);
     }
 
     const addTab = (filePath: string) => {

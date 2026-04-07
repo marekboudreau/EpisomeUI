@@ -28,6 +28,7 @@ const rafId = ref(0);
 const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
+const isSwitchingTab = ref(false);
 
 let globalMorphToNormal: () => void = () => {};
 
@@ -35,7 +36,7 @@ let isSetup = false;
 let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE};
 
 watch([min, max], ([newMin], [oldMin]) => {
-    if (isFocusing.value || !selectedGene.value || oldMin === undefined) return;
+    if (isFocusing.value || isSwitchingTab.value ||!selectedGene.value || oldMin === undefined) return;
     
     if (Math.abs(newMin - oldMin) > 5) {
         isAnyGeneSelected.value = false;
@@ -210,6 +211,14 @@ export function useNavigation(){
         }
     }
 
+    const stopPhysic = () => {
+        velocity.value = 0;
+        if (rafId.value) {
+            cancelAnimationFrame(rafId.value);
+            rafId.value = 0;
+        }
+    }
+
     const getVelocity = () => {
         return velocity.value
     }
@@ -232,6 +241,7 @@ export function useNavigation(){
         isFocusing,
         isAnyGeneSelected,
         selectedGene,
+        isSwitchingTab,
         setTotalGenomeLength,
         handleHorizontalScroll,
         handleMousedown,
@@ -239,6 +249,7 @@ export function useNavigation(){
         handleMouseup,
         focus,
         stopFocusing,
-        getVelocity
+        getVelocity,
+        stopPhysic
     };
 }
