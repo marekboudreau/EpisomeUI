@@ -11,8 +11,6 @@ import TabBar from '@/components/TabBar.vue';
 import { useTabs } from '@/composable/useTabs';
 import Homepage from './Homepage.vue';
 
-//initialisation regle il faut maintenant gerer les changement de tabs
-
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
 const {activeTab, isCurrentTabDefined} = useTabs();
 
