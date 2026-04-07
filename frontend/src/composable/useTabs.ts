@@ -12,48 +12,27 @@ const tabs = ref<TabState[]>([]);
 const isCurrentTabDefined = ref(false);
 
 export function useTabs(){
-    const {min, max, zoom, selectedGene, isAnyGeneSelected, focus} = useNavigation();
-
-    const saveTabState = (tabIndex: number) => {
+    const saveTabState = (tabIndex: number, currentState: Partial<TabState>) => {
         const tab = tabs.value[tabIndex];
         if(!tab) return;
 
         tabs.value[tabIndex] = {
             ...tab,
-            min: min.value,
-            max: max.value,
-            zoom: zoom.value,
-            selectedGene: selectedGene.value ? selectedGene.value : null,
-            filePath: tabs.value[tabIndex]!.filePath,
+            ...currentState
         }
     }
 
     const showTab = (index: number) => {
-        saveTabState(activeTab.value)
-
+        activeTab.value = index;
         const selectedTab = tabs.value[index];
-        if(selectedTab?.filePath === null){
-            activeTab.value = index
-            isCurrentTabDefined.value = false
-            return
+        
+        if(!selectedTab || selectedTab.filePath === null){
+            isCurrentTabDefined.value = false;
+            return;
         }
         
         isCurrentTabDefined.value = true;
-        const filePath = selectedTab!.filePath;
-
-        geneReaderService.start(filePath, selectedTab!.min, selectedTab!.max);
-
-        min.value = selectedTab!.min
-        max.value = selectedTab!.max
-        zoom.value = selectedTab!.zoom
-
-        if(selectedTab!.selectedGene){
-            selectedGene.value = selectedTab!.selectedGene;
-            isAnyGeneSelected.value = true;
-        }
-        activeTab.value = index;
-        
-        geneReaderService.updateGenes(min.value, max.value);
+        geneReaderService.start(selectedTab.filePath, selectedTab.min, selectedTab.max);
     }
 
     const addTab = (filePath: string) => {
