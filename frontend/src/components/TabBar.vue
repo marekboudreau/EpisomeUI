@@ -67,6 +67,9 @@ const updateGrabbedTabPosition = (event: MouseEvent) => {
     if (mousedownTabIndex.value !== null && mouseY > 25) {
         draggedTabIndex.value = mousedownTabIndex.value;
         mousedownTabIndex.value = null;
+
+        const tabToShow = tabs.value.length >= 2 && draggedTabIndex.value === 0 ? 1 : Math.max(0, draggedTabIndex.value - 1)
+        showTab(tabToShow)
     }
     if (draggedTabIndex.value !== null) {
         left.value = mouseX - offset.x;
@@ -146,6 +149,8 @@ const handleMouseUp = () => {
 
     user-select: none; 
     -webkit-user-select: none;
+
+    transition: box-shadow 0.2s ease, background-color 0.2s ease, border-radius 0.2s ease;
 } 
 .inactive-tab{
     box-shadow: 0 -4px 5px rgba(0, 0, 0, 0), inset 0 4px 5px rgba(0, 0, 0, 0.6);

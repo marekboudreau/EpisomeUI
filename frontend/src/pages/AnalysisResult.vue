@@ -25,6 +25,9 @@ watch([min, max, activeTab], () => {
 
 watch(isCurrentTabDefined, (newVal) => {
 });
+
+
+//faire une liste de tabstate au lieu de juste tabstate et loop dedans en flex-direction column. ensuite, loop dans les genes de tabstate et continuer  normalement. 
 </script>
 
 <template>
