@@ -8,7 +8,7 @@ import router from '@/router';
 import { useArrowMorph } from "./useArrowMorph";
 
 const activeTab = ref<number>(0);
-const allowedFileExtensions = ['gbff', 'gff3']
+const allowedFileExtensions = ['gbff', 'gff3', 'gbk']
 const tabs = ref<TabState[]>([]);
 const isCurrentTabDefined = ref(false);
 

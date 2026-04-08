@@ -48,6 +48,8 @@ const handleMouseEnter = async (event: MouseEvent, index: number) => {
 
 const handleDragStart = (event: MouseEvent, index: number) => {
     if (event.button !== 0) return;
+    if(tabs.value.length === 1) return;
+    
     mousedownTabIndex.value = index;
 
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();

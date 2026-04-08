@@ -8,6 +8,7 @@ const timeLimitBeforeGeneUpdate = 200
 export class geneReaderService{
     public static genes = ref<Gene[]>([]);
     private static nextGeneBatch: Gene[] = [];
+    private static lastGene: Gene | null = null;
 
     private static currentRequestId = 0;
     private static currentPath = "";
@@ -90,6 +91,11 @@ export class geneReaderService{
             const match = line.match(/(\d+)\.\.(\d+)/);
             if (match) return Number(match[2]);
         }
+        //GBK
+        if (line.startsWith('LOCUS')) {
+            const match = line.match(/(\d+)\s+bp/);
+            if (match) return Number(match[1]);
+        }
         return null;
     }
 
@@ -108,7 +114,7 @@ export class geneReaderService{
             const idMatch = attributes.match(/ID=([^;]+)/i);
             const productMatch = attributes.match(/product=([^;]+)/i);
             const locusMatch = attributes.match(/locus_tag=([^;]+)/i);
-            const translationMatch = attributes.match(/translation=([^;]+)/i);
+            const translationMatch = attributes.match(/translation=([^; \t\n\r]+)/i);
             const proteinMatch = attributes.match(/protein_id=([^;]+)/i);
 
             return {
@@ -120,29 +126,43 @@ export class geneReaderService{
                 locusTag: (locusMatch?.[1] ?? idMatch?.[1] ?? ""),
                 product: decodeURIComponent(productMatch?.[1] ?? ""),
                 protein: proteinMatch?.[1] ?? "",
-                translation: translationMatch?.[1] ?? ""
+                translation: translationMatch?.[1] ? decodeURIComponent(translationMatch[1]) : ""
             };
         }
 
-        //gbff
-        const RANGE_REGEX = /(\d+)\.\.(\d+)/;
-        if (line.includes('gene') || line.includes('CDS')) {
-            const gbMatch = line.match(RANGE_REGEX);
+        //GBK/GBFF
+        const trimmed = line.trim();
+        
+        // 1. Détection des coordonnées : on crée et on retourne DIRECTEMENT l'objet
+        if (line.includes('  gene  ') || line.includes('  CDS  ')) {
+            const gbMatch = line.match(/(\d+)\.\.(\d+)/);
             if (gbMatch) {
-                return {
+                this.lastGene = {
                     type: line.includes('CDS') ? 'cds' : 'gene',
                     isComplement: line.includes("complement"),
                     firstNucleoid: Number(gbMatch[1]),
                     lastNucleoid: Number(gbMatch[2]),
-                    name: "", 
-                    locusTag: "",
-                    product: "",
-                    protein: "",
-                    translation: ""
+                    name: "", locusTag: "", product: "", protein: "", translation: ""
                 };
+                return this.lastGene; // On le donne tout de suite à l'UI
             }
         }
 
+        // 2. Remplissage par référence : l'objet est déjà dans la liste 'genes', on le complète
+        if (this.lastGene) {
+            if (trimmed.startsWith('/gene=')) this.lastGene.name = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
+            if (trimmed.startsWith('/locus_tag=')) this.lastGene.locusTag = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
+            if (trimmed.startsWith('/product=')) this.lastGene.product = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
+            if (trimmed.startsWith('/protein_id=')) this.lastGene.protein = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
+            
+            // Capture de la translation multi-ligne
+            if (trimmed.startsWith('/translation="') || (line.startsWith('                     ') && !trimmed.startsWith('/'))) {
+                const seq = trimmed.replace('/translation="', '').replace(/"/g, '').replace(/\s/g, '');
+                this.lastGene.translation += seq;
+            }
+        }
+
+        return null;
         return null;
     }
 }

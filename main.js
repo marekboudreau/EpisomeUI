@@ -30,7 +30,7 @@ const template = [
           const { canceled, filePaths } = await dialog.showOpenDialog(win, {
             properties: ['openFile'],
             filters: [
-              { name: 'GenoBank Files', extensions: ['gbff', 'gff3'] },
+              { name: 'GenoBank Files', extensions: ['gbff', 'gff3', 'gbk'] },
               { name: 'All Files', extensions: ['*'] }
             ]
           });
