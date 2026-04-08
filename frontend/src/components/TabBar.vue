@@ -31,19 +31,19 @@ const handleRightClick = (event: MouseEvent, index: number) => {
 }
 
 //logique de deplacement des tabs
-const handleMouseEnter = async (index: number) => {
-    console.log("handlemouseenter default")
-    if(draggedTabIndex.value === null || draggedTabIndex.value === index) return
-    console.log("handlemouseenter reel")
+const handleTabBarMouseEnter = () => {
+    if (mousedownTabIndex.value === null && draggedTabIndex.value !== null) {
+        const indexToRestore = draggedTabIndex.value;
+        draggedTabIndex.value = null;
+        mousedownTabIndex.value = indexToRestore
+    }
+}
+const handleMouseEnter = async (event: MouseEvent, index: number) => {
+    if (mousedownTabIndex.value === null || mousedownTabIndex.value === index) return;
 
-    const draggedTabIndexValue = draggedTabIndex.value 
-    draggedTabIndex.value = null;
-
-    changeTabOrder(draggedTabIndexValue, index)
-    
-    //await nextTick();
-
-    mousedownTabIndex.value = index;
+    const placeBefore = index < mousedownTabIndex.value;
+    const newIndex = changeTabOrder(mousedownTabIndex.value, index, placeBefore);
+    mousedownTabIndex.value = newIndex;
 }
 
 const handleDragStart = (event: MouseEvent, index: number) => {
@@ -61,15 +61,18 @@ const handleDragStart = (event: MouseEvent, index: number) => {
     window.addEventListener('mouseup', handleMouseUp);
 }
 const updateGrabbedTabPosition = (event: MouseEvent) => {
+    const mouseX = event.clientX;
+    const mouseY = event.clientY
 
-    if (mousedownTabIndex.value !== null) {
+    if (mousedownTabIndex.value !== null && mouseY > 25) {
         draggedTabIndex.value = mousedownTabIndex.value;
         mousedownTabIndex.value = null;
     }
     if (draggedTabIndex.value !== null) {
-        left.value = event.clientX - offset.x;
-        top.value = event.clientY - offset.y;
+        left.value = mouseX - offset.x;
+        top.value = mouseY - offset.y;
     }
+    console.log("update result: " + "dragged tab index: " + draggedTabIndex.value  + " | mousedown tab index: " + mousedownTabIndex.value)
 }
 const handleMouseUp = () => {
     draggedTabIndex.value = null;
@@ -82,11 +85,11 @@ const handleMouseUp = () => {
 
 <template>
     <div class="tab-bar">
-        <TransitionGroup name="tabs" tag="div" class="tab-list">
+        <TransitionGroup name="tabs" tag="div" class="tab-list" @mouseenter="handleTabBarMouseEnter">
             <div v-for="(tab, index) in tabs" :key="tab.id"
-                class="tab" :class="{'inactive-tab' : activeTab !== index, 'dragged-tab' : draggedTabIndex === index}"
+                class="tab" :class="{'inactive-tab' : activeTab !== index, 'dragged-tab' : draggedTabIndex === index && mousedownTabIndex === null}"
                 @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)"
-                @mousedown="handleDragStart($event, index)" @mouseenter="handleMouseEnter(index)">
+                @mousedown="handleDragStart($event, index)" @mouseenter="handleMouseEnter($event, index)">
 
                     <p class="text">{{ tab.name }}</p>
             </div>
@@ -114,7 +117,9 @@ const handleMouseUp = () => {
 
     display: flex;
     flex-direction: row;
+
     width: 100%;
+    height: 100%;
 
     transition: width 0.15s ease-out;
 }
@@ -161,6 +166,7 @@ const handleMouseUp = () => {
     margin: 0;
     padding: 0;
     font-size: 17px;
+    user-select: none;
 }
 
 .add-tab-section{
