@@ -159,6 +159,13 @@ const handleMouseUp = () => {
     width: v-bind(draggedWidth + 'px');
     height: v-bind(draggedHeight + 'px');
 
+    background: rgba(128, 128, 128, 0.15) !important;
+    backdrop-filter: blur(3px) !important;
+    border-radius: 30px !important;
+    border: 1px solid var(--scale-line-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+    z-index: 9999;
+
     pointer-events: none;
 }
 
