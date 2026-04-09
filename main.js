@@ -73,24 +73,27 @@ function createWindow() {
     shell: true
   });
 
-  ipcMain.on('start-parsing', (event, filePath, params) => {
-    if (currentAbortController) {
+  ipcMain.on('start-parsing', (event, filePath, params) => { //est appellé au start de de geneReaderService
+    if (currentAbortController) { //annulle traitement en cours s'il a lieu
       currentAbortController.abort();
     }
 
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;
 
+    //recupere les parametres
     const requestId = params?.requestId ?? 0;
     const min = params?.min ?? 0;
     const max = params?.max ?? 5000;
 
+    //lecture du fichier (+injection de signal qui permet d'arreter la lecture)
     const stream = fs.createReadStream(filePath, { signal });
     const rl = readline.createInterface({
       input: stream,
       crlfDelay: Infinity
     })
 
+    //arrete la lecture de fichier correctement si onabort est appelle
     signal.onabort = () => {
       rl.close();
       stream.destroy();
@@ -105,7 +108,9 @@ function createWindow() {
     }
     let totalGenomLengthFound = false;
 
+    //a chaque lignes lues dans le stream plus haut
     rl.on('line', (line) => {
+      //si c'est la premiere fois que le fichier est lue, set la taille total du genome et initialise la position (classe setTotalGenomeLength dans useNavigation)
       if (!totalGenomLengthFound && isNewFile) {
         const length = geneReaderService.getTotalLength(line);
         if (length !== null) {
@@ -114,12 +119,15 @@ function createWindow() {
         }
       }
       
-      const newGene = geneReaderService.parseLine(line);
+      const newGene = geneReaderService.parseLine(line);//transforme la ligne en gene (c'est plus qu'une ligne, c'est toutes les informations d'un gene)
       if (newGene) {
+        //empeche les genes qui sont en double mais qu'un des deux est cds d'apparaitre deux fois
         if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
           if (newGene.type === 'cds') currentGene.type = 'cds';
           return; 
         }
+
+        //si le gene  precedant entre dans ce qui est visible, l'ajouter a la batche. la batche sera envoye a 100 genes
         if (currentGene) {
           if (currentGene.lastNucleoid >= min - buffer) {
             batch.push(currentGene);
@@ -130,6 +138,7 @@ function createWindow() {
           }
         }
 
+        //arreter tout si le gene actuelle depasse ce qui est a l'ecran (+ le buffer)
         if (newGene.firstNucleoid > max + buffer) {
           currentGene = null;
           rl.close();
@@ -141,6 +150,7 @@ function createWindow() {
         return; 
       }
 
+      //construit le currentgene avec les informations qui manque
       if (currentGene) {
         const trimmed = line.trim();
         if (trimmed.startsWith('/gene=')) 
@@ -162,6 +172,7 @@ function createWindow() {
       }
     });
 
+    //gestion d'arret de la lecture du fichier 
     rl.on('close', () => {
       if (signal.aborted) return;
       if (currentGene && currentGene.lastNucleoid >= min - buffer) {
@@ -188,7 +199,7 @@ function createWindow() {
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     win.loadURL('http://127.0.0.1:5173'); 
-   // win.webContents.openDevTools()
+    //win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
 app.whenReady().then(createWindow);

@@ -163,6 +163,5 @@ export class geneReaderService{
         }
 
         return null;
-        return null;
     }
 }
