@@ -111,7 +111,7 @@ export function useTabs(){
             selectedGene: null,
             filePath: null,
             name: "New tab",
-            reader: new geneReaderService()
+            reader: markRaw(new geneReaderService())
         })
         showTab(tabs.value.length - 1)
     }
