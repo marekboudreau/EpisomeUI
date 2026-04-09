@@ -1,3 +1,4 @@
+import type { geneReaderService } from "@/services/geneReaderService";
 import type { Gene } from "./geneType";
 
 export interface Position{
@@ -14,4 +15,5 @@ export interface TabState{
     selectedGene: Gene | null;
     filePath: string | null;
     name: string;
+    reader: any;
 }

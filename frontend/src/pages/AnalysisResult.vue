@@ -12,15 +12,16 @@ import { useTabs } from '@/composable/useTabs';
 import Homepage from './Homepage.vue';
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
-const {activeTab, isCurrentTabDefined} = useTabs();
+const {activeTab, isCurrentTabDefined, tabs} = useTabs();
 
-const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
+//const genes: ComputedRef<Gene[]> = computed(() => geneReaderService.genes.value);
 
 watch([min, max, activeTab], () => {
-    geneReaderService.updateGenes(min.value, max.value);
+    const currentTab = tabs.value[activeTab.value];
+    if (currentTab && currentTab.reader) {
+        currentTab.reader.updateGenes(min.value, max.value);
+    }
 });
-
-
 watch(isCurrentTabDefined, (newVal) => {
 });
 
@@ -33,14 +34,14 @@ watch(isCurrentTabDefined, (newVal) => {
         <TabBar v-model="activeTab"/>
 
         <div v-if="isCurrentTabDefined" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
-            <div class="viewer-area">
+            <div v-for="(tab, index) in tabs" :key="tab.id" class="viewer-area">
                 <div class="arrow-container">
-                    <div v-for="gene in genes" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
+                    <div v-for="gene in tab.reader.genes.value" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
                         <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
                     </div>  
                 </div>
 
-                <ScaleBar :genes="genes" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/>
+                <ScaleBar v-if="index === activeTab" :genes="tab.reader.genes.value" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/>
             </div>
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
         </div>

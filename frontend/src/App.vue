@@ -18,7 +18,7 @@ window.electronAPI.onSelectedFile((filePath: string) => {
 });
 
 onMounted(() => {
-  geneReaderService.init(setTotalGenomeLength);
+  geneReaderService.initGlobal(setTotalGenomeLength);
 });
 
 onUnmounted(() => {

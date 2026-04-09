@@ -6,24 +6,23 @@ import { useNavigation } from '@/composable/useNavigation';
 const timeLimitBeforeGeneUpdate = 200
 
 export class geneReaderService{
-    public static genes = ref<Gene[]>([]);
-    private static nextGeneBatch: Gene[] = [];
+    public genes = ref<Gene[]>([]);
+    private nextGeneBatch: Gene[] = [];
     private static lastGene: Gene | null = null;
 
-    private static currentRequestId = 0;
-    private static currentPath = "";
-    private static debounceTimer: ReturnType<typeof setTimeout> | null = null;
-    private static lastGeneUpdateRequest = 0;
+    private currentRequestId = 0;
+    private currentPath = "";
+    private debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    private lastGeneUpdateRequest = 0;
 
-    public static init(setTotalGenomeLength: (len: number) => void){
-        window.electronAPI.onGenomeLength((data: { length: number }) => {
-            setTotalGenomeLength(data.length);
-        });
+    constructor() {
+        // Chaque instance écoute Electron de son côté
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
+            // CETTE instance ne prend que SES gènes
             if (data.requestId === this.currentRequestId) {
                 this.nextGeneBatch.push(...data.genes);
             }
-        })
+        });
 
         window.electronAPI.onParsingState((data: { state: string, requestId: number }) => {
             if (data.state === 'finished' && data.requestId === this.currentRequestId) {
@@ -32,10 +31,14 @@ export class geneReaderService{
             }
         });
     }
+    public static initGlobal(setTotalGenomeLength: (len: number) => void) {
+        window.electronAPI.onGenomeLength((data: { length: number }) => {
+            setTotalGenomeLength(data.length);
+        });
+    }
 
-    public static start(filePath: string, min: number, max: number){
-        this.currentRequestId++;
-        const requestId = this.currentRequestId;
+    public start(filePath: string, min: number, max: number){
+        this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
 
         this.genes.value = [];
         this.nextGeneBatch = [];
@@ -44,7 +47,7 @@ export class geneReaderService{
         window.electronAPI.sendStartParsing(filePath, {min, max, requestId: this.currentRequestId})
     }
 
-    public static updateGenes(min: number, max: number){
+    public updateGenes(min: number, max: number){
         if (!this.currentPath) return;
         if (this.nextGeneBatch.length > 0) return;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
@@ -58,7 +61,7 @@ export class geneReaderService{
         }
     }
 
-    public static clear() {
+    public clear() {
         this.currentPath = "";
         this.genes.value = [];
         this.nextGeneBatch = [];
@@ -66,8 +69,8 @@ export class geneReaderService{
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
     }
 
-    private static executeLoad(min: number, max: number) {
-        this.currentRequestId++;
+    private executeLoad(min: number, max: number) {
+        this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
         const requestId = this.currentRequestId;
 
         this.lastGeneUpdateRequest = Date.now();

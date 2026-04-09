@@ -46,7 +46,7 @@ export function useTabs(){
         isCurrentTabDefined.value = true;
         const filePath = selectedTab!.filePath;
 
-        geneReaderService.start(filePath, selectedTab!.min, selectedTab!.max);
+        selectedTab!.reader.start(filePath, selectedTab!.min, selectedTab!.max);
 
         min.value = selectedTab!.min
         max.value = selectedTab!.max
@@ -64,7 +64,7 @@ export function useTabs(){
 
         activeTab.value = index;
         
-        geneReaderService.updateGenes(min.value, max.value);
+        selectedTab!.reader.updateGenes(min.value, max.value);
 
         setTimeout(() => {
             isSwitchingTab.value = false;
@@ -85,7 +85,8 @@ export function useTabs(){
             zoom: INITIAL_GENE_RANGE,
             selectedGene: null,
             filePath: filePath,
-            name: getFileName(filePath)
+            name: getFileName(filePath),
+            reader: new geneReaderService()
         };
 
         isCurrentTabDefined.value = false;
@@ -108,7 +109,8 @@ export function useTabs(){
             zoom: INITIAL_GENE_RANGE,
             selectedGene: null,
             filePath: null,
-            name: "New tab"
+            name: "New tab",
+            reader: new geneReaderService()
         })
         showTab(tabs.value.length - 1)
     }
@@ -136,7 +138,7 @@ export function useTabs(){
         if(tabs.value.length === 0){
             isCurrentTabDefined.value = false
             activeTab.value = 0
-            geneReaderService.clear();
+            tabs.value[index]?.reader.selected.clear();
             router.push("/")
         }else if(activeTab.value === index){
             showTab(Math.max(0, index-1))

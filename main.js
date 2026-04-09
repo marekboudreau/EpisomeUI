@@ -74,9 +74,12 @@ function createWindow() {
   });
 
   ipcMain.on('start-parsing', (event, filePath, params) => { //est appellé au start de de geneReaderService
-    if (currentAbortController) { //annulle traitement en cours s'il a lieu
+
+    /* enleve car sa empeche la gestion de layers. en faire un mieux plus tard
+    const requestId = params?.requestId ?? 0;
+    if (currentAbortController && lastRequestId === requestId) {
       currentAbortController.abort();
-    }
+    }*/
 
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;
