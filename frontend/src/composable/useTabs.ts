@@ -34,6 +34,7 @@ export function useTabs(){
     const showTab = (index: number) => {
         stopPhysic()
         isSwitchingTab.value = true;
+        window.electronAPI.updateActiveTab(index);
 
         saveTabState(activeTab.value)
 
@@ -47,7 +48,7 @@ export function useTabs(){
         isCurrentTabDefined.value = true;
         const filePath = selectedTab!.filePath;
 
-        selectedTab!.reader.start(filePath, selectedTab!.min, selectedTab!.max);
+        selectedTab!.reader.start(filePath, selectedTab!.min, selectedTab!.max, index);
 
         min.value = selectedTab!.min
         max.value = selectedTab!.max
@@ -77,8 +78,9 @@ export function useTabs(){
         if (!allowedFileExtensions.includes(fileExtension)) return
 
         const emptyTabIndex = tabs.value.findIndex(t => t.filePath === null);
+        const targetIndex = emptyTabIndex !== -1 ? emptyTabIndex : tabs.value.length;
 
-        const reader = new geneReaderService();
+        const reader = new geneReaderService(targetIndex);
         const newTab: TabState = {
             id: emptyTabIndex !== -1 ? tabs.value[emptyTabIndex]!.id : crypto.randomUUID(),
             min: 0,
@@ -111,7 +113,7 @@ export function useTabs(){
             selectedGene: null,
             filePath: null,
             name: "New tab",
-            reader: markRaw(new geneReaderService())
+            reader: markRaw(new geneReaderService(tabs.value.length))
         })
         showTab(tabs.value.length - 1)
     }

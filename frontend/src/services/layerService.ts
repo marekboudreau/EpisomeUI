@@ -5,9 +5,9 @@ export class LayerService {
     public static layers = ref<geneReaderService[]>([]);
 
     public static addLayer() {
-        const newService = new geneReaderService();
+        //const newService = new geneReaderService();
        // this.layers.value.push(newService);
-        return newService;
+        //return newService;
     }
 
     public static removeLayer(index: number) {

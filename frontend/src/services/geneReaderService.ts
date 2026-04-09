@@ -14,15 +14,11 @@ export class geneReaderService{
     private currentPath = "";
     private debounceTimer: ReturnType<typeof setTimeout> | null = null;
     private lastGeneUpdateRequest = 0;
+    private tabIndex: number;
 
-    constructor() {
+    constructor(tabIndex: number) {
+        this.tabIndex = tabIndex
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
-            console.log("DEBUG 1 - Données reçues d'Electron :", {
-                dataId: data.requestId,
-                currentId: this.currentRequestId,
-                geneCount: data.genes.length
-            });
-
             if (data.requestId === this.currentRequestId) {
                 this.nextGeneBatch.push(...data.genes);
             }
@@ -41,14 +37,14 @@ export class geneReaderService{
         });
     }
 
-    public start(filePath: string, min: number, max: number){
+    public start(filePath: string, min: number, max: number, index: number){
         this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
 
         this.genes.value = [];
         this.nextGeneBatch = [];
         this.currentPath = filePath;
 
-        window.electronAPI.sendStartParsing(filePath, {min, max, requestId: this.currentRequestId})
+        window.electronAPI.sendStartParsing(filePath, {min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex})
     }
 
     public updateGenes(min: number, max: number){
@@ -79,7 +75,7 @@ export class geneReaderService{
 
         this.lastGeneUpdateRequest = Date.now();
         this.nextGeneBatch = [];
-        window.electronAPI.sendStartParsing(this.currentPath, { min, max, requestId});
+        window.electronAPI.sendStartParsing(this.currentPath, { min, max, requestId, tabIndex: this.tabIndex});
     }
 
     public static getTotalLength(line: string): number | null {

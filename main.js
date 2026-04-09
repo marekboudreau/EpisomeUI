@@ -16,6 +16,11 @@ let vueProcess = null;
 let currentAbortController = null;
 let lastProcessedFilePath = null;
 
+let currentVisibleTabIndex = 0;
+ipcMain.on('set-active-tab-index', (event, index) => {
+  currentVisibleTabIndex = index;
+});
+
 const isMac = process.platform === 'darwin';
 
 const template = [
@@ -74,12 +79,9 @@ function createWindow() {
   });
 
   ipcMain.on('start-parsing', (event, filePath, params) => { //est appellé au start de de geneReaderService
-
-    /* enleve car sa empeche la gestion de layers. en faire un mieux plus tard
-    const requestId = params?.requestId ?? 0;
-    if (currentAbortController && lastRequestId === requestId) {
-      currentAbortController.abort();
-    }*/
+    //faire une gestion de l'id unique pour ne pas overloader la ram ou qqc et une autre gestion did unique a cahque tab
+    const tabIndex = params.tabIndex
+    if (tabIndex !== currentVisibleTabIndex) return
 
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;
