@@ -6,6 +6,7 @@ import { readonly, ref } from "vue";
 import ContextMenu from "@/components/ContextMenu.vue";
 import router from '@/router';
 import { useArrowMorph } from "./useArrowMorph";
+import { markRaw } from 'vue';
 
 const activeTab = ref<number>(0);
 const allowedFileExtensions = ['gbff', 'gff3', 'gbk']
@@ -77,7 +78,7 @@ export function useTabs(){
 
         const emptyTabIndex = tabs.value.findIndex(t => t.filePath === null);
 
-
+        const reader = new geneReaderService();
         const newTab: TabState = {
             id: emptyTabIndex !== -1 ? tabs.value[emptyTabIndex]!.id : crypto.randomUUID(),
             min: 0,
@@ -86,7 +87,7 @@ export function useTabs(){
             selectedGene: null,
             filePath: filePath,
             name: getFileName(filePath),
-            reader: new geneReaderService()
+            reader: markRaw(reader)
         };
 
         isCurrentTabDefined.value = false;
@@ -156,5 +157,5 @@ export function useTabs(){
         return insertedIndex
     }
 
-    return{addTab, tabs:readonly(tabs), addEmptyTab, showTab, changeTabOrder, deleteTab, activeTab:readonly(activeTab), isCurrentTabDefined:readonly(isCurrentTabDefined)}
+    return{addTab, tabs:tabs, addEmptyTab, showTab, changeTabOrder, deleteTab, activeTab:readonly(activeTab), isCurrentTabDefined:readonly(isCurrentTabDefined)}
 }

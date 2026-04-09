@@ -202,7 +202,7 @@ function createWindow() {
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     win.loadURL('http://127.0.0.1:5173'); 
-    //win.webContents.openDevTools()
+    win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
 app.whenReady().then(createWindow);

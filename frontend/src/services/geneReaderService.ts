@@ -16,9 +16,13 @@ export class geneReaderService{
     private lastGeneUpdateRequest = 0;
 
     constructor() {
-        // Chaque instance écoute Electron de son côté
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
-            // CETTE instance ne prend que SES gènes
+            console.log("DEBUG 1 - Données reçues d'Electron :", {
+                dataId: data.requestId,
+                currentId: this.currentRequestId,
+                geneCount: data.genes.length
+            });
+
             if (data.requestId === this.currentRequestId) {
                 this.nextGeneBatch.push(...data.genes);
             }
