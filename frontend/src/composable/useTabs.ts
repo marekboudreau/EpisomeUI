@@ -134,6 +134,11 @@ export function useTabs(){
     }
 
     const deleteTab = (index: number) => {//regler sa ici pour quand on delete la derniere tab
+        const tabToDelete = tabs.value[index];
+        if (tabToDelete) {
+            tabToDelete.reader.clear();
+        }
+
         tabs.value.splice(index, 1)
 
         if(tabs.value.length === 0){
