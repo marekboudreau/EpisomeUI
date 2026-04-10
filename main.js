@@ -81,7 +81,11 @@ function createWindow() {
   ipcMain.on('start-parsing', (event, filePath, params) => { //est appellé au start de de geneReaderService
     //faire une gestion de l'id unique pour ne pas overloader la ram ou qqc et une autre gestion did unique a cahque tab
     const tabIndex = params.tabIndex
-    if (tabIndex !== currentVisibleTabIndex) return
+    if (tabIndex !== currentVisibleTabIndex) {
+      console.warn(`[BLOCAGE] Le calcul pour l'onglet ${tabIndex} est ignoré (pas actif).`);
+      return
+    }
+    console.log(`[OK] Lancement du parsing pour: ${filePath}`);
 
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;

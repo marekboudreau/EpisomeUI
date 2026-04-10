@@ -20,12 +20,16 @@ export class geneReaderService{
         this.tabIndex = tabIndex
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
             if (data.requestId === this.currentRequestId) {
+                console.log(`%c [MATCH] Onglet ${this.tabIndex} accepte les gènes (ID: ${data.requestId})`, "color: green; font-weight: bold");
                 this.nextGeneBatch.push(...data.genes);
+            }else {
+                console.log(`[IGNORE] Onglet ${this.tabIndex} rejette les gènes (ID reçu: ${data.requestId} | Attendu: ${this.currentRequestId})`);
             }
         });
 
         window.electronAPI.onParsingState((data: { state: string, requestId: number }) => {
             if (data.state === 'finished' && data.requestId === this.currentRequestId) {
+                console.log(`%c [FINISH] Onglet ${this.tabIndex} met à jour sa vue`, "color: blue");
                 this.genes.value = [...this.nextGeneBatch];
                 this.nextGeneBatch = [];
             }

@@ -34,7 +34,7 @@ watch(isCurrentTabDefined, (newVal) => {
         <TabBar v-model="activeTab"/>
 
         <div v-if="isCurrentTabDefined" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
-            <div v-for="(tab, index) in tabs" :key="tab.id" class="viewer-area">
+            <div v-for="(tab, index) in tabs" :key="tab.id" v-show="index === activeTab" class="viewer-area">
                 <div class="arrow-container">
                     <div v-for="gene in tab.reader.genes.value" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
                         <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
