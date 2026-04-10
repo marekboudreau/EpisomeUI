@@ -53,6 +53,7 @@ export function useNavigation(){
         const previousLength = TOTAL_GENOME_LENGTH.value;
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
 
+        if(isSwitchingTab.value) return
         if(TOTAL_GENOME_LENGTH.value === 0 || previousLength !== totalGenomeLength){
             min.value = 0;
             zoom.value = INITIAL_GENE_RANGE;

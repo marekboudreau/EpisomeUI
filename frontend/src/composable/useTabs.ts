@@ -48,11 +48,11 @@ export function useTabs(){
         isCurrentTabDefined.value = true;
         const filePath = selectedTab!.filePath;
 
-        selectedTab!.reader.start(filePath, selectedTab!.min, selectedTab!.max, index);
-
         min.value = selectedTab!.min
         max.value = selectedTab!.max
         zoom.value = selectedTab!.zoom
+
+        selectedTab!.reader.start(filePath, selectedTab!.min, selectedTab!.max, index);
 
         if(selectedTab!.selectedGene){
             selectedGene.value = selectedTab!.selectedGene;
@@ -157,13 +157,7 @@ export function useTabs(){
         const currentActiveId = tabs.value[activeTab.value]?.id;
         const [movedTab] = tabs.value.splice(insertedIndex, 1);
 
-        console.log('--- DEBUT DRAG ---');
-        console.log('Index source:', insertedIndex, '| Index cible:', indexToChange);
-        console.log('Tab active avant:', activeTab.value, '(ID:', currentActiveId, ')');
-
-
         if (movedTab) {
-            console.log('Nouvel ordre des IDs:', tabs.value.map(t => t.id));
             const targetIndex = placeBefore ? indexToChange : indexToChange + 1;
             tabs.value.splice(targetIndex, 0, movedTab);
 
@@ -175,9 +169,6 @@ export function useTabs(){
             });
 
             const newActiveIndex = tabs.value.findIndex(tab => tab.id === currentActiveId);
-            console.log('Nouvel index calculé pour la tab active:', newActiveIndex);
-            console.log('Appel de showTab(', newActiveIndex, ')');
-            console.log('--- FIN DRAG ---');
             showTab(newActiveIndex);
 
             return targetIndex

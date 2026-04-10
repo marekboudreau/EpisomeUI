@@ -48,6 +48,7 @@ export class geneReaderService{
     }
 
     public updateGenes(min: number, max: number){
+        console.log(`[SERVICE] Requête updateGenes - Tab: ${this.tabIndex} | Min: ${min} | Max: ${max}`);
         if (!this.currentPath) return;
         if (this.nextGeneBatch.length > 0) return;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
