@@ -16,4 +16,5 @@ export interface TabState{
     filePath: string | null;
     name: string;
     reader: any;
+    isCombined: boolean;
 }

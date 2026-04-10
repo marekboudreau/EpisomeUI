@@ -89,7 +89,8 @@ export function useTabs(){
             selectedGene: null,
             filePath: filePath,
             name: getFileName(filePath),
-            reader: markRaw(reader)
+            reader: markRaw(reader),
+            isCombined: false
         };
 
         isCurrentTabDefined.value = false;
@@ -113,7 +114,8 @@ export function useTabs(){
             selectedGene: null,
             filePath: null,
             name: "New tab",
-            reader: markRaw(new geneReaderService(tabs.value.length))
+            reader: markRaw(new geneReaderService(tabs.value.length)),
+            isCombined: false
         })
         showTab(tabs.value.length - 1)
     }
@@ -179,7 +181,7 @@ export function useTabs(){
     const combineTabs = (indexToCombine: number) => {        
         const tabToCombine = tabs.value[indexToCombine]
 
-        //tabs.value.splice(indexToCombine, 1);
+        tabToCombine!.isCombined = true;
 
         tabToCombine!.reader.updateTabIndex(activeTab.value)
         showTab(activeTab.value)

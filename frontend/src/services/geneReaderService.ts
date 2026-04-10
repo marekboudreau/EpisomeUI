@@ -32,9 +32,11 @@ export class geneReaderService{
             }
         });
     }
-    public static initGlobal(setTotalGenomeLength: (len: number) => void) {
-        window.electronAPI.onGenomeLength((data: { length: number }) => {
-            setTotalGenomeLength(data.length);
+    public static initGlobal(activeTab: { value: number }, setTotalGenomeLength: (len: number) => void) {
+        window.electronAPI.onGenomeLength((data: { length: number, requestId: number, activeTab: number }) => {
+            if (data.activeTab === activeTab.value) {
+                setTotalGenomeLength(data.length);
+            }
         });
     }
 

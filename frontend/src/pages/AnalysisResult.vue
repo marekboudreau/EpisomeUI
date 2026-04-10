@@ -21,10 +21,13 @@ watch([min, max, activeTab], () => {
     if (currentTab && currentTab.reader) {
         currentTab.reader.updateGenes(min.value, max.value);
     }
-});
-watch(isCurrentTabDefined, (newVal) => {
-});
 
+    tabs.value.forEach(tab => {
+        if (tab.isCombined) {
+            tab.reader.updateGenes(min.value, max.value);
+        }
+    });
+});
 
 //faire une liste de tabstate au lieu de juste tabstate et loop dedans en flex-direction column. ensuite, loop dans les genes de tabstate et continuer  normalement. 
 </script>

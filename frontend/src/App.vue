@@ -6,7 +6,7 @@ import { INITIAL_GENE_RANGE } from '@/constants'; // Ajuste le chemin selon ton 
 import { useTabs } from './composable/useTabs';
 import { useNavigation } from './composable/useNavigation';
 
-const {addTab} = useTabs()
+const {addTab, activeTab} = useTabs()
 const { setTotalGenomeLength } = useNavigation();
 
 window.electronAPI.onSelectedFile((filePath: string) => {
@@ -18,7 +18,7 @@ window.electronAPI.onSelectedFile((filePath: string) => {
 });
 
 onMounted(() => {
-  geneReaderService.initGlobal(setTotalGenomeLength);
+  geneReaderService.initGlobal(activeTab, setTotalGenomeLength);
 });
 
 onUnmounted(() => {

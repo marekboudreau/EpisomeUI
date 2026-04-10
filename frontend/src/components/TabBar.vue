@@ -104,13 +104,15 @@ const handleMouseUp = () => {
 <template>
     <div class="tab-bar">
         <TransitionGroup name="tabs" tag="div" class="tab-list" @mouseenter="handleTabBarMouseEnter">
-            <div v-for="(tab, index) in tabs" :key="tab.id"
-                class="tab" :class="{'inactive-tab' : activeTab !== index, 'dragged-tab' : draggedTabIndex === index && mousedownTabIndex === null}"
-                @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)"
-                @mousedown="handleDragStart($event, index)" @mouseenter="handleMouseEnter($event, index)">
+            <template v-for="(tab, index) in tabs" :key="tab.id">
+                <div v-if="!tab.isCombined"
+                    class="tab" :class="{'inactive-tab' : activeTab !== index, 'dragged-tab' : draggedTabIndex === index && mousedownTabIndex === null}"
+                    @click="showTab(index)" @contextmenu.prevent="handleRightClick($event, index)"
+                    @mousedown="handleDragStart($event, index)" @mouseenter="handleMouseEnter($event, index)">
 
-                    <p class="text">{{ tab.name }}</p>
-            </div>
+                        <p class="text">{{ tab.name }}</p>
+                </div>
+            </template>
         </TransitionGroup>
         
         <div class="add-tab-section" @click="addEmptyTab">
