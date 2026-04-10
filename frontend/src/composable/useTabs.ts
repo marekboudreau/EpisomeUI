@@ -2,7 +2,7 @@ import type { TabState } from "@/types/positionType";
 import { useNavigation } from "./useNavigation";
 import { geneReaderService } from "@/services/geneReaderService";
 import { INITIAL_GENE_RANGE } from "@/constants";
-import { readonly, ref } from "vue";
+import { computed, readonly, ref } from "vue";
 import ContextMenu from "@/components/ContextMenu.vue";
 import router from '@/router';
 import { useArrowMorph } from "./useArrowMorph";
@@ -176,5 +176,14 @@ export function useTabs(){
         return insertedIndex
     }
 
-    return{addTab, tabs:tabs, addEmptyTab, showTab, changeTabOrder, deleteTab, activeTab:readonly(activeTab), isCurrentTabDefined:readonly(isCurrentTabDefined)}
+    const combineTabs = (indexToCombine: number) => {        
+        const tabToCombine = tabs.value[indexToCombine]
+
+        //tabs.value.splice(indexToCombine, 1);
+
+        tabToCombine!.reader.updateTabIndex(activeTab.value)
+        showTab(activeTab.value)
+    }
+
+    return{addTab, tabs:tabs, addEmptyTab, showTab, changeTabOrder, deleteTab, combineTabs, activeTab:readonly(activeTab), isCurrentTabDefined:readonly(isCurrentTabDefined)}
 }

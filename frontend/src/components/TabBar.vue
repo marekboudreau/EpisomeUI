@@ -1,11 +1,12 @@
 <script setup lang="ts">
-//deleter et remettre fais une barre vide, ajouter animation au delete, faire que au relachement du clique la section + revienne taille normal
 import { useTabs } from '@/composable/useTabs';
 import { computed, nextTick, ref } from 'vue';
 import ContextMenu from './ContextMenu.vue';
+import { useWindowSize } from '@/composable/useWindowSize';
 
+const {addEmptyTab, tabs, showTab, activeTab, deleteTab, changeTabOrder, combineTabs} = useTabs()
+const {height} = useWindowSize()
 
-const {addEmptyTab, tabs, showTab, activeTab, deleteTab, changeTabOrder} = useTabs()
 const menuRef = ref();
 const targetIndex = ref(0);
 
@@ -17,6 +18,8 @@ const draggedHeight = ref(0);
 const left = ref(0);
 const top = ref(0);
 const offset = { x: 0, y: 0 };
+
+let isTabInCenter = false;
 
 const menuOptions = [
     {
@@ -66,6 +69,9 @@ const updateGrabbedTabPosition = (event: MouseEvent) => {
     const mouseX = event.clientX;
     const mouseY = event.clientY
 
+    const center = height.value/2;
+    const centerZonesize = center / 3
+
     if (mousedownTabIndex.value !== null && mouseY > 25) {
         draggedTabIndex.value = mousedownTabIndex.value;
         mousedownTabIndex.value = null;
@@ -76,6 +82,14 @@ const updateGrabbedTabPosition = (event: MouseEvent) => {
     if (draggedTabIndex.value !== null) {
         left.value = mouseX - offset.x;
         top.value = mouseY - offset.y;
+
+        //si on sapproche du centre, combiner les tabs
+        if(mouseY >= center - centerZonesize && mouseY <= center + centerZonesize){
+            if(!isTabInCenter){
+                isTabInCenter = true;
+                combineTabs(draggedTabIndex.value)
+            }
+        }else{isTabInCenter = false}
     }
 }
 const handleMouseUp = () => {
