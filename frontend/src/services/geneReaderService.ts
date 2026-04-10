@@ -61,6 +61,10 @@ export class geneReaderService{
         }
     }
 
+    public updateTabIndex(newTabIndex: number){
+        this.tabIndex = newTabIndex
+    }
+
     public clear() {
         this.currentPath = "";
         this.genes.value = [];

@@ -154,11 +154,32 @@ export function useTabs(){
     }
 
     const changeTabOrder = (insertedIndex: number, indexToChange: number, placeBefore: boolean) => {
+        const currentActiveId = tabs.value[activeTab.value]?.id;
         const [movedTab] = tabs.value.splice(insertedIndex, 1);
 
+        console.log('--- DEBUT DRAG ---');
+        console.log('Index source:', insertedIndex, '| Index cible:', indexToChange);
+        console.log('Tab active avant:', activeTab.value, '(ID:', currentActiveId, ')');
+
+
         if (movedTab) {
+            console.log('Nouvel ordre des IDs:', tabs.value.map(t => t.id));
             const targetIndex = placeBefore ? indexToChange : indexToChange + 1;
             tabs.value.splice(targetIndex, 0, movedTab);
+
+
+            tabs.value.forEach((tab, i) => {
+                if (tab.reader) {
+                    tab.reader.updateTabIndex(i);
+                }
+            });
+
+            const newActiveIndex = tabs.value.findIndex(tab => tab.id === currentActiveId);
+            console.log('Nouvel index calculé pour la tab active:', newActiveIndex);
+            console.log('Appel de showTab(', newActiveIndex, ')');
+            console.log('--- FIN DRAG ---');
+            showTab(newActiveIndex);
+
             return targetIndex
         }
         return insertedIndex
