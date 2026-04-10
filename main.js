@@ -85,7 +85,6 @@ function createWindow() {
       console.warn(`[BLOCAGE] Le calcul pour l'onglet ${tabIndex} est ignoré (pas actif).`);
       return
     }
-    console.log(`[OK] Lancement du parsing pour: ${filePath}`);
 
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;

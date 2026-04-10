@@ -77,7 +77,6 @@ const updateGrabbedTabPosition = (event: MouseEvent) => {
         left.value = mouseX - offset.x;
         top.value = mouseY - offset.y;
     }
-    console.log("update result: " + "dragged tab index: " + draggedTabIndex.value  + " | mousedown tab index: " + mousedownTabIndex.value)
 }
 const handleMouseUp = () => {
     draggedTabIndex.value = null;
