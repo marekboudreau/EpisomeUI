@@ -18,3 +18,10 @@ export interface TabState{
     reader: any;
     isCombined: boolean;
 }
+
+export interface tabUpdate{
+    min: number;
+    max: number;
+    zoom: number;
+    selectedGene: Gene | null;
+}

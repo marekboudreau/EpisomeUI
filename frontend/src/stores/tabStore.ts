@@ -1,0 +1,163 @@
+import { INITIAL_GENE_RANGE } from "@/constants";
+import router from "@/router";
+import { geneReaderService } from "@/services/geneReaderService";
+import type { TabState, tabUpdate } from "@/types/positionType";
+import { computed, markRaw, readonly, ref } from "vue";
+
+const ALLOWED_FILE_EXTENSIONS = ['gbff', 'gff3', 'gbk']
+
+const tabs = ref<TabState[]>([]);
+const activeTab = ref<number>(0);
+
+const isCurrentTabDefined = computed(() => {
+    if(!activeTab)return
+    if(tabs.value[activeTab.value]?.filePath === null) return false
+    else return true
+})
+
+const layersToShow = computed(() => {
+    const active = tabs.value[activeTab.value];
+    if(!active) return [];
+
+    const combinedTabs = tabs.value.filter((tab, index) => 
+        tab.isCombined && index !== activeTab.value
+    );
+    return [active, ...combinedTabs];
+})
+
+export function useTabStore(){
+
+    const getFileName = (filepath: string) => {
+        const baseName = filepath.split('/').pop() || '';
+        const name =  baseName.replace(/\.[^/.]+$/, "");
+
+        const existingNames = tabs.value.filter((t): t is TabState => t !== null).map(t => t.name);
+        if(!existingNames.includes(name)){
+            return name
+        }else{
+            let counter = 1;
+
+            while(existingNames.includes(`${name} (${counter})`)){
+                counter++
+            }
+            return `${name} (${counter})`
+        }
+    }
+    
+    const saveTabState = (index?: number, state?: tabUpdate) => {
+        const tab = tabs.value[index || activeTab.value]
+        if(tab){
+
+            tabs.value[index || activeTab.value] = {
+                ...tab,
+                ...state
+            };
+        }
+    }
+
+    const createTab = (filePath: string) : number => {
+        const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
+        if (!ALLOWED_FILE_EXTENSIONS.includes(fileExtension)) return activeTab.value
+
+        const emptyTabIndex = tabs.value.findIndex(t => t.filePath === null);
+        const targetIndex = emptyTabIndex !== -1 ? emptyTabIndex : tabs.value.length;
+
+        const reader = new geneReaderService(targetIndex);
+        const newTab: TabState = {
+            id: emptyTabIndex !== -1 ? tabs.value[emptyTabIndex]!.id : crypto.randomUUID(),
+            min: 0,
+            max: INITIAL_GENE_RANGE,
+            zoom: INITIAL_GENE_RANGE,
+            selectedGene: null,
+            filePath: filePath,
+            name: getFileName(filePath),
+            reader: markRaw(reader),
+            isCombined: false
+        };
+
+        if (emptyTabIndex !== -1) {
+            tabs.value[emptyTabIndex] = newTab;
+        } else {
+            tabs.value.push(newTab);
+        }
+        return targetIndex
+    }
+
+    const createEmptyTab = () =>{
+        saveTabState(activeTab.value)
+        tabs.value.push({
+            id: crypto.randomUUID(),
+            min: 0,
+            max: INITIAL_GENE_RANGE,
+            zoom: INITIAL_GENE_RANGE,
+            selectedGene: null,
+            filePath: null,
+            name: "New tab",
+            reader: markRaw(new geneReaderService(tabs.value.length)),
+            isCombined: false
+        })
+        return tabs.value.length - 1
+    }
+    
+    const removeTabFromList = (index: number): number | null => {
+        const tabToDelete = tabs.value[index];
+        if (tabToDelete) {
+            tabToDelete.reader.clear();
+        }
+
+        tabs.value.splice(index, 1)
+
+        if(tabs.value.length === 0){
+            activeTab.value = 0
+            tabs.value[index]?.reader.selected.clear();
+        }else if(activeTab.value === index){
+            return (Math.max(0, index-1))
+        }
+        return null
+    }
+
+    const changeTabOrder = (insertedIndex: number, indexToChange: number, placeBefore: boolean) => {
+        const currentActiveId = tabs.value[activeTab.value]?.id;
+        const [movedTab] = tabs.value.splice(insertedIndex, 1);
+
+        if (movedTab) {
+            const targetIndex = placeBefore ? indexToChange : indexToChange + 1;
+            tabs.value.splice(targetIndex, 0, movedTab);
+
+
+            tabs.value.forEach((tab, i) => {
+                if (tab.reader) {
+                    tab.reader.updateTabIndex(i);
+                }
+            });
+
+            const newActiveIndex = tabs.value.findIndex(tab => tab.id === currentActiveId);
+            return newActiveIndex
+        }
+    }
+
+    const updateGenesFromActiveTab = (min: number, max:number) => {
+        tabs.value.forEach((tab, index) => {
+            if(tab.isCombined || index === activeTab.value){
+                tab.reader.updateGenes(min, max)
+            }
+        })
+    }
+    
+    const changeActiveTab = (index: number) : TabState => {
+        saveTabState();
+        activeTab.value = index;
+        const tab = tabs.value[activeTab.value]
+
+        tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
+        tab!.reader.updateGenes(tab!.min, tab!.max);
+
+        return tabs.value[index] as TabState;
+    }
+
+    const getTabNumber = () : number => {
+        return tabs.value.length
+    }
+
+    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
+}

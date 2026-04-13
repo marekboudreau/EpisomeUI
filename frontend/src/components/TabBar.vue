@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useTabs } from '@/composable/useTabs';
-import { computed, nextTick, ref } from 'vue';
+import { ref } from 'vue';
 import ContextMenu from './ContextMenu.vue';
 import { useWindowSize } from '@/composable/useWindowSize';
+import { useTabStore } from '@/stores/tabStore';
 
-const {addEmptyTab, tabs, showTab, activeTab, deleteTab, changeTabOrder, combineTabs} = useTabs()
+const {getTabNumber, tabs, activeTab} = useTabStore()
+const {addEmptyTab, showTab, deleteTab, switchTab} = useTabs()
 const {height} = useWindowSize()
 
 const menuRef = ref();
@@ -45,13 +47,13 @@ const handleMouseEnter = async (event: MouseEvent, index: number) => {
     if (mousedownTabIndex.value === null || mousedownTabIndex.value === index) return;
 
     const placeBefore = index < mousedownTabIndex.value;
-    const newIndex = changeTabOrder(mousedownTabIndex.value, index, placeBefore);
+    const newIndex = switchTab(mousedownTabIndex.value, index, placeBefore);
     mousedownTabIndex.value = newIndex;
 }
 
 const handleDragStart = (event: MouseEvent, index: number) => {
     if (event.button !== 0) return;
-    if(tabs.value.length === 1) return;
+    if(getTabNumber() === 1) return;
     
     mousedownTabIndex.value = index;
 
@@ -76,20 +78,20 @@ const updateGrabbedTabPosition = (event: MouseEvent) => {
         draggedTabIndex.value = mousedownTabIndex.value;
         mousedownTabIndex.value = null;
 
-        const tabToShow = tabs.value.length >= 2 && draggedTabIndex.value === 0 ? 1 : Math.max(0, draggedTabIndex.value - 1)
+        const tabToShow = getTabNumber() >= 2 && draggedTabIndex.value === 0 ? 1 : Math.max(0, draggedTabIndex.value - 1)
         showTab(tabToShow)
     }
     if (draggedTabIndex.value !== null) {
         left.value = mouseX - offset.x;
         top.value = mouseY - offset.y;
-
+/*
         //si on sapproche du centre, combiner les tabs
         if(mouseY >= center - centerZonesize && mouseY <= center + centerZonesize){
             if(!isTabInCenter){
                 isTabInCenter = true;
                 combineTabs(draggedTabIndex.value)
             }
-        }else{isTabInCenter = false}
+        }else{isTabInCenter = false}*/
     }
 }
 const handleMouseUp = () => {

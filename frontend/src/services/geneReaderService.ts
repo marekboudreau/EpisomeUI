@@ -26,7 +26,6 @@ export class geneReaderService{
 
         window.electronAPI.onParsingState((data: { state: string, requestId: number }) => {
             if (data.state === 'finished' && data.requestId === this.currentRequestId) {
-                console.log(`5. [SERVICE-FINISH] Rendu vers UI - Tab: ${this.tabIndex} | Gènes: ${this.nextGeneBatch.length} | File: ${this.currentPath.split('/').pop()}`);
                 this.genes.value = [...this.nextGeneBatch];
                 this.nextGeneBatch = [];
             }
@@ -40,7 +39,7 @@ export class geneReaderService{
         });
     }
 
-    public start(filePath: string, min: number, max: number, index: number){
+    public start(filePath: string, min: number, max: number){
         this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
 
         this.genes.value = [];

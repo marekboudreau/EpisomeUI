@@ -5,8 +5,10 @@ import router from './router';
 import { INITIAL_GENE_RANGE } from '@/constants'; // Ajuste le chemin selon ton projet
 import { useTabs } from './composable/useTabs';
 import { useNavigation } from './composable/useNavigation';
+import { useTabStore } from './stores/tabStore';
 
-const {addTab, activeTab} = useTabs()
+const {addTab} = useTabs()
+const {activeTab} = useTabStore()
 const { setTotalGenomeLength } = useNavigation();
 
 window.electronAPI.onSelectedFile((filePath: string) => {

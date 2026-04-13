@@ -5,6 +5,7 @@ import { useArrowStyle } from './useArrowStyle';
 import type { Gene } from '@/types/geneType';
 import { useArrowMorph } from './useArrowMorph';
 import type { Position } from '@/types/positionType';
+import { useTabStore } from '@/stores/tabStore';
 
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 40
@@ -30,6 +31,8 @@ const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 const isSwitchingTab = ref(false);
 
+const { updateGenesFromActiveTab } = useTabStore();
+
 let globalMorphToNormal: () => void = () => {};
 
 let isSetup = false;
@@ -37,7 +40,7 @@ let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INI
 
 watch([min, max], ([newMin], [oldMin]) => {
     if (isFocusing.value || isSwitchingTab.value ||!selectedGene.value || oldMin === undefined) return;
-    
+
     if (Math.abs(newMin - oldMin) > 5) {
         isAnyGeneSelected.value = false;
         selectedGene.value = null;
@@ -111,6 +114,7 @@ export function useNavigation(){
             }
         }
         applyLimits();
+        updateGenesFromActiveTab(min.value, max.value);
     };
 
     //drag pour scroller
@@ -121,6 +125,7 @@ export function useNavigation(){
         max.value = min.value + zoom.value;
 
         applyLimits();
+        updateGenesFromActiveTab(min.value, max.value);
 
         velocity.value *= friction;
         rafId.value = requestAnimationFrame(applyInertia);
@@ -149,6 +154,7 @@ export function useNavigation(){
         max.value = min.value + zoom.value;
 
         applyLimits()
+        updateGenesFromActiveTab(min.value, max.value);
 
         const instantVelocity = min.value - oldMin;
         velocity.value = (velocity.value * 0.2) + (instantVelocity * 0.8);

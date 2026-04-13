@@ -22,36 +22,48 @@ const ticks = computed(() => {
     if (containerWidth.value <= 0) return [];
 
     if(props.isGeneSelected && selectedGene.value){
-        return[
+        return [
             {tickPose: 0, isComplement: selectedGene.value.isComplement, tickPoseOnScale: selectedGene.value.firstNucleoid},
             {tickPose: 100, isComplement: selectedGene.value.isComplement, tickPoseOnScale: selectedGene.value.lastNucleoid}
         ]
     }
 
-    const newGenes = props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean, tickPoseOnScale: number}[], gene: Gene, i: number, originalGenes) => {
+    const newGenes = props.genes.reduce((newTicks: {tickPose: number, isComplement: boolean, tickPoseOnScale: number}[], gene: Gene) => {
         if (gene.firstNucleoid < props.min || gene.firstNucleoid > props.max) {
             return newTicks;
         }
-        
+
+        const pose = getArrowPose(gene.firstNucleoid, props.min, props.max);
         const firstNucleoidInPixel = getPixelPose(gene.firstNucleoid, props.min, props.max, containerWidth.value);
-        const lastNucleoidInPixel = getPixelPose(gene.lastNucleoid, props.min, props.max, containerWidth.value)
+        const lastNucleoidInPixel = getPixelPose(gene.lastNucleoid, props.min, props.max, containerWidth.value);
         const widthInPixel = lastNucleoidInPixel - firstNucleoidInPixel;
 
-        if (newTicks.length === 0) { //mettre le premier de la liste
-            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, props.min, props.max), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
+        if (newTicks.length === 0) {
+            newTicks.push({ 
+                tickPose: pose, 
+                isComplement: gene.isComplement, 
+                tickPoseOnScale: gene.firstNucleoid 
+            });
             return newTicks;
         }
 
         const lastAddedTick = newTicks[newTicks.length - 1];
-        const lastAddedTickInPixel = getPixelPose(lastAddedTick!.tickPoseOnScale, props.min, props.max, containerWidth.value);
+        if (!lastAddedTick) return newTicks
+        const lastAddedTickInPixel = getPixelPose(lastAddedTick.tickPoseOnScale, props.min, props.max, containerWidth.value);
 
         if (widthInPixel >= textWidth || firstNucleoidInPixel > lastAddedTickInPixel + textWidth) {
-            newTicks.push({ tickPose: getArrowPose(gene.firstNucleoid, props.min, props.max), isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid });
+            newTicks.push({ 
+                tickPose: pose, 
+                isComplement: gene.isComplement, 
+                tickPoseOnScale: gene.firstNucleoid 
+            });
         }
-        return newTicks
+        
+        return newTicks;
     }, []);
-    return newGenes
-})
+
+    return newGenes;
+});
 
 const dynamicTransitionDuration = computed(() => {
     const speed = Math.abs(getVelocity());
@@ -64,6 +76,8 @@ const dynamicTransitionDuration = computed(() => {
 
 const updateWidth = () => {
   if (scaleLineRef.value) {
+    console.log("Largeur calculée ScaleBar:", containerWidth.value);
+    console.log("Largeur réelle fenêtre:", window.innerWidth);
     containerWidth.value = scaleLineRef.value.clientWidth;
   }
 };
