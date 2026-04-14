@@ -28,7 +28,7 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
                     </div>
                 </div>
             </template>
-            <ScaleBar :genes="layersToShow[activeTab]!.reader.genes.value" :min="min" :max="max" :is-gene-selected="isAnyGeneSelected"/> <!--TODO: utiliser tabstore au lieu de props si possible-->
+            <ScaleBar/>
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
         </div>
         <div v-else class="container">

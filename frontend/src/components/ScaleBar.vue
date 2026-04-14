@@ -2,11 +2,13 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useNavigation } from '@/composable/useNavigation'
 import { useTabStore } from '@/stores/tabStore';
+import { useScaleBar } from '@/composable/useScalebar';
 
 const scaleLineRef = ref<HTMLElement | null>(null);
 
 const {selectedGene, getVelocity} = useNavigation();
-const {setScaleBarWidth, scaleBarTicks, isAnyGeneSelected} = useTabStore();
+const {isAnyGeneSelected} = useTabStore();
+const {setScaleBarWidth, scaleBarTicks} = useScaleBar()
 
 const updateWidth = () => {
     if (scaleLineRef.value) {
