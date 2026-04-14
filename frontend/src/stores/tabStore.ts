@@ -14,13 +14,6 @@ const isCurrentTabDefined = computed(() => {
     else return true
 })
 
-const isAnyGeneSelected = computed(() => {
-    const currentTab = tabs.value[activeTab.value]
-    
-    if(currentTab?.selectedGene === null) return false;
-    else return true; 
-})
-
 const layersToShow = computed(() => {
     const active = tabs.value[activeTab.value];
     if(!active) return [];
@@ -166,5 +159,5 @@ export function useTabStore(){
         return tabs.value.length
     }
 
-    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveTabState, createTab, createEmptyTab, removeTabFromList, isAnyGeneSelected, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
+    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
 }

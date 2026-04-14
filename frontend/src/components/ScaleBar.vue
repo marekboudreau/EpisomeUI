@@ -6,8 +6,7 @@ import { useScaleBar } from '@/composable/useScalebar';
 
 const scaleLineRef = ref<HTMLElement | null>(null);
 
-const {selectedGene, getVelocity} = useNavigation();
-const {isAnyGeneSelected} = useTabStore();
+const {selectedGene, getVelocity, isAnyGeneSelected} = useNavigation();
 const {setScaleBarWidth, scaleBarTicks} = useScaleBar()
 
 const updateWidth = () => {

@@ -48,9 +48,6 @@ export function useScaleBar(){
     
             //si c'est le premier tick de la liste, initier la liste normalement
             if (newTicks.length === 0) {
-                console.log(`--- ANALYSE ALIGNEMENT ---`);
-                console.log(`[MATH GÈNE] Nucleoid: ${gene.firstNucleoid} | Pose calculée: ${pose.toFixed(2)}% | Pixel théorique: ${firstNucleoidInPixel.toFixed(1)}px`);
-
                 newTicks.push({ 
                     tickPose: pose, 
                     isComplement: gene.isComplement, 
@@ -75,7 +72,6 @@ export function useScaleBar(){
             
             return newTicks as tick[];
         }, []);
-        console.log(`[DATA TICK] Envoyé au CSS -> left: ${newGenes[0].tickPose.toFixed(2)}%`);
         return newGenes;
     })
 
