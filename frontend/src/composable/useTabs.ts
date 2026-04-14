@@ -1,9 +1,5 @@
-import type { TabState, tabUpdate } from "@/types/positionType";
+import type { tabUpdate } from "@/types/positionType";
 import { useNavigation } from "./useNavigation";
-import { geneReaderService } from "@/services/geneReaderService";
-import { INITIAL_GENE_RANGE } from "@/constants";
-import { computed, readonly, ref } from "vue";
-import ContextMenu from "@/components/ContextMenu.vue";
 import router from '@/router';
 import { useArrowMorph } from "./useArrowMorph";
 import { markRaw } from 'vue';

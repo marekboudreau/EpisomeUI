@@ -25,3 +25,9 @@ export interface tabUpdate{
     zoom: number;
     selectedGene: Gene | null;
 }
+
+export interface tick{
+    tickPose: number;
+    isComplement: boolean;
+    tickPoseOnScale: number;
+}

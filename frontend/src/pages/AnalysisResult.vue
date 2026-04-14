@@ -6,6 +6,7 @@ import KeyLegend from '@/components/keyLegend.vue';
 import TabBar from '@/components/TabBar.vue';
 import Homepage from './Homepage.vue';
 import { useTabStore } from '@/stores/tabStore';
+import GeneArrow from '@/components/GeneArrow.vue'
 
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
