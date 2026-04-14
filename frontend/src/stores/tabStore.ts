@@ -149,8 +149,10 @@ export function useTabStore(){
         activeTab.value = index;
         const tab = tabs.value[activeTab.value]
 
-        tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
-        tab!.reader.updateGenes(tab!.min, tab!.max);
+        if(tab && tab.filePath){
+            tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
+            tab!.reader.updateGenes(tab!.min, tab!.max);
+        }
 
         return tabs.value[index] as TabState;
     }
