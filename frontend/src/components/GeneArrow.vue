@@ -71,6 +71,7 @@ const stopShowingDetails = () => {
   position: absolute;
   pointer-events: auto; 
   cursor: pointer;
+  contain: layout style;
   z-index: 1;
 
   height: v-bind("height + 'px'");
@@ -115,7 +116,7 @@ const stopShowingDetails = () => {
 }
 
 .arrow-container-hidden{ 
-  opacity: 0;
+  display: none !important;
 }
 .gene-length-info{
   z-index: 5;

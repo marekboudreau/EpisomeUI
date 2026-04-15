@@ -8,7 +8,7 @@ const readline = require('readline');
 import {geneReaderService} from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
-const buffer = 5000;
+const buffer = 10000;
 
 let win;
 let pythonProcess = null;
