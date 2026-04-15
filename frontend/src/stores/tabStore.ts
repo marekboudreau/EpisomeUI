@@ -145,14 +145,12 @@ export function useTabStore(){
     }
     
     const changeActiveTab = (index: number) : TabState => {
-        console.log("save de " + tabs.value[activeTab.value]?.id + " | position: " + tabs.value[activeTab.value]?.min);
         activeTab.value = index;
         const tab = tabs.value[activeTab.value]
 
         if(tab && tab.filePath){
             tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
             tab!.reader.updateGenes(tab!.min, tab!.max);
-            console.log("mise en place de " + tabs.value[activeTab.value]?.id  + " | position: " + tabs.value[activeTab.value]?.min);
         }
 
         return tabs.value[index] as TabState;

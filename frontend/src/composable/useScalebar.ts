@@ -28,8 +28,8 @@ export function useScaleBar(){
         if(currentTab?.selectedGene != null){
             const selectedGene = currentTab.selectedGene;
             return [
-                {tickPose: -20, isComplement: selectedGene.isComplement, tickPoseOnScale: selectedGene.firstNucleoid},
-                {tickPose: 120, isComplement: selectedGene.isComplement, tickPoseOnScale: selectedGene.lastNucleoid}
+                {tickPose: -0, isComplement: selectedGene.isComplement, tickPoseOnScale: selectedGene.firstNucleoid},
+                {tickPose: 100, isComplement: selectedGene.isComplement, tickPoseOnScale: selectedGene.lastNucleoid}
             ]
         }
     
