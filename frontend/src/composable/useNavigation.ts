@@ -165,47 +165,28 @@ export function useNavigation(){
     };
 
     const focus = (firstCoordinate: number, lastCoordinate: number, gene: Gene) => {
-        lastPoseBeforeFocus = {min: min.value, max: max.value, zoom: zoom.value}
+        lastPoseBeforeFocus = { min: min.value, max: max.value, zoom: zoom.value };
 
         isFocusing.value = true;
-        isAnyGeneSelected.value = true
-        selectedGene.value = gene
+        isAnyGeneSelected.value = true;
+        selectedGene.value = gene;
 
-        const length = lastCoordinate - firstCoordinate
-        const padding = length * FOCUS_PADDING_MULTIPLIER
+        const length = lastCoordinate - firstCoordinate;
+        const padding = length * FOCUS_PADDING_MULTIPLIER;
 
-        const finalMin = firstCoordinate - padding;
-        const finalMax = lastCoordinate + padding;
-        
-        const zoomStep = ((finalMax - finalMin) - zoom.value) / ZOOM_ANIMATION_FRAMES_NUMBER
-        const minValueStep = (finalMin - min.value) / ZOOM_ANIMATION_FRAMES_NUMBER
+        min.value = firstCoordinate - padding;
+        max.value = lastCoordinate + padding;
+        zoom.value = max.value - min.value;
 
-        let frame = 0;
-
-        const animateZoomLevel = () => {
-            frame++;
-
-            if(frame <= ZOOM_ANIMATION_FRAMES_NUMBER){
-                min.value += minValueStep;
-                zoom.value += zoomStep;
-                max.value = min.value + zoom.value;
-            }
-            else{
-                min.value = finalMin;
-                max.value = finalMax;
-                zoom.value = finalMax - finalMin
-
-                isFocusing.value = false
-                return;
-            }
-            requestAnimationFrame(animateZoomLevel);
-        }
-
-        animateZoomLevel();
         morphToFocus();
+
+        setTimeout(() => {
+            isFocusing.value = false;
+        }, 500); 
     }
     
     const stopFocusing = (resetPose: boolean) => {
+        isFocusing.value = true;
         cancelAnimationFrame(rafId.value);
         isAnyGeneSelected.value = false;
         morphToNormal()
@@ -216,6 +197,10 @@ export function useNavigation(){
             min.value = lastPoseBeforeFocus.min
             zoom.value = lastPoseBeforeFocus.zoom
         }
+
+        setTimeout(() => {
+            isFocusing.value = false;
+        }, 500);
     }
 
     const stopPhysic = () => {

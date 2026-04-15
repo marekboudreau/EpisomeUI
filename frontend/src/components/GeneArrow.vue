@@ -48,13 +48,13 @@ const stopShowingDetails = () => {
 <template>
   <div 
     class="arrow-container"
-    :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected}"
+    :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing}"
     :style="containerStyle"
     @mouseenter="isHovered = true" 
     @mouseleave="isHovered = false"
     @click="showDetails"
   >
-    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"/>
+    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin" :class="{'rubber-effect': isSelected && !isFocusing}"/>
 
     <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']" @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose"/>
 
@@ -76,20 +76,41 @@ const stopShowingDetails = () => {
   margin-top: v-bind("-(height / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
-  transition: margin-top 0.5s ease-out
+  transition: 
+    margin-top 0.5s ease-out,
 }
 
+/*Gestion de l'animation de zoom et de dezoom*/
+.arrow-container-selected {
+  scale: 1.2;
+  will-change: left, width, translate;
+  transition: 
+        left 0.5s ease-out, 
+        width 0.5s ease-out,
+        transform 0.5s ease-out,
+        translate 0.5s ease-out,
+        margin-top 0.5s ease-out, 
+        scale 0.8s cubic-bezier(0.68, -0.6, 0.32, 1.6) !important;
+  /*animation: selected-rubber-animation 0.5s ease-out 0.5;*/
+}
+
+.dezoom-animation{
+  will-change: left, width, translate;
+  transition: 
+    left 0.6s ease-out, 
+    width 0.6s ease-out,
+    transform 0.6s ease-out,
+    translate 0.6s ease-out;
+}
+
+/*Gestion du hover/selection*/
 .arrow-container:hover,
 .arrow-container-selected {
   z-index: 2;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
 }
-.arrow-container:hover {
-  animation: hover-animation 0.7s ease-out forwards;
-}
-.arrow-container-selected {
-  transition: none !important;
-  animation: selected-rubber-animation 0.7s ease-out forwards !important;
+.arrow-container:hover:not(.arrow-container-selected) {
+  animation: hover-animation 0.4s ease-out forwards;
 }
 
 .arrow-container-hidden{ 
@@ -162,6 +183,6 @@ const stopShowingDetails = () => {
   0%   { transform: scale(1, 1) }
   40%  { transform: scale(1.3, 0.85); }
   70%  { transform: scale(1.1, 1.25); }
-  100% { transform: scale(1.2, 1.2); } 
+  100% { transform: scale(1, 1); } 
 }
 </style>
