@@ -21,8 +21,6 @@ const left = ref(0);
 const top = ref(0);
 const offset = { x: 0, y: 0 };
 
-let isTabInCenter = false;
-
 const menuOptions = [
     {
         label: "delete",

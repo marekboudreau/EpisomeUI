@@ -19,16 +19,17 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
 
         <div v-if="isCurrentTabDefined" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
             
-            <template v-for="(tab, index) in layersToShow" :key="tab.id">
-                <div v-if="tab.reader.tabIndex === activeTab" class="viewer-area">
+            <div class="viewer-area">
+                <template v-for="tab in layersToShow" :key="tab.id">
                     <div class="arrow-container">
                         <div v-for="gene in tab.reader.genes.value" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
                             <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
                         </div>  
                     </div>
-                </div>
-            </template>
-            <ScaleBar/>
+                </template>
+                <ScaleBar/>
+            </div>
+
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
         </div>
         <div v-else class="container">
