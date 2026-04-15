@@ -80,6 +80,7 @@ const dynamicTransitionDuration = computed(() => {
   transform: translateY(-50%) scale(1);
 }
 .tick p {
+    user-select: none;
     position: absolute;
     transform: translateX(-50%);
 }

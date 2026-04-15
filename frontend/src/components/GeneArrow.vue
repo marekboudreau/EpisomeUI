@@ -38,6 +38,7 @@ const closeButtonHorizontalPose = computed(() => {
 })
 
 const showDetails = () => {
+  if(!isSelected.value)
   focus(props.gene.firstNucleoid, props.gene.lastNucleoid, props.gene)
 }
 const stopShowingDetails = () => {
