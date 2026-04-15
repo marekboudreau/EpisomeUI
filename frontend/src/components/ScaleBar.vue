@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useNavigation } from '@/composable/useNavigation'
 import { useTabStore } from '@/stores/tabStore';
 import { useScaleBar } from '@/composable/useScalebar';
@@ -37,10 +37,10 @@ const dynamicTransitionDuration = computed(() => {
 <template>
     <div class="scale-line-wrapper">
         <div class="line"></div>
-        <div ref="scaleLineRef" class="ticks-wrapper">
-            <TransitionGroup name="tick-fade" tag="div" class="ticks-container">
+        <div ref="scaleLineRef" class="ticks-wrapper" >
+            <TransitionGroup name="tick-fade" tag="div">
                 <div v-for="tick in scaleBarTicks" :key="tick.tickPoseOnScale" class="tick" :style="{ left: tick.tickPose + '%' }" :class="tick.isComplement ? 'tick-bottom' : 'tick-top'">
-                    <p>{{ tick.tickPoseOnScale }}</p>
+                   <p>{{ tick.tickPoseOnScale }}</p>
                 </div>
             </TransitionGroup>
         </div>

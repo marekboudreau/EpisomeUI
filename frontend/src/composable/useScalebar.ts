@@ -8,7 +8,7 @@ import type { Gene } from "@/types/geneType";
 
 const scaleBarWidth = ref()
 const {tabs, activeTab, layersToShow} = useTabStore();
-const { min, max } = useNavigation();
+const { min, max, isAnyGeneSelected, selectedGene } = useNavigation();
 
 export function useScaleBar(){
     const setScaleBarWidth = (width: number) => {
@@ -17,7 +17,6 @@ export function useScaleBar(){
     
     const scaleBarTicks = computed<tick[]>(()  => {
         const currentTab = tabs.value[activeTab.value];
-
         const currentMin = min.value;
         const currentMax = max.value;
         
@@ -25,11 +24,12 @@ export function useScaleBar(){
         if(currentTab?.filePath === null || !currentTab) return [];
     
         //si gene selectionne, mettre laffichage en fonction
-        if(currentTab?.selectedGene != null){
-            const selectedGene = currentTab.selectedGene;
+        if(isAnyGeneSelected){
+            const selectedGeneValue = selectedGene.value
+            if(selectedGeneValue)
             return [
-                {tickPose: -0, isComplement: selectedGene.isComplement, tickPoseOnScale: selectedGene.firstNucleoid},
-                {tickPose: 100, isComplement: selectedGene.isComplement, tickPoseOnScale: selectedGene.lastNucleoid}
+                {tickPose: 0, isComplement: selectedGeneValue.isComplement, tickPoseOnScale: selectedGeneValue.firstNucleoid},
+                {tickPose: 100, isComplement: selectedGeneValue.isComplement, tickPoseOnScale: selectedGeneValue.lastNucleoid}
             ]
         }
     
@@ -71,7 +71,7 @@ export function useScaleBar(){
             }
             
             return newTicks as tick[];
-        }, []);
+        }, [])
         return newGenes;
     })
 
