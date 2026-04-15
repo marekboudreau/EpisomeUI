@@ -139,8 +139,6 @@ export function useTabStore(){
             if(tab.isCombined || index === activeTab.value){
                 tab.reader.updateGenes(min, max)
             }
-
-
         })
     }
     

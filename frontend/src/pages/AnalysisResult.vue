@@ -46,7 +46,6 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
 
     min-height: 400px;
     min-width: 900px;
-    overflow-x: auto;
 }
 .container{
     position: relative;
