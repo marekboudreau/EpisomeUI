@@ -9,11 +9,11 @@ import { useTabStore } from "@/stores/tabStore";
 export function useTabs(){
     const {min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic} = useNavigation();
     const {morphToFocus, morphToNormal} = useArrowMorph()
-    const {saveTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab} = useTabStore()
+    const {saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab} = useTabStore()
 
-    const handleSaveState = (tabIndex?: number) => {
+    const handleSaveState = () => {
         const state : tabUpdate= {min: min.value, max: max.value, zoom: zoom.value, selectedGene: selectedGene.value || null}
-        saveTabState(tabIndex, state)
+        saveCurrentTabState(state)
     }
 
     const addTab = (filePath: string) => {
@@ -43,8 +43,9 @@ export function useTabs(){
     const showTab = (index: number) => {
         stopPhysic()
         isSwitchingTab.value = true;
+        handleSaveState()
+
         window.electronAPI.updateActiveTab(index);
-        
         const activeTab = changeActiveTab(index)
 
         min.value = activeTab!.min

@@ -44,15 +44,14 @@ export function useTabStore(){
         }
     }
     
-    const saveTabState = (index?: number, state?: tabUpdate) => {
-        const tab = tabs.value[index || activeTab.value]
-        if(tab){
+    const saveCurrentTabState = (state: tabUpdate) => {
+        const tab = tabs.value[activeTab.value]
+        if(!tab) return
 
-            tabs.value[index || activeTab.value] = {
-                ...tab,
-                ...state
-            };
-        }
+        tabs.value[activeTab.value] = {
+            ...tab,
+            ...state
+        };
     }
 
     const createTab = (filePath: string) : number => {
@@ -84,7 +83,6 @@ export function useTabStore(){
     }
 
     const createEmptyTab = () =>{
-        saveTabState(activeTab.value)
         tabs.value.push({
             id: crypto.randomUUID(),
             min: 0,
@@ -141,17 +139,20 @@ export function useTabStore(){
             if(tab.isCombined || index === activeTab.value){
                 tab.reader.updateGenes(min, max)
             }
+
+
         })
     }
     
     const changeActiveTab = (index: number) : TabState => {
-        saveTabState();
+        console.log("save de " + tabs.value[activeTab.value]?.id + " | position: " + tabs.value[activeTab.value]?.min);
         activeTab.value = index;
         const tab = tabs.value[activeTab.value]
 
         if(tab && tab.filePath){
             tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
             tab!.reader.updateGenes(tab!.min, tab!.max);
+            console.log("mise en place de " + tabs.value[activeTab.value]?.id  + " | position: " + tabs.value[activeTab.value]?.min);
         }
 
         return tabs.value[index] as TabState;
@@ -161,5 +162,5 @@ export function useTabStore(){
         return tabs.value.length
     }
 
-    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
+    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
 }
