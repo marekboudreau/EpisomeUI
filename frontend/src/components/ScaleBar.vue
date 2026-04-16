@@ -109,6 +109,6 @@ const dynamicTransitionDuration = computed(() => {
 }
 
 .emergency-tick-text{
-    color: var(--red-color);
+    color: var(--red-arrow-color);
 }
 </style>

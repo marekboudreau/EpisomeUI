@@ -6,7 +6,7 @@ import { SCALEBAR_TEXT_WIDTH } from "@/constants";
 import type { tick } from "@/types/positionType";
 import type { Gene } from "@/types/geneType";
 
-const SCROLL_SPEED_TRESHOLD = 500
+const SCROLL_SPEED_TRESHOLD = 250
 
 const scaleBarWidth = ref()
 const {tabs, activeTab, layersToShow} = useTabStore();

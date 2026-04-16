@@ -1,13 +1,14 @@
 :root{
     --background-color: #F1F1F1;
+    --red-arrow-color: #FF4124;
+    --blue-arrow-color: #59D7FF;
+    --scale-line-color: #828282;
+
     --top-bar-background-color: #D6D6D6;
     --primary-color: #00B6FF;
-    --scale-line-color: #828282;
-    --light-blue-color: #59D7FF;
     --dark-blue-color: #40CDFF;
     --light-green-color: #4ade80;
     --green-color: #14FF00;
-    --red-color: #FF4124;
     --dark-red-color: #DB4125;
     --greyed-out-color: #888888;
 
@@ -23,5 +24,18 @@
 
 
 [data-theme='dark'] {
-    --background-color: #121212
+    --background-color: #20202E;
+    --red-arrow-color: #FF0000;
+    --blue-arrow-color: #00DDFF;
+    --scale-line-color: #DBDBDB;
+
+    --top-bar-background-color: #340A9E;
+    --primary-color: #00B6FF;
+    --dark-blue-color: #0077A3;
+    --light-green-color: #22c55e;
+    --green-color: #10CC00;
+    --dark-red-color: #C23921;
+    --greyed-out-color: #555555;
+
+    --main-font: 'CashMarket', sans-serif;
 }

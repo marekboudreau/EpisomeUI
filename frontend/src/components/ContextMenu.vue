@@ -106,7 +106,7 @@ onUnmounted(() => {
     background: color-mix(in srgb, var(--primary-color), transparent 50%);
 }
 .delete-item:hover {
-    background: color-mix(in srgb, var(--red-color), transparent 50%);
+    background: color-mix(in srgb, var(--red-arrow-color), transparent 50%);
 }
 
 .menu-item p{

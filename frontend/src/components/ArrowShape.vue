@@ -26,8 +26,8 @@ const isComplement = props.gene.isComplement;
     >
       <path 
         :d="arrowPath"
-        fill="var(--light-blue-color)"
-        stroke="var(--light-blue-color)"
+        fill="var(--blue-arrow-color)"
+        stroke="var(--blue-arrow-color)"
         stroke-width="4"
         stroke-linejoin="round"
         stroke-linecap="round"
@@ -46,8 +46,8 @@ const isComplement = props.gene.isComplement;
     >
       <path 
         :d="complementArrowPath"
-        fill="var(--red-color)"
-        stroke="var(--red-color)"
+        fill="var(--red-arrow-color)"
+        stroke="var(--red-arrow-color)"
         stroke-width="4"
         stroke-linejoin="round"
         stroke-linecap="round"
