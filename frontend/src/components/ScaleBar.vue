@@ -7,7 +7,7 @@ import { useScaleBar } from '@/composable/useScalebar';
 const scaleLineRef = ref<HTMLElement | null>(null);
 
 const {selectedGene, getVelocity, isAnyGeneSelected} = useNavigation();
-const {setScaleBarWidth, scaleBarTicks} = useScaleBar()
+const {setScaleBarWidth, scaleBarTicks, centralNucleoid, showEmergencyTick} = useScaleBar()
 
 const updateWidth = () => {
     if (scaleLineRef.value) {
@@ -41,6 +41,10 @@ const dynamicTransitionDuration = computed(() => {
             <TransitionGroup name="tick-fade" tag="div">
                 <div v-for="tick in scaleBarTicks" :key="tick.tickPoseOnScale" class="tick" :style="{ left: tick.tickPose + '%' }" :class="tick.isComplement ? 'tick-bottom' : 'tick-top'">
                    <p>{{ tick.tickPoseOnScale }}</p>
+                </div>
+
+                <div v-if="showEmergencyTick" class="tick" style="left: 50%">
+                    <p class="emergency-tick-text">{{ centralNucleoid }}</p>
                 </div>
             </TransitionGroup>
         </div>
@@ -102,5 +106,9 @@ const dynamicTransitionDuration = computed(() => {
 }
 .tick-fade-leave-active {
   position: absolute;
+}
+
+.emergency-tick-text{
+    color: var(--red-color);
 }
 </style>

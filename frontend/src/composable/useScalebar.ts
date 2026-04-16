@@ -6,9 +6,18 @@ import { SCALEBAR_TEXT_WIDTH } from "@/constants";
 import type { tick } from "@/types/positionType";
 import type { Gene } from "@/types/geneType";
 
+const SCROLL_SPEED_TRESHOLD = 500
+
 const scaleBarWidth = ref()
 const {tabs, activeTab, layersToShow} = useTabStore();
-const { min, max, isAnyGeneSelected, selectedGene } = useNavigation();
+const { min, max, isAnyGeneSelected, selectedGene, getVelocity } = useNavigation();
+
+const centralNucleoid = computed(() => {
+    if(!showEmergencyTick) return
+    return Math.round(min.value + (max.value - min.value) / 2);
+})
+
+const showEmergencyTick = computed(() => Math.abs(getVelocity()) > SCROLL_SPEED_TRESHOLD);
 
 export function useScaleBar() {
     const setScaleBarWidth = (width: number) => {
@@ -63,5 +72,5 @@ export function useScaleBar() {
         return newTicks;
     })
 
-    return { setScaleBarWidth, scaleBarTicks: readonly(scaleBarTicks) }
+    return { setScaleBarWidth, scaleBarTicks: readonly(scaleBarTicks), centralNucleoid, showEmergencyTick }
 }
