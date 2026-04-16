@@ -9,6 +9,7 @@ import { useTabStore } from '@/stores/tabStore';
 
 const FOCUS_PADDING_MULTIPLIER = 0.12;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 40
+const ZOOM_VALUE_REDUCER = 0.0005
 
 const TOTAL_GENOME_LENGTH = ref(0);
 
@@ -105,7 +106,7 @@ export function useNavigation(){
             //scroll gauche/droite
             event.preventDefault();
 
-            const newMin = Math.max(0, min.value + (event.deltaX + event.deltaY) * 3);
+            const newMin = Math.max(0, min.value + (event.deltaX + event.deltaY) * zoom.value * ZOOM_VALUE_REDUCER);
             const newMax = newMin + zoom.value
 
             if(newMax <= TOTAL_GENOME_LENGTH.value){
