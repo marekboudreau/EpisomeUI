@@ -53,7 +53,7 @@ const removeCopyHelper = () => {
     @click="copyToClipboard(props.value)" 
     @mousemove="showCopyHelper" 
     @mouseleave="removeCopyHelper()"
-    @wheel="isTranslationSection ? $event.stopPropagation() : null"
+    @wheel="isTranslationSection && !$event.ctrlKey ? $event.stopPropagation() : null"
   >
     <template v-if="!isTranslationSection">
       <span>{{ props.label }}: </span>
