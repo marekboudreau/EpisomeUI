@@ -102,7 +102,7 @@ export function useNavigation(){
             min.value = mousePose - (zoom.value * mousePercent);;
             max.value = min.value + zoom.value;
         }
-        else{
+        else if(!isAnyGeneSelected.value){
             //scroll gauche/droite
             event.preventDefault();
 
@@ -143,6 +143,7 @@ export function useNavigation(){
     };
     const handleDrag = (e: MouseEvent) => {
         if (!isDragging.value) return;
+        if (isAnyGeneSelected.value) return
 
         const oldMin = min.value;
         const move = e.clientX - mousedownPose.value;
