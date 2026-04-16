@@ -119,7 +119,7 @@ function createWindow() {
       if (!totalGenomLengthFound && isNewFile) {
         const length = geneReaderService.getTotalLength(line);
         if (length !== null) {
-          event.reply('genome-length', { length, requestId, currentVisibleTabIndex });
+          event.reply('genome-length', { length, requestId, activeTab: currentVisibleTabIndex });
           totalGenomLengthFound = true;
         }
       }

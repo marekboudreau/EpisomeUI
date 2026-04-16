@@ -1,7 +1,5 @@
-import * as fs from 'fs';
 import type {Gene} from '../types/geneType'
 import { ref } from 'vue';
-import { useNavigation } from '@/composable/useNavigation';
 
 const timeLimitBeforeGeneUpdate = 200
 

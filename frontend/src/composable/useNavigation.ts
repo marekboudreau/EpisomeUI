@@ -55,6 +55,7 @@ export function useNavigation(){
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         const previousLength = TOTAL_GENOME_LENGTH.value;
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
+        console.log("nouvelle longeuur total: " + totalGenomeLength)
 
         if(isSwitchingTab.value) return
         if(TOTAL_GENOME_LENGTH.value === 0 || previousLength !== totalGenomeLength){
