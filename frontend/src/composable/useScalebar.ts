@@ -10,70 +10,58 @@ const scaleBarWidth = ref()
 const {tabs, activeTab, layersToShow} = useTabStore();
 const { min, max, isAnyGeneSelected, selectedGene } = useNavigation();
 
-export function useScaleBar(){
+export function useScaleBar() {
     const setScaleBarWidth = (width: number) => {
         scaleBarWidth.value = width;
     }
-    
-    const scaleBarTicks = computed<tick[]>(()  => {
-        const currentTab = tabs.value[activeTab.value];
+
+    const scaleBarTicks = computed<tick[]>(() => {
+        const width = scaleBarWidth.value;
         const currentMin = min.value;
         const currentMax = max.value;
-        
-        if(scaleBarWidth.value <= 0) return [];
-        if(currentTab?.filePath === null || !currentTab) return [];
-    
-        //si gene selectionne, mettre laffichage en fonction
-        if(isAnyGeneSelected){
-            const selectedGeneValue = selectedGene.value
-            if(selectedGeneValue)
-            return [
-                {tickPose: 0, isComplement: selectedGeneValue.isComplement, tickPoseOnScale: selectedGeneValue.firstNucleoid},
-                {tickPose: 100, isComplement: selectedGeneValue.isComplement, tickPoseOnScale: selectedGeneValue.lastNucleoid}
-            ]
+
+        if (width <= 0 || !tabs.value[activeTab.value] || tabs.value[activeTab.value]?.filePath === null) {
+            return [];
         }
-    
-        const allGenes = layersToShow.value.flatMap(layer => layer.reader.genes.value || []);
-        const newGenes = allGenes.reduce((newTicks: {tickPose: number, isComplement: boolean, tickPoseOnScale: number}[], gene: Gene) => {
-            //si hors de limites
+
+        if (isAnyGeneSelected.value && selectedGene.value) {
+            const gene = selectedGene.value;
+            return [
+                { tickPose: 0, isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid },
+                { tickPose: 100, isComplement: gene.isComplement, tickPoseOnScale: gene.lastNucleoid }
+            ];
+        }
+
+        const newTicks: tick[] = [];
+        let lastTickPixel = -Infinity;
+
+        const genes = layersToShow.value[0]?.reader.genes.value || [];
+
+        for (let i = 0; i < genes.length; i++) {
+            const gene = genes[i];
+
             if (gene.firstNucleoid < currentMin || gene.firstNucleoid > currentMax) {
-                return newTicks;
+                continue;
             }
-    
-            //definition des parametres du tick actuelle
-            const pose = getArrowPose(gene.firstNucleoid, currentMin, currentMax);
-            const firstNucleoidInPixel = getPixelPose(gene.firstNucleoid, currentMin, currentMax, scaleBarWidth.value);
-            const lastNucleoidInPixel = getPixelPose(gene.lastNucleoid, currentMin, currentMax, scaleBarWidth.value);
-            const widthInPixel = lastNucleoidInPixel - firstNucleoidInPixel;
-    
-            //si c'est le premier tick de la liste, initier la liste normalement
-            if (newTicks.length === 0) {
-                newTicks.push({ 
-                    tickPose: pose, 
-                    isComplement: gene.isComplement, 
-                    tickPoseOnScale: gene.firstNucleoid 
+
+            const firstPixel = getPixelPose(gene.firstNucleoid, currentMin, currentMax, width);
+
+            if (firstPixel > lastTickPixel + SCALEBAR_TEXT_WIDTH) {
+                const lastPixel = getPixelPose(gene.lastNucleoid, currentMin, currentMax, width);
+                const geneWidth = lastPixel - firstPixel;
+
+                newTicks.push({
+                    tickPose: (firstPixel / width) * 100,
+                    isComplement: gene.isComplement,
+                    tickPoseOnScale: gene.firstNucleoid
                 });
-                return newTicks;
+
+                lastTickPixel = firstPixel;
             }
-    
-            //recuperation de la position du dernier tick
-            const lastAddedTick = newTicks[newTicks.length - 1];
-            if (!lastAddedTick) return newTicks
-            const lastAddedTickInPixel = getPixelPose(lastAddedTick.tickPoseOnScale, currentMin, currentMax, scaleBarWidth.value);
-    
-            //si il ny a pas d'overlap avec le texte, ajouter le tick a la liste
-            if (widthInPixel >= SCALEBAR_TEXT_WIDTH || firstNucleoidInPixel > lastAddedTickInPixel + SCALEBAR_TEXT_WIDTH) {
-                newTicks.push({ 
-                    tickPose: pose, 
-                    isComplement: gene.isComplement, 
-                    tickPoseOnScale: gene.firstNucleoid 
-                });
-            }
-            
-            return newTicks as tick[];
-        }, [])
-        return newGenes;
+        }
+
+        return newTicks;
     })
 
-    return {setScaleBarWidth, scaleBarTicks:readonly(scaleBarTicks)}
+    return { setScaleBarWidth, scaleBarTicks: readonly(scaleBarTicks) }
 }
