@@ -9,8 +9,8 @@ const tabs = ref<TabState[]>([]);
 const activeTab = ref<number>(0);
 
 const isCurrentTabDefined = computed(() => {
-    if(!activeTab)return
-    if(tabs.value[activeTab.value]?.filePath === null) return false
+    if(!activeTab) return
+    if(tabs.value[activeTab.value]?.filePath == null) return false
     else return true
 })
 
@@ -105,13 +105,13 @@ export function useTabStore(){
 
         tabs.value.splice(index, 1)
 
-        if(tabs.value.length === 0){
-            activeTab.value = 0
-            tabs.value[index]?.reader.selected.clear();
-        }else if(activeTab.value === index){
+        if(tabs.value.length === 0) return -1; //vide: ramener au menu
+
+        if(activeTab.value === index){
             return (Math.max(0, index-1))
+        }else{
+            return null
         }
-        return null
     }
 
     const changeTabOrder = (insertedIndex: number, indexToChange: number, placeBefore: boolean) => {

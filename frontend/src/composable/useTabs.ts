@@ -28,8 +28,10 @@ export function useTabs(){
 
     const deleteTab = (index: number) => {
         const tabToShow = removeTabFromList(index)
-        if(tabToShow)showTab(tabToShow)
-        else router.push("/")
+        if(tabToShow !== null){
+            if(tabToShow >= 0) showTab(tabToShow)
+            else return router.push("/")
+        }
     }
 
     const switchTab = (insertedIndex: number, indexToChange: number, placeBefore: boolean) => {
