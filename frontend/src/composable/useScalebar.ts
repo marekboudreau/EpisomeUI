@@ -25,6 +25,8 @@ export function useScaleBar() {
     }
 
     const scaleBarTicks = computed<tick[]>(() => {
+        
+        if(showEmergencyTick.value) return []
         const width = scaleBarWidth.value;
         const currentMin = min.value;
         const currentMax = max.value;

@@ -11,6 +11,7 @@ const {height} = useWindowSize()
 
 const menuRef = ref();
 const targetIndex = ref(0);
+const isSwitching = ref(false);
 
 const draggedTabIndex = ref<number | null>(null);
 const mousedownTabIndex = ref<number | null>(null);
@@ -42,14 +43,17 @@ const handleTabBarMouseEnter = () => {
     }
 }
 const handleMouseEnter = async (event: MouseEvent, index: number) => {
-    if (mousedownTabIndex.value === null || mousedownTabIndex.value === index) return;
+    if (mousedownTabIndex.value === null || mousedownTabIndex.value === index || isSwitching.value) return;
 
     const placeBefore = index < mousedownTabIndex.value;
+    console.log("placeBefore: " + placeBefore)
     const newIndex = switchTab(mousedownTabIndex.value, index, placeBefore);
     mousedownTabIndex.value = newIndex;
+    isSwitching.value = true
 }
 
 const handleDragStart = (event: MouseEvent, index: number) => {
+    console.log("drag start")
     if (event.button !== 0) return;
     if(getTabNumber() === 1) return;
     
@@ -95,6 +99,7 @@ const updateGrabbedTabPosition = (event: MouseEvent) => {
 const handleMouseUp = () => {
     draggedTabIndex.value = null;
     mousedownTabIndex.value = null;
+    isSwitching.value = false
 
     window.removeEventListener('mousemove', updateGrabbedTabPosition);
     window.removeEventListener('mouseup', handleMouseUp);

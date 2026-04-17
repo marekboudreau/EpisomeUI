@@ -45,7 +45,7 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
     flex-direction: column;
 
     min-height: 400px;
-    min-width: 900px;
+    min-width: 500px;
 }
 .container{
     position: relative;
