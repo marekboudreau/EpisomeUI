@@ -105,7 +105,7 @@ const removeCopyHelper = () => {
   min-width: 0;
   overflow-wrap: break-word;
 
-  color: var(--green-color);
+  color: var(--gene-info-color);
   height: 100%;
 }
 
@@ -149,7 +149,7 @@ const removeCopyHelper = () => {
   white-space: normal;
   overscroll-behavior: contain;
 
-  color: var(--green-color);
+  color: var(--gene-info-color);
 }
 
 .pi-file-check {

@@ -3,12 +3,15 @@
     --red-arrow-color: #FF4124;
     --blue-arrow-color: #59D7FF;
     --scale-line-color: #828282;
-
+    --text-color: #000000;
+    --gene-info-color: #14FF00;
+    --green-color: #14FF00;
+    --dark-grey-color: #303030;
     --top-bar-background-color: #D6D6D6;
+
     --primary-color: #00B6FF;
     --dark-blue-color: #40CDFF;
     --light-green-color: #4ade80;
-    --green-color: #14FF00;
     --dark-red-color: #DB4125;
     --greyed-out-color: #888888;
 
@@ -27,9 +30,13 @@
     --background-color: #20202E;
     --red-arrow-color: #FF0000;
     --blue-arrow-color: #00DDFF;
-    --scale-line-color: #DBDBDB;
+    --scale-line-color: #D2AC47;
+    --text-color: #ffffff;
+    --gene-info-color: #FFDC52;
+    --green-color: #14FF00;
+    --dark-grey-color: #303030;
+    --top-bar-background-color: #1A1A24;
 
-    --top-bar-background-color: #340A9E;
     --primary-color: #00B6FF;
     --dark-blue-color: #0077A3;
     --light-green-color: #22c55e;

@@ -141,7 +141,7 @@ const stopShowingDetails = () => {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--scale-line-color);
+  color: var(--dark-grey-color);
 
   display: flex;
   height: 40px;

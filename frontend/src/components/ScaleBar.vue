@@ -77,7 +77,7 @@ const dynamicTransitionDuration = computed(() => {
 .tick {
   width: 2px;
   height: 20px;  
-  background-color: #333;
+  background-color: var(--scale-line-color);
   position: absolute;
 
   top: 50%;

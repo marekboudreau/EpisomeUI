@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { geneReaderService } from './services/geneReaderService';
 import router from './router';
 import { INITIAL_GENE_RANGE } from '@/constants'; // Ajuste le chemin selon ton projet
 import { useTabs } from './composable/useTabs';
 import { useNavigation } from './composable/useNavigation';
 import { useTabStore } from './stores/tabStore';
+import ToggleTheme from './components/ToggleTheme.vue';
 
 const {addTab} = useTabs()
 const {activeTab} = useTabStore()
 const { setTotalGenomeLength } = useNavigation();
+const themeToggleRef = ref<InstanceType<typeof ToggleTheme> | null>(null);
 
 window.electronAPI.onSelectedFile((filePath: string) => {
     if (!filePath) return;
+    themeToggleRef.value?.hideToggle();
     addTab(filePath);
     if (router.currentRoute.value.path !== "/result") {
         router.push("/result");
@@ -30,6 +33,8 @@ onUnmounted(() => {
 
 <template>
   <div id="app">
+    <ToggleTheme class="toggleTheme" ref="themeToggleRef"/>
+
     <router-view v-slot="{Component}">
       <transition name="slide">
         <component :is="Component" :key="$route.path"/>
@@ -45,7 +50,6 @@ body {
   height: 100vh;
   background-color: var(--background-color);
   overflow: hidden; 
-  font-family: var(--main-font);
 }
 
 #app {
@@ -60,6 +64,21 @@ body {
   transition: transform 0.5s ease;
   position: absolute;
   width: 100%;
+}
+
+p{
+  font-family: var(--main-font);
+  color: var(--text-color);
+} 
+
+.toggleTheme{
+  position: absolute;
+  top: 35px;
+  right: 5px;
+  z-index: 100;
+
+  width: min-content; 
+  height: min-content;
 }
 
 .slide-enter-from {

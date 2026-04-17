@@ -46,7 +46,7 @@ const handleDrop = (event) => {
 
 .dragAndDropIcone{
     display: flex;
-    color: var(--primary-color);
+    color: var(--primary-color) !important;
 }
 .dragAndDropIcone rect{
     fill: none;

@@ -65,7 +65,7 @@ const textMarginLeft = computed(() => {
 .is-pressed{
     box-shadow: 0 0 0 rgba(0, 0, 0, 0), inset 0 4px 10px rgba(0, 0, 0, 0.5);
     transform: translateY(2px);
-    background-color: var(--scale-line-color);
+    background-color: var(--dark-grey-color);
 }
 
 .text{
@@ -73,9 +73,7 @@ const textMarginLeft = computed(() => {
     opacity: 1;
     margin-left: v-bind(textMarginLeft);
 
-    font-family: var(--main-font);
     font-size: 1.4rem;
-    color: black;
     font-weight: 550;
     letter-spacing: -0.024em;
 
