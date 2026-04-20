@@ -8,7 +8,7 @@ import Homepage from './Homepage.vue';
 import { useTabStore } from '@/stores/tabStore';
 import GeneArrow from '@/components/GeneArrow.vue'
 import SearchButton from '@/components/SearchButton.vue';
-
+import PlasmidGraph from '@/components/PlasmidGraph.vue';
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
 const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
@@ -20,6 +20,8 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
 
         <div v-if="isCurrentTabDefined" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
             
+            <PlasmidGraph class="graph-zone"/>
+
             <div class="viewer-area">
                 <template v-for="tab in layersToShow" :key="tab.id">
                     <div class="arrow-container">
@@ -64,6 +66,14 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
     -webkit-user-select: none;
     cursor: grabbing !important;
 }
+
+.graph-zone {
+    top: 50%;
+    transform: translateY(-50%);
+    
+    pointer-events: none; 
+}
+
 .viewer-area {
     position: relative;
     width: 100%;

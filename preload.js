@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
    getFilePath: (file) => webUtils.getPathForFile(file),
    onGenomeLength: (callback) => ipcRenderer.on('genome-length', (event, data) => callback(data)),
    onSelectedFile: (callback) => ipcRenderer.on('selected-file', (event, path) => callback(path)),
-   updateActiveTab: (index) => ipcRenderer.send('set-active-tab-index', index)
+   updateActiveTab: (index) => ipcRenderer.send('set-active-tab-index', index),
+   sendStartPlasmidParsing: (filePath, params) => {ipcRenderer.send('start-plasmid-parsing', filePath, params)};
 });

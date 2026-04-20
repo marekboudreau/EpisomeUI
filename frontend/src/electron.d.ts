@@ -6,6 +6,7 @@ export interface IElectronAPI {
     onGenomeLength: (callback: (data: { length: number, requestId: number, activeTab: number }) => void) => void;
     onSelectedFile: (callback: (filePath: string) => void) => void;
     updateActiveTab: (index: number) => void;
+    sendStartPlasmidParsing: (filePath: string, params: {min: number; max: number; requestId: number}) => void;
 }
 
 declare global {

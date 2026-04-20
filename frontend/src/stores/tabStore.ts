@@ -158,5 +158,13 @@ export function useTabStore(){
         return tabs.value.length
     }
 
-    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
+    const addPlasmidReader = (reader: any) => {
+        const currentTab = tabs.value[activeTab.value];
+        
+        if (currentTab) {
+            currentTab.plasmidDataReader = reader;
+        }
+    };
+
+    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
 }

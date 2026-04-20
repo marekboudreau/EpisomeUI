@@ -17,6 +17,7 @@ export interface TabState{
     name: string;
     reader: any;
     isCombined: boolean;
+    plasmidDataReader?: any;
 }
 
 export interface tabUpdate{

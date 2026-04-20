@@ -9,3 +9,8 @@ export interface Gene{
     protein: string;
     translation: string;
 }
+
+export interface PlasmidData {
+    nucleoid: number;
+    percent: number;
+}

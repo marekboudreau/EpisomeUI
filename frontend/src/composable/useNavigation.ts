@@ -217,6 +217,10 @@ export function useNavigation(){
         return velocity.value
     }
 
+    const getTotalGenomeLength = () => {
+        return TOTAL_GENOME_LENGTH;
+    }
+
     onMounted(() => {
         if(!isSetup){
             window.addEventListener('keydown', handleKey);
@@ -237,6 +241,7 @@ export function useNavigation(){
         selectedGene,
         isSwitchingTab,
         setTotalGenomeLength,
+        getTotalGenomeLength,
         handleHorizontalScroll,
         handleMousedown,
         handleDrag,

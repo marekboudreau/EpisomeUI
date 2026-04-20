@@ -194,6 +194,53 @@ function createWindow() {
     });
   })
 
+  //GESTION DE LECTURE DE PLASMID DATA
+  ipcMain.on('start-plasmid-parsing', (event, filePath, params)) => {
+    const {min, max, requestId} = params;
+
+    const stream = fs.createReadStream(filePath);
+    const rl = readline.createInterface({
+        input: stream,
+        crlfDelay: Infinity
+    });
+
+    let batch = [];
+
+    rl.on('line', (line) => {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 5) return;
+
+      const position = Number(parts[0]);
+
+      // 3. Filtrage par coordonnées
+      if (position >= min - buffer && position <= max + buffer) {
+          batch.push({
+            nucleoid: position;
+            percent: Number(parts[1]);
+          });
+
+          // rendu ici
+          if (batch.length >= 500) {
+              event.reply('plasmid-batch', { items: batch, requestId });
+              batch = [];
+          }
+      }
+
+      // 4. Arrêt de sécurité (si on dépasse la zone visible)
+      if (position > max + buffer) {
+          rl.close();
+          stream.destroy();
+      }
+    });
+
+    rl.on('close', () => {
+        if (batch.length > 0) {
+            event.reply('plasmid-batch', { items: batch, requestId });
+        }
+        event.reply('plasmid-parsing-finished', { requestId });
+    });
+  }
+
   ipcMain.on('clear-service-state', () => {
     lastProcessedFilePath = null;
   });
@@ -204,7 +251,7 @@ function createWindow() {
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     win.loadURL('http://127.0.0.1:5173'); 
-    //win.webContents.openDevTools()
+    win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
 app.whenReady().then(createWindow);

@@ -4,12 +4,13 @@ import router from '@/router';
 import { useArrowMorph } from "./useArrowMorph";
 import { markRaw } from 'vue';
 import { useTabStore } from "@/stores/tabStore";
+import { plasmidReaderService } from "@/services/plasmidReaderService";
 
 
 export function useTabs(){
-    const {min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic} = useNavigation();
+    const {min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic, getTotalGenomeLength} = useNavigation();
     const {morphToFocus, morphToNormal} = useArrowMorph()
-    const {saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab} = useTabStore()
+    const {saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab, addPlasmidReader} = useTabStore()
 
     const handleSaveState = () => {
         const state : tabUpdate= {min: min.value, max: max.value, zoom: zoom.value, selectedGene: selectedGene.value || null}
@@ -68,6 +69,11 @@ export function useTabs(){
             isSwitchingTab.value = false;
         }, 50);
     }
+
+    const linkPlasmidResults = (filePath: string) =>  {
+        const reader = new plasmidReaderService(filePath);
+        addPlasmidReader(reader);
+    }
 /*
     const combineTabs = (indexToCombine: number) => {        
         const tabToCombine = tabs.value[indexToCombine]
@@ -78,5 +84,5 @@ export function useTabs(){
         showTab(activeTab.value)
     }
 */
-    return{addTab, addEmptyTab, showTab, switchTab, deleteTab, /*combineTabs*/}
+    return{addTab, addEmptyTab, showTab, switchTab, deleteTab, linkPlasmidResults,  /*combineTabs*/}
 }

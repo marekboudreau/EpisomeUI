@@ -1,5 +1,6 @@
 :root{
     --background-color: #F1F1F1;
+    --graph-background-color: #FAFAFA;
     --red-arrow-color: #FF4124;
     --blue-arrow-color: #59D7FF;
     --scale-line-color: #828282;
@@ -21,7 +22,7 @@
 
 @font-face {
   font-family: 'CashMarket';
-  src: url('./assets/fonts/CashMarket.ttf') format('truetype');
+  src: url('/fonts/CashMarket.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
@@ -29,6 +30,7 @@
 
 [data-theme='dark'] {
     --background-color: #20202E;
+    --graph-background-color: #15151F;
     --red-arrow-color: #FF0000;
     --blue-arrow-color: #00DDFF;
     --scale-line-color: #D2AC47;

@@ -52,6 +52,10 @@ body {
   overflow: hidden; 
 }
 
+body, #app, button, input, span {
+    font-family: var(--main-font);
+}
+
 #app {
   position: relative;
   width: 100vw;    
@@ -67,7 +71,6 @@ body {
 }
 
 p{
-  font-family: var(--main-font);
   color: var(--text-color);
 } 
 

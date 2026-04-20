@@ -1,14 +1,25 @@
 <script setup>
-import { geneReaderService } from '@/services/geneReaderService';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { INITIAL_GENE_RANGE } from '../constants';
 import { useTabs } from '@/composable/useTabs';
+import { useNavigation } from '@/composable/useNavigation';
 
 const isFileOverDropZone = ref(false);
 const router = useRouter()
-const {addTab} = useTabs()
+const {addTab, linkPlasmidResults} = useTabs()
+const {getVelocity} = useNavigation();
 
+const props = defineProps({
+    isInPlasmidGraphZone: {
+        type: Boolean,
+        default: false
+    }
+});
+
+const showHelper = computed(() => {
+    console.log(getVelocity())
+    return getVelocity() < 0.1; 
+})
 const handleDrop = (event) => {
     isFileOverDropZone.value = false;
 
@@ -21,10 +32,14 @@ const handleDrop = (event) => {
         router.push("/result");
     }
 }
+
+const handleGraphDrop = (event) => {
+    linkPlasmidResults()
+};
 </script>
 
 <template>
-    <div class="container" :class="{'file-hover': isFileOverDropZone}" @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false" @drop.prevent="handleDrop">
+    <div v-if="!isInPlasmidGraphZone" class="container" :class="{'file-hover': isFileOverDropZone}" @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false" @drop.prevent="handleDrop">
         <svg width="30%" height="30%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" class="dragAndDropIcone">
             <rect x="3" y="3" width="18" height="18" rx="4" class="dotted-rectangle"/>
             <rect x="3" y="3" width="18" height="18" rx="4" class="line-rectangle" />
@@ -32,6 +47,18 @@ const handleDrop = (event) => {
             <line x1="12" y1="8" x2="12" y2="16" style="stroke-dasharray: 0;" />
             <line x1="8" y1="12" x2="16" y2="12" style="stroke-dasharray: 0;" />
         </svg>
+    </div>
+
+    <div v-else 
+         class="graph-drop-zone" 
+         :class="{'file-hover': isFileOverDropZone}" 
+         @dragover.prevent="isFileOverDropZone = true" 
+         @dragleave.prevent="isFileOverDropZone = false" 
+         @drop.prevent="handleGraphDrop">
+        
+        <div class="drop-label-container">
+            <span class="drop-text" :class="{'visible': showHelper}">Drop a valid .tsv file here</span>
+        </div>
     </div>
 </template>
 
@@ -72,5 +99,48 @@ const handleDrop = (event) => {
 }
 .file-hover .dragAndDropIcone line {
     transform: scale(1.2);
+}
+
+/*Partie graphique*/
+.graph-drop-zone {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: auto; /* Indispensable pour capturer le drop */
+}
+
+.drop-label-container {
+    position: absolute;
+    width: 100%;
+
+    top: 20%; 
+    display: flex;
+    justify-content: center;
+}
+
+.drop-text {
+    color: var(--primary-color);
+
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: all 0.3s ease;
+    
+    border: 1px dashed rgba(0, 182, 255, 0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+
+    transition: opacity 1 ease-in;
+}
+.drop-text.visible{
+    opacity: 0.4;
+}
+
+.file-hover .drop-text {
+    opacity: 1;
+    transform: scale(1.05);
+    border-color: var(--primary-color);
+    background-color: var(--background-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 </style>
