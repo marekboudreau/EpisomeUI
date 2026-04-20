@@ -26,7 +26,7 @@ const textTransform = computed(() => {
         class="info-line"
         x1="0" :y1="isComplement ? (isAtTheStart ? -10 : 0) : 0"
         x2="0" :y2="isComplement ? 30 : (isAtTheStart ? 30 : 42)"
-        stroke="black" 
+        stroke="currentColor" 
         stroke-width="1" 
         stroke-dasharray="2,2" 
         vector-effect="non-scaling-stroke"
@@ -64,6 +64,7 @@ const textTransform = computed(() => {
   height: 30px;
   overflow: visible;
   pointer-events: none;
+  color: var(--text-color); 
 }
 .text{
   margin: 0;

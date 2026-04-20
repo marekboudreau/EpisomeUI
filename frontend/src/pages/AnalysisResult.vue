@@ -7,6 +7,7 @@ import TabBar from '@/components/TabBar.vue';
 import Homepage from './Homepage.vue';
 import { useTabStore } from '@/stores/tabStore';
 import GeneArrow from '@/components/GeneArrow.vue'
+import SearchButton from '@/components/SearchButton.vue';
 
 
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
@@ -31,6 +32,7 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
             </div>
 
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
+            <SearchButton class="search-button"/>
         </div>
         <div v-else class="container">
             <Homepage/>
@@ -79,4 +81,9 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
     position: absolute;
 }
 
+.search-button{
+    position: fixed;   
+    bottom: 24px;   
+    right: 24px;    
+}
 </style>
