@@ -195,51 +195,91 @@ function createWindow() {
   })
 
   //GESTION DE LECTURE DE PLASMID DATA
-  ipcMain.on('start-plasmid-parsing', (event, filePath, params)) => {
-    const {min, max, requestId} = params;
+  const fs = require('fs');
+  const countLines = (filePath) => {
+    return new Promise((resolve, reject) => {
+      let count = 0;
+      fs.createReadStream(filePath)
+        .on('data', (chunk) => {
+          for (let i = 0; i < chunk.length; ++i) if (chunk[i] === 10) count++;
+        })
+        .on('end', () => resolve(count))
+        .on('error', reject);
+    });
+  };
+  ipcMain.handle('count-file-lines', async (event, filePath) => {
+    return await countLines(filePath);
+  });
 
+  const activePlasmidStreams = new Map();
+
+  ipcMain.on('start-plasmid-parsing', (event, filePath, params) => {
+    const {min, max, requestId, step} = params;
+
+    //si deja en cours de lecture, annuler lautre lecture
+    if (activePlasmidStreams.has(filePath)) {
+      const oldReader = activePlasmidStreams.get(filePath);
+      oldReader.rl.close();
+      oldReader.stream.destroy();
+    }
+
+    //demarrer le stream de lecture
     const stream = fs.createReadStream(filePath);
     const rl = readline.createInterface({
         input: stream,
         crlfDelay: Infinity
     });
 
+    //ajouter dans la liste qui track les lectures en cours et vide la batch actuelle
+    activePlasmidStreams.set(filePath, { rl, stream });
     let batch = [];
 
+    //a chaque lignes, ajouter les donnes interessantes
+    let stepCount = step
     rl.on('line', (line) => {
       const parts = line.trim().split(/\s+/);
       if (parts.length < 5) return;
 
       const position = Number(parts[0]);
 
-      // 3. Filtrage par coordonnées
+      //si dans lecran + buffer, ajouter dans la liste
       if (position >= min - buffer && position <= max + buffer) {
-          batch.push({
-            nucleoid: position;
-            percent: Number(parts[1]);
-          });
+        stepCount++;
+        if (stepCount < step) return;
 
-          // rendu ici
-          if (batch.length >= 500) {
-              event.reply('plasmid-batch', { items: batch, requestId });
-              batch = [];
-          }
+        batch.push({
+          nucleoid: position,
+          percent: Number(parts[1])
+        });
+
+        stepCount = 0;
+
+        if (batch.length >= 500) {
+            event.reply('plasmid-batch', { items: batch, requestId });
+            batch = [];
+        }
       }
 
-      // 4. Arrêt de sécurité (si on dépasse la zone visible)
+      //a la fin, stopper la leccture
       if (position > max + buffer) {
           rl.close();
           stream.destroy();
       }
     });
 
+    //a la fermeture, envoyer les dernieres donnes, vider la batch et prevenir le reader que la lecture est fini
     rl.on('close', () => {
         if (batch.length > 0) {
-            event.reply('plasmid-batch', { items: batch, requestId });
+          event.reply('plasmid-batch', { items: batch, requestId });
+          batch = [];
         }
-        event.reply('plasmid-parsing-finished', { requestId });
+        //event.reply('plasmid-parsing-finished', { requestId });
+
+        if (activePlasmidStreams.get(filePath)?.rl === rl) {
+            activePlasmidStreams.delete(filePath);
+        }
     });
-  }
+  });
 
   ipcMain.on('clear-service-state', () => {
     lastProcessedFilePath = null;

@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTabs } from '@/composable/useTabs';
 import { useNavigation } from '@/composable/useNavigation';
+import {TSV_FILE_FILE_EXTENSION} from '@/constants'
 
 const isFileOverDropZone = ref(false);
 const router = useRouter()
@@ -17,7 +18,6 @@ const props = defineProps({
 });
 
 const showHelper = computed(() => {
-    console.log(getVelocity())
     return getVelocity() < 0.1; 
 })
 const handleDrop = (event) => {
@@ -34,7 +34,13 @@ const handleDrop = (event) => {
 }
 
 const handleGraphDrop = (event) => {
-    linkPlasmidResults()
+    const file = event.dataTransfer.files[0];
+    const filePath = window.electronAPI.getFilePath(file);
+
+    const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
+    if (fileExtension === TSV_FILE_FILE_EXTENSION){
+        linkPlasmidResults(filePath)
+    }
 };
 </script>
 

@@ -148,7 +148,8 @@ export function useNavigation(){
         const oldMin = min.value;
         const move = e.clientX - mousedownPose.value;
         
-        const screenWidth = window.innerWidth;
+        const container = e.currentTarget as HTMLElement;
+        const screenWidth = container.clientWidth;
         const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
         const deltaNucleotides = move * nucleotidesPerPixel;
 

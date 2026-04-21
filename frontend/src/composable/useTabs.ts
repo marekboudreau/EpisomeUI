@@ -70,9 +70,13 @@ export function useTabs(){
         }, 50);
     }
 
-    const linkPlasmidResults = (filePath: string) =>  {
-        const reader = new plasmidReaderService(filePath);
-        addPlasmidReader(reader);
+    const linkPlasmidResults = async (filePath: string) =>  {
+        const nucleoidInPlasmidData = await window.electronAPI.countFileLines(filePath);
+
+        if(nucleoidInPlasmidData === getTotalGenomeLength().value){
+            const reader = new plasmidReaderService(filePath);
+            addPlasmidReader(reader);
+        }
     }
 /*
     const combineTabs = (indexToCombine: number) => {        

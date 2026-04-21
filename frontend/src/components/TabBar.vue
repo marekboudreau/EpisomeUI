@@ -46,14 +46,12 @@ const handleMouseEnter = async (event: MouseEvent, index: number) => {
     if (mousedownTabIndex.value === null || mousedownTabIndex.value === index || isSwitching.value) return;
 
     const placeBefore = index < mousedownTabIndex.value;
-    console.log("placeBefore: " + placeBefore)
     const newIndex = switchTab(mousedownTabIndex.value, index, placeBefore);
     mousedownTabIndex.value = newIndex;
     isSwitching.value = true
 }
 
 const handleDragStart = (event: MouseEvent, index: number) => {
-    console.log("drag start")
     if (event.button !== 0) return;
     if(getTabNumber() === 1) return;
     

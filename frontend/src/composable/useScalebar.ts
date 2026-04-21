@@ -9,11 +9,11 @@ import type { Gene } from "@/types/geneType";
 const SCROLL_SPEED_TRESHOLD = 250
 
 const scaleBarWidth = ref()
-const {tabs, activeTab, layersToShow} = useTabStore();
+const { tabs, activeTab, layersToShow } = useTabStore();
 const { min, max, isAnyGeneSelected, selectedGene, getVelocity } = useNavigation();
 
 const centralNucleoid = computed(() => {
-    if(!showEmergencyTick) return
+    if (!showEmergencyTick) return
     return Math.round(min.value + (max.value - min.value) / 2);
 })
 
@@ -25,8 +25,8 @@ export function useScaleBar() {
     }
 
     const scaleBarTicks = computed<tick[]>(() => {
-        
-        if(showEmergencyTick.value) return []
+
+        if (showEmergencyTick.value) return []
         const width = scaleBarWidth.value;
         const currentMin = min.value;
         const currentMax = max.value;
@@ -55,10 +55,10 @@ export function useScaleBar() {
                 continue;
             }
 
-            const firstPixel = getPixelPose(gene.firstNucleoid, currentMin, currentMax, width);
+            const firstPixel = getPixelPose(gene.firstNucleoid, width);
 
             if (firstPixel > lastTickPixel + SCALEBAR_TEXT_WIDTH) {
-                const lastPixel = getPixelPose(gene.lastNucleoid, currentMin, currentMax, width);
+                const lastPixel = getPixelPose(gene.lastNucleoid, width);
                 const geneWidth = lastPixel - firstPixel;
 
                 newTicks.push({

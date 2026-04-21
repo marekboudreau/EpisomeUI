@@ -1,13 +1,21 @@
-export function getArrowPose(firstNucleoid: number, min: number, max: number): number {
-    const range = max - min;
+import { useNavigation } from "@/composable/useNavigation";
+import { useWindowSize } from "@/composable/useWindowSize";
+
+const { min, max } = useNavigation();
+const { width } = useWindowSize();
+
+export function getArrowPose(firstNucleoid: number): number {
+    const range = max.value - min.value;
     if (range === 0) return 0;
-    return ((firstNucleoid - min) * 100) / range;
+    return ((firstNucleoid - min.value) * 100) / range;
 }
-export function getPixelPose(firstNucleoid: number, min: number, max: number, containerWidth: number): number {
-    const range = max - min;
-    return ((firstNucleoid - min) * containerWidth) / range;
+export function getPixelPose(nucleoid: number): number {
+    const range = max.value - min.value;
+    console.log("getpixelpose: min: " + min.value + " | max: " + max.value)
+    return ((nucleoid - min.value) * width.value) / range;
 }
-export function getNucleoidPose(pixelX: number, min: number, max: number, containerWidth: number): number {
-    const range = max - min;
-    return Math.round(min + (pixelX * range) / containerWidth);
+export function getNucleoidPose(pixelX: number): number {
+    const range = max.value - min.value;
+    console.log("getNucleoidPose: min: " + min.value + " | max: " + max.value)
+    return Math.round(min.value + (pixelX * range) / width.value);
 }

@@ -138,6 +138,7 @@ export function useTabStore(){
         tabs.value.forEach((tab, index) => {
             if(tab.isCombined || index === activeTab.value){
                 tab.reader.updateGenes(min, max)
+                if(tab.plasmidDataReader) tab.plasmidDataReader.updateData(min, max)
             }
         })
     }
@@ -149,6 +150,7 @@ export function useTabStore(){
         if(tab && tab.filePath){
             tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
             tab!.reader.updateGenes(tab!.min, tab!.max);
+            if(tab.plasmidDataReader) tab.plasmidDataReader.updateData(tab!.min, tab!.max)
         }
 
         return tabs.value[index] as TabState;
@@ -160,7 +162,6 @@ export function useTabStore(){
 
     const addPlasmidReader = (reader: any) => {
         const currentTab = tabs.value[activeTab.value];
-        
         if (currentTab) {
             currentTab.plasmidDataReader = reader;
         }
