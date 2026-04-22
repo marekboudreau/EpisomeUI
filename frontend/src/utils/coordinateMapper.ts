@@ -1,17 +1,26 @@
+import { width } from '@/composable/useWindowSize';
+
+const MARGIN = 40;
+
 export function getArrowPose(firstNucleoid: number, min: number, max: number): number {
-    const range = max - min;
-    if (range === 0) return 0;
-    return ((firstNucleoid - min) * 100) / range;
+    const pixel = getPixelPose(firstNucleoid, min, max);
+    return (pixel * 100) / width.value;
 }
 
-export function getPixelPose(nucleoid: number, min: number, max: number, width: number): number {
+export function getPixelPose(nucleoid: number, min: number, max: number): number {
     const range = max - min;
-    if (range === 0) return 0;
-    return ((nucleoid - min) * width) / range;
+    if (range === 0) return MARGIN;
+    
+    const drawingWidth = width.value - (MARGIN * 2);
+    return MARGIN + ((nucleoid - min) * drawingWidth) / range;
 }
 
-export function getNucleoidPose(pixelX: number, min: number, max: number, width: number): number {
+export function getNucleoidPose(pixelX: number, min: number, max: number): number {
     const range = max - min;
-    if (width === 0) return min;
-    return Math.round(min + (pixelX * range) / width);
+    if (width.value <= MARGIN * 2) return min;
+    
+    const drawingWidth = width.value - (MARGIN * 2);
+    const adjustedPixelX = pixelX - MARGIN;
+    
+    return Math.round(min + (adjustedPixelX * range) / drawingWidth);
 }

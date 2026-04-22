@@ -76,6 +76,7 @@ export function useTabs(){
         if(nucleoidInPlasmidData === getTotalGenomeLength().value){
             const reader = new plasmidReaderService(filePath);
             addPlasmidReader(reader);
+            reader.updateData(min.value, max.value);
         }
     }
 /*

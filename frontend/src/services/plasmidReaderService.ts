@@ -7,6 +7,7 @@ export class plasmidReaderService{
     public data = ref<PlasmidData[]>([])
     private filePath: string;
     private currentRequestId: number = 0;
+    private lastProcessedId: number = -1;
 
     constructor(filePath: string){
         this.filePath = filePath
@@ -16,7 +17,12 @@ export class plasmidReaderService{
     private setupListeners() {
         window.electronAPI.onNewPlasmidBatch((response) => {
             if (response.requestId === this.currentRequestId) {
-                this.data.value.push(...response.items);
+                if (this.lastProcessedId !== this.currentRequestId) {
+                    this.data.value = [...response.items];
+                    this.lastProcessedId = this.currentRequestId;
+                } else {
+                    this.data.value.push(...response.items);
+                }
             }
         });
     }
@@ -27,8 +33,6 @@ export class plasmidReaderService{
         const step = Math.max(1, Math.round((max - min) / MAX_POINTS_ON_GRAPH));
 
         this.currentRequestId = Date.now();
-
-        this.data.value = [];
 
         window.electronAPI.sendStartPlasmidParsing(this.filePath, {
             min,

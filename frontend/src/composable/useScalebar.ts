@@ -50,16 +50,17 @@ export function useScaleBar() {
 
         for (let i = 0; i < genes.length; i++) {
             const gene = genes[i];
+            if (!gene) continue
 
             if (gene.firstNucleoid < currentMin || gene.firstNucleoid > currentMax) {
                 continue;
             }
 
-            const firstPixel = getPixelPose(gene.firstNucleoid, currentMin, currentMax, width);
+            const firstPixel = getPixelPose(gene.firstNucleoid, currentMin, currentMax);
 
             if (firstPixel > lastTickPixel + SCALEBAR_TEXT_WIDTH) {
-                const lastPixel = getPixelPose(gene.lastNucleoid, currentMin, currentMax, width);
-                
+                const lastPixel = getPixelPose(gene.lastNucleoid, currentMin, currentMax);
+
                 newTicks.push({
                     tickPose: getArrowPose(gene.firstNucleoid, currentMin, currentMax),
                     isComplement: gene.isComplement,

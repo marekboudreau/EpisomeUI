@@ -1,27 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useNavigation } from '@/composable/useNavigation'
-import { useTabStore } from '@/stores/tabStore';
 import { useScaleBar } from '@/composable/useScalebar';
+import { useWindowSize } from '@/composable/useWindowSize';
 
 const scaleLineRef = ref<HTMLElement | null>(null);
 
 const {selectedGene, getVelocity, isAnyGeneSelected} = useNavigation();
-const {setScaleBarWidth, scaleBarTicks, centralNucleoid, showEmergencyTick} = useScaleBar()
+const {setScaleBarWidth, scaleBarTicks, centralNucleoid, showEmergencyTick} = useScaleBar();
+const { width: windowWidth } = useWindowSize();
 
 const updateWidth = () => {
-    if (scaleLineRef.value) {
-        setScaleBarWidth(scaleLineRef.value.clientWidth);
-    }
+    setScaleBarWidth(windowWidth.value);
 }
+
+watch(windowWidth, updateWidth);
 
 onMounted(() => {
     updateWidth();
-    window.addEventListener('resize', updateWidth);
-});
-
-onUnmounted(() => {
-    window.removeEventListener('resize', updateWidth);
 });
 
 const dynamicTransitionDuration = computed(() => {

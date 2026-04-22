@@ -9,7 +9,9 @@ import { useTabStore } from '@/stores/tabStore';
 import GeneArrow from '@/components/GeneArrow.vue'
 import SearchButton from '@/components/SearchButton.vue';
 import PlasmidGraph from '@/components/PlasmidGraph.vue';
+import { useWindowSize } from '@/composable/useWindowSize';
 
+const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
 const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
 </script>
@@ -58,7 +60,6 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
     display: flex;
     flex-direction: column;
     justify-content: center; 
-    padding: 0 40px;
     box-sizing: border-box;
 }
 .container.is-dragging {

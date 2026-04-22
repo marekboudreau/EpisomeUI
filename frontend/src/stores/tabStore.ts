@@ -1,7 +1,9 @@
 import { INITIAL_GENE_RANGE } from "@/constants";
 import { geneReaderService } from "@/services/geneReaderService";
+import { plasmidReaderService } from "@/services/plasmidReaderService";
 import type { TabState, tabUpdate } from "@/types/positionType";
-import { computed, markRaw, readonly, ref } from "vue";
+import type { PlasmidData } from "@/types/geneType";
+import { computed, markRaw, readonly, ref, shallowRef } from "vue";
 
 const ALLOWED_FILE_EXTENSIONS = ['gbff', 'gff3', 'gbk']
 
@@ -24,6 +26,11 @@ const layersToShow = computed(() => {
     return [active, ...combinedTabs];
 })
 
+const activePlasmidData = computed<PlasmidData[]>(() => {
+    const active = tabs.value[activeTab.value];
+    if (!active || !active.plasmidDataReader) return [];
+    return active.plasmidDataReader.data.value;
+});
 
 export function useTabStore(){
 
@@ -160,12 +167,12 @@ export function useTabStore(){
         return tabs.value.length
     }
 
-    const addPlasmidReader = (reader: any) => {
+    const addPlasmidReader = (reader: plasmidReaderService) => {
         const currentTab = tabs.value[activeTab.value];
         if (currentTab) {
-            currentTab.plasmidDataReader = reader;
+            currentTab.plasmidDataReader = markRaw(reader);
         }
     };
 
-    return {layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
+    return {activePlasmidData, layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
 }
