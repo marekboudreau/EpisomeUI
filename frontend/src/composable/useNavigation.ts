@@ -34,13 +34,13 @@ const isSwitchingTab = ref(false);
 
 const { updateGenesFromActiveTab } = useTabStore();
 
-let globalMorphToNormal: () => void = () => {};
+let globalMorphToNormal: () => void = () => { };
 
 let isSetup = false;
-let lastPoseBeforeFocus : Position = {min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE};
+let lastPoseBeforeFocus: Position = { min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE };
 
 watch([min, max], ([newMin], [oldMin]) => {
-    if (isFocusing.value || isSwitchingTab.value ||!selectedGene.value || oldMin === undefined) return;
+    if (isFocusing.value || isSwitchingTab.value || !selectedGene.value || oldMin === undefined) return;
 
     if (Math.abs(newMin - oldMin) > 5) {
         isAnyGeneSelected.value = false;
@@ -49,16 +49,16 @@ watch([min, max], ([newMin], [oldMin]) => {
     }
 });
 
-export function useNavigation(){
-    const {morphToNormal, morphToFocus} = useArrowMorph();
+export function useNavigation() {
+    const { morphToNormal, morphToFocus } = useArrowMorph();
     globalMorphToNormal = morphToNormal;
 
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         const previousLength = TOTAL_GENOME_LENGTH.value;
         TOTAL_GENOME_LENGTH.value = totalGenomeLength;
 
-        if(isSwitchingTab.value) return
-        if(TOTAL_GENOME_LENGTH.value === 0 || previousLength !== totalGenomeLength){
+        if (isSwitchingTab.value) return
+        if (TOTAL_GENOME_LENGTH.value === 0 || previousLength !== totalGenomeLength) {
             min.value = 0;
             zoom.value = INITIAL_GENE_RANGE;
             max.value = INITIAL_GENE_RANGE;
@@ -69,12 +69,12 @@ export function useNavigation(){
     }
 
     const applyLimits = () => {
-        if(TOTAL_GENOME_LENGTH.value > 0){
-            if(zoom.value > TOTAL_GENOME_LENGTH.value) {
+        if (TOTAL_GENOME_LENGTH.value > 0) {
+            if (zoom.value > TOTAL_GENOME_LENGTH.value) {
                 zoom.value = TOTAL_GENOME_LENGTH.value;
             }
 
-            if((min.value + zoom.value) > TOTAL_GENOME_LENGTH.value) {
+            if ((min.value + zoom.value) > TOTAL_GENOME_LENGTH.value) {
                 min.value = TOTAL_GENOME_LENGTH.value - zoom.value;
             }
         }
@@ -89,27 +89,27 @@ export function useNavigation(){
         isShiftPressed.value = event.shiftKey;
     };
     const handleHorizontalScroll = (event: WheelEvent) => {
-        if(isCtrlPressed.value){
+        if (isCtrlPressed.value) {
             //zoom
             const screenZone = (event.currentTarget as HTMLElement).getBoundingClientRect();
             const mousePercent = (event.clientX - screenZone.left) / screenZone.width
             const mousePose = min.value + (mousePercent * (max.value - min.value));
 
             let zoomScale = event.deltaY * 6
-            if(isShiftPressed.value) zoomScale *= 3
+            if (isShiftPressed.value) zoomScale *= 3
 
             zoom.value = Math.max(100, zoom.value + zoomScale);
             min.value = mousePose - (zoom.value * mousePercent);;
             max.value = min.value + zoom.value;
         }
-        else if(!isAnyGeneSelected.value){
+        else if (!isAnyGeneSelected.value) {
             //scroll gauche/droite
             event.preventDefault();
 
             const newMin = Math.max(0, min.value + (event.deltaX + event.deltaY) * zoom.value * ZOOM_VALUE_REDUCER);
             const newMax = newMin + zoom.value
 
-            if(newMax <= TOTAL_GENOME_LENGTH.value){
+            if (newMax <= TOTAL_GENOME_LENGTH.value) {
                 min.value = newMin;
                 max.value = newMin + zoom.value;
             }
@@ -133,7 +133,7 @@ export function useNavigation(){
     };
     const handleMousedown = (e: MouseEvent) => {
         if (isCtrlPressed.value) return;
-        
+
         cancelAnimationFrame(rafId.value);
         velocity.value = 0;
 
@@ -147,7 +147,7 @@ export function useNavigation(){
 
         const oldMin = min.value;
         const move = e.clientX - mousedownPose.value;
-        
+
         const container = e.currentTarget as HTMLElement;
         const screenWidth = container.clientWidth;
         const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
@@ -185,9 +185,9 @@ export function useNavigation(){
 
         setTimeout(() => {
             isFocusing.value = false;
-        }, 500); 
+        }, 500);
     }
-    
+
     const stopFocusing = (resetPose: boolean) => {
         isFocusing.value = true;
         cancelAnimationFrame(rafId.value);
@@ -195,7 +195,7 @@ export function useNavigation(){
         morphToNormal()
         selectedGene.value = null
 
-        if(resetPose){
+        if (resetPose) {
             max.value = lastPoseBeforeFocus.max
             min.value = lastPoseBeforeFocus.min
             zoom.value = lastPoseBeforeFocus.zoom
@@ -223,7 +223,7 @@ export function useNavigation(){
     }
 
     onMounted(() => {
-        if(!isSetup){
+        if (!isSetup) {
             window.addEventListener('keydown', handleKey);
             window.addEventListener('keyup', handleKey);
             isSetup = true

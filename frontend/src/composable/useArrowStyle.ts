@@ -8,12 +8,21 @@ interface ArrowStyleProps {
     rangeMax: number;
 }
 
+import { width as windowWidth } from "./useWindowSize";
+
+const MARGIN = 40;
+
 export function useArrowStyle(props: ArrowStyleProps){
     const {height, tipSize} = useArrowMorph();
 
     const width = computed(() => {
         const range = props.rangeMax - props.rangeMin;
-        return ((props.gene.lastNucleoid - props.gene.firstNucleoid)/range) * 100 + "%"
+        if (range === 0) return "0%";
+        
+        const drawingWidth = windowWidth.value - (MARGIN * 2);
+        const arrowWidthInPixels = ((props.gene.lastNucleoid - props.gene.firstNucleoid) / range) * drawingWidth;
+        
+        return (arrowWidthInPixels / windowWidth.value) * 100 + "%";
     })
 
     const arrowPath = computed(() => {

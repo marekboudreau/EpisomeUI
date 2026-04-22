@@ -14,14 +14,14 @@ const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
 const { min, max } = useNavigation();
 
-const getCSSVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
 const opts: any = {
   width: width.value,
-  height: 200,
-  padding: [20, 40, 0, 40],
+  height: 250,
+  padding: [0, 40, 0, 40],
+  legend: { show: false },
   scales: {
-    x: {time: false}
+    x: { time: false },
+    y: { min: 0, max: 100 }
   },
 
   series: [
@@ -33,15 +33,8 @@ const opts: any = {
     }
   ],
   axes: [
-    {
-      stroke: getCSSVar('--text-color'),
-      grid: { show: false },
-    },
-    {
-      stroke: getCSSVar('--text-color'),
-      size: 0,
-      grid: { stroke: "#e0e0e0", width: 1 },
-    }
+    { show: false },
+    { show: false }
   ]
 } 
 
@@ -60,7 +53,7 @@ onMounted(() => {
 
 watch(width, (newWidth) => {
   if (u && chartRef.value) {
-    u.setSize({ width: chartRef.value.offsetWidth, height: 200 });
+    u.setSize({ width: chartRef.value.offsetWidth, height: 250 });
   }
 });
 
@@ -100,7 +93,6 @@ onUnmounted(() => {
   width: 100%;
   z-index: 0;
   background-color: var(--graph-background-color);
-  border-block: 1px solid var(--primary-color);
 }
 .graph {
   width: 100%;

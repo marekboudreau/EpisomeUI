@@ -7,13 +7,13 @@ import { useTabStore } from "@/stores/tabStore";
 import { plasmidReaderService } from "@/services/plasmidReaderService";
 
 
-export function useTabs(){
-    const {min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic, getTotalGenomeLength} = useNavigation();
-    const {morphToFocus, morphToNormal} = useArrowMorph()
-    const {saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab, addPlasmidReader} = useTabStore()
+export function useTabs() {
+    const { min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic, getTotalGenomeLength } = useNavigation();
+    const { morphToFocus, morphToNormal } = useArrowMorph()
+    const { saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab, addPlasmidReader } = useTabStore()
 
     const handleSaveState = () => {
-        const state : tabUpdate= {min: min.value, max: max.value, zoom: zoom.value, selectedGene: selectedGene.value || null}
+        const state: tabUpdate = { min: min.value, max: max.value, zoom: zoom.value, selectedGene: selectedGene.value || null }
         saveCurrentTabState(state)
     }
 
@@ -22,15 +22,15 @@ export function useTabs(){
         showTab(indexToShow)
     }
 
-    const addEmptyTab = () =>{
+    const addEmptyTab = () => {
         const newTabIndex = createEmptyTab()
         showTab(newTabIndex)
     }
 
     const deleteTab = (index: number) => {
         const tabToShow = removeTabFromList(index)
-        if(tabToShow !== null){
-            if(tabToShow >= 0) showTab(tabToShow)
+        if (tabToShow !== null) {
+            if (tabToShow >= 0) showTab(tabToShow)
             else return router.push("/")
         }
     }
@@ -55,11 +55,11 @@ export function useTabs(){
         max.value = activeTab!.max
         zoom.value = activeTab!.zoom
 
-        if(activeTab!.selectedGene){
+        if (activeTab!.selectedGene) {
             selectedGene.value = activeTab!.selectedGene;
             isAnyGeneSelected.value = true;
             morphToFocus();
-        }else {
+        } else {
             selectedGene.value = null;
             isAnyGeneSelected.value = false;
             morphToNormal()
@@ -70,24 +70,24 @@ export function useTabs(){
         }, 50);
     }
 
-    const linkPlasmidResults = async (filePath: string) =>  {
+    const linkPlasmidResults = async (filePath: string) => {
         const nucleoidInPlasmidData = await window.electronAPI.countFileLines(filePath);
 
-        if(nucleoidInPlasmidData === getTotalGenomeLength().value){
+        if (nucleoidInPlasmidData >= getTotalGenomeLength().value) {
             const reader = new plasmidReaderService(filePath);
             addPlasmidReader(reader);
             reader.updateData(min.value, max.value);
         }
     }
-/*
-    const combineTabs = (indexToCombine: number) => {        
-        const tabToCombine = tabs.value[indexToCombine]
-
-        tabToCombine!.isCombined = true;
-
-        tabToCombine!.reader.updateTabIndex(activeTab.value)
-        showTab(activeTab.value)
-    }
-*/
-    return{addTab, addEmptyTab, showTab, switchTab, deleteTab, linkPlasmidResults,  /*combineTabs*/}
+    /*
+        const combineTabs = (indexToCombine: number) => {        
+            const tabToCombine = tabs.value[indexToCombine]
+    
+            tabToCombine!.isCombined = true;
+    
+            tabToCombine!.reader.updateTabIndex(activeTab.value)
+            showTab(activeTab.value)
+        }
+    */
+    return { addTab, addEmptyTab, showTab, switchTab, deleteTab, linkPlasmidResults,  /*combineTabs*/ }
 }
