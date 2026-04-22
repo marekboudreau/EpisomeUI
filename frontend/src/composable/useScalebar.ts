@@ -55,14 +55,13 @@ export function useScaleBar() {
                 continue;
             }
 
-            const firstPixel = getPixelPose(gene.firstNucleoid, width);
+            const firstPixel = getPixelPose(gene.firstNucleoid, currentMin, currentMax, width);
 
             if (firstPixel > lastTickPixel + SCALEBAR_TEXT_WIDTH) {
-                const lastPixel = getPixelPose(gene.lastNucleoid, width);
-                const geneWidth = lastPixel - firstPixel;
-
+                const lastPixel = getPixelPose(gene.lastNucleoid, currentMin, currentMax, width);
+                
                 newTicks.push({
-                    tickPose: (firstPixel / width) * 100,
+                    tickPose: getArrowPose(gene.firstNucleoid, currentMin, currentMax),
                     isComplement: gene.isComplement,
                     tickPoseOnScale: gene.firstNucleoid
                 });

@@ -26,7 +26,7 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
                 <template v-for="tab in layersToShow" :key="tab.id">
                     <div class="arrow-container">
                         <div v-for="gene in tab.reader.genes.value" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
-                            <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid)" :is-any-gene-selected="isAnyGeneSelected"/>
+                            <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
                         </div>  
                     </div>
                 </template>
