@@ -1,20 +1,60 @@
 <script setup lang="ts">
 import 'primeicons/primeicons.css'
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useSearchTool } from '@/composable/useSearchTool';
+import SearchBarSuggestion from './SearchBarSuggestion.vue';
 
+const {suggestions, updateSuggestions} = useSearchTool();
 const isSearchBarVisible = ref(false);
+const searchQuery = ref('');
+const searchInputRef = ref<HTMLInputElement | null>(null);
+
+watch(searchQuery, (newSearchQuery) => {
+    updateSuggestions(newSearchQuery);
+});
+
+const toggleSearch = () => {
+    isSearchBarVisible.value = !isSearchBarVisible.value;
+    if (isSearchBarVisible.value) {
+        // Petit délai pour laisser l'animation commencer
+        setTimeout(() => searchInputRef.value?.focus(), 100);
+    } else {
+        searchInputRef.value?.blur();
+        searchQuery.value = '';
+    }
+}
 </script>
 
 <template>
-    <div class="search-container" :class="{'visible' : isSearchBarVisible}">
-        <input type="text" class="search-input" placeholder="Search..." />
-        <button class="button" @click="isSearchBarVisible = !isSearchBarVisible">
-            <span class="pi pi-search"></span>
-        </button>
+    <div class="search-wrapper">
+        <SearchBarSuggestion 
+            v-if="suggestions.length > 0"
+            class="suggestionZone" 
+            :options="suggestions"
+        />
+        <div class="search-container" :class="{'visible' : isSearchBarVisible}">
+            <input 
+                ref="searchInputRef"
+                type="text" 
+                class="search-input" 
+                placeholder="Search..." 
+                v-model="searchQuery" 
+            />
+            <button class="button" @click="toggleSearch">
+                <span class="pi pi-search"></span>
+            </button>
+        </div>
     </div>
 </template>
 
 <style>
+.search-wrapper {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  pointer-events: none;
+}
 .search-container {
   display: flex;
   align-items: center;
@@ -26,7 +66,7 @@ const isSearchBarVisible = ref(false);
   border-radius: 30px; 
   background: white;
 
-  pointer-events: none;
+  pointer-events: auto;
   
   overflow: hidden;
   transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -54,7 +94,7 @@ const isSearchBarVisible = ref(false);
     width: 100px;
 }
 .search-container.visible{
-    width: 300px;
+    width: 325px;
 }
 .search-input {
   flex-grow: 1;
@@ -71,5 +111,14 @@ const isSearchBarVisible = ref(false);
     font-size: 1.2rem;
     font-weight: bold;
     color: #ffffff;
+}
+
+.suggestionZone {
+  position: absolute !important;
+  bottom: 100%;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  margin-bottom: 12px;
+  width: 300px !important;
 }
 </style>

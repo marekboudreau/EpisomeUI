@@ -91,10 +91,4 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
 .arrow-container > div {
     position: absolute;
 }
-
-.search-button{
-    position: fixed;   
-    bottom: 24px;   
-    right: 24px;    
-}
 </style>

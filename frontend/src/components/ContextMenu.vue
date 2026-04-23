@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Option } from '@/types/contextMenuType';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const isClosing = ref(false);
 
