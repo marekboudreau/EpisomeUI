@@ -11,6 +11,7 @@ const update = () => {
 
 export function useWindowSize() {
   onMounted(() => {
+    update();
     if (listenersCount === 0) {
       window.addEventListener('resize', update);
     }
