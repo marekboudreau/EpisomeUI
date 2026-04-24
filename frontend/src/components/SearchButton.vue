@@ -4,14 +4,11 @@ import { ref, watch } from 'vue';
 import { useSearchTool } from '@/composable/useSearchTool';
 import SearchBarSuggestion from './SearchBarSuggestion.vue';
 
-const {suggestions, updateSuggestions} = useSearchTool();
 const isSearchBarVisible = ref(false);
 const searchQuery = ref('');
 const searchInputRef = ref<HTMLInputElement | null>(null);
 
-watch(searchQuery, (newSearchQuery) => {
-    updateSuggestions(newSearchQuery);
-});
+const {suggestions} = useSearchTool(searchQuery);
 
 const toggleSearch = () => {
     isSearchBarVisible.value = !isSearchBarVisible.value;

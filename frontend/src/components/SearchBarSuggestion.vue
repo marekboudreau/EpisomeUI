@@ -25,13 +25,19 @@ const selectorStyle = computed(() => {
     let height = ITEM_HEIGHT;
     let borderRadius = '0px';
     
-    if (hoveredIndex.value === 0) {
+    if (props.options.length === 1) {
         top = 0;
-        height = ITEM_HEIGHT + PADDING;
-        borderRadius = '20px 20px 0 0';
-    } else if (hoveredIndex.value === props.options.length - 1) {
-        height = ITEM_HEIGHT + PADDING;
-        borderRadius = '0 0 20px 20px';
+        height = ITEM_HEIGHT + (PADDING * 2);
+        borderRadius = '20px';
+    }else{
+        if (hoveredIndex.value === 0) {
+            top = 0;
+            height = ITEM_HEIGHT + PADDING;
+            borderRadius = '20px 20px 0 0';
+        } else if (hoveredIndex.value === props.options.length - 1) {
+            height = ITEM_HEIGHT + PADDING;
+            borderRadius = '0 0 20px 20px';
+        }
     }
     
     return {
@@ -39,34 +45,33 @@ const selectorStyle = computed(() => {
         transform: `translateY(${top}px)`,
         height: `${height}px`,
         borderRadius,
-        background: 'color-mix(in srgb, var(--primary-color), transparent 80%)'
+        background: 'color-mix(in srgb, var(--primary-color), transparent 60%)'
     };
 });
 
 const navUp = ()=>{
-    if(hoveredIndex.value <= props.options.length - 1){
-        hoveredIndex.value ++;
-    }
-}
-const navDown = ()=>{
     if(hoveredIndex.value > 0){
         hoveredIndex.value --;
     }
 }
+const navDown = ()=>{
+    if(hoveredIndex.value < props.options.length - 1){
+        hoveredIndex.value ++;
+    }
+}
 
 onMounted(() => {
-    window.addEventListener('ArrowUp', navUp);
-    window.addEventListener('ArrowDown', navDown);
-/*
-    window.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            close();
-        }
-    });*/
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') navUp();
+        if (e.key === 'ArrowDown') navDown();
+    });
 });
+
 onUnmounted(() => {
-    window.removeEventListener('click', navUp);
-    window.removeEventListener('ArrowDown', navDown);
+    window.removeEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') navUp();
+        if (e.key === 'ArrowDown') navDown();
+    });
 });
 </script>
 
@@ -79,10 +84,11 @@ onUnmounted(() => {
                 v-for="(option, index) in options" 
                 :key="option.label" 
                 class="suggestion-item" 
+                :class="{ 'is-active': hoveredIndex === index }"
                 @mouseenter="hoveredIndex = index"
                 @click="option.action"
             >
-                <p>{{ option.label }}</p>
+                <p v-html="option.label"></p>
             </div>
         </div>
     </div>
@@ -104,7 +110,7 @@ onUnmounted(() => {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border: 1px solid rgba(var(--border-color), 0.2);
+    border: 1px solid rgba(var(--primary-color), 0.2);
     border-radius: 20px;
     padding: 8px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
@@ -121,7 +127,8 @@ onUnmounted(() => {
     left: -1px;
     right: -1px;
     height: 50px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid var(--primary-color);
     border-radius: 12px;
     pointer-events: none;
     z-index: 0;
@@ -150,10 +157,9 @@ onUnmounted(() => {
     transition: transform 0.2s ease;
 }
 
-.suggestion-item:hover {
-    transform: translateX(4px);
+.suggestion-item.is-active {
+    transform: translateX(4px) !important
 }
-
 .suggestion-item p {
     margin: 0;
     color: var(--text-color);
@@ -183,6 +189,11 @@ onUnmounted(() => {
     animation: bubble-exit 0.3s ease-in forwards;
 }
 
+/*Text de l'utilisateur en rouge*/
+.suggestion-item p :deep(.highlight) {
+    color: #ff4d4d;
+    font-weight: bold;
+}
 /*ANIMATIONS*/
 @keyframes bubble-entrance {
     0% {opacity: 0;transform: scale(0, 0);}

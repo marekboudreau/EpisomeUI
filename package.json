@@ -5,7 +5,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "NODE_OPTIONS='--import tsx' electron main.js",
+    "start": "cross-env NODE_OPTIONS=\"--import tsx\" electron main.js",
     "dev": "vite frontend --config frontend/vite.config.ts"
   },
   "dependencies": {
@@ -31,6 +31,7 @@
     "@vitejs/plugin-vue": "^6.0.4",
     "@vue/tsconfig": "^0.8.1",
     "autoprefixer": "^10.4.27",
+    "cross-env": "^10.1.0",
     "electron": "^40.8.0",
     "npm-run-all2": "^8.0.4",
     "postcss": "^8.5.8",
