@@ -52,7 +52,7 @@ export class geneReaderService{
 
         const params: any = {min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex};
         if (this.filterRegions && this.filterRegions.length > 0) {
-            params.filterRegions = this.filterRegions;
+            params.filterRegions = JSON.parse(JSON.stringify(this.filterRegions));
         }
         window.electronAPI.sendStartParsing(filePath, params)
     }
@@ -92,7 +92,7 @@ export class geneReaderService{
         this.nextGeneBatch = [];
         const params: any = { min, max, requestId, tabIndex: this.tabIndex };
         if (this.filterRegions && this.filterRegions.length > 0) {
-            params.filterRegions = this.filterRegions;
+            params.filterRegions = JSON.parse(JSON.stringify(this.filterRegions));
         }
         window.electronAPI.sendStartParsing(this.currentPath, params);
     }

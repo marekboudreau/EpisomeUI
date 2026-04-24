@@ -112,6 +112,8 @@ function createWindow() {
     const max = params?.max ?? 5000;
     const filterRegions = params?.filterRegions ?? null;
 
+    require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions }, null, 2));
+
     //lecture du fichier (+injection de signal qui permet d'arreter la lecture)
     const stream = fs.createReadStream(filePath, { signal });
     const rl = readline.createInterface({
@@ -325,7 +327,7 @@ function createWindow() {
 
     rl.on('line', (line) => {
       const parts = line.trim().split(/\s+/);
-      if (parts.length < 2) return;
+      if (parts.length < 5) return;
 
       const position = Number(parts[0]);
       const percent = Number(parts[1]);
@@ -352,6 +354,7 @@ function createWindow() {
       if (currentRegion !== null) {
         regions.push(currentRegion);
       }
+      require('fs').writeFileSync(require('path').join(__dirname, 'debug_regions.json'), JSON.stringify({ filePath, minPercent, regions: regions.slice(0, 100), totalRegions: regions.length }, null, 2));
       event.reply('plasmid-filter-regions', { regions, requestId });
     });
 
