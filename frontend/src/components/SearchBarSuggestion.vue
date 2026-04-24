@@ -1,18 +1,85 @@
 <script setup lang="ts">
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import type { Option } from '@/types/contextMenuType';
+
+const ITEM_HEIGHT = 50;
+const GAP = 4;
+const PADDING = 8;
 
 const props = defineProps<{
     options: Option[];
 }>();
+
+const hoveredIndex = ref(0);
+
+watch(() => props.options, (newOptions) => {
+    if (hoveredIndex.value >= newOptions.length) {
+        hoveredIndex.value = Math.max(0, newOptions.length - 1);
+    }
+}, { deep: true });
+
+const selectorStyle = computed(() => {
+    if (hoveredIndex.value === -1 || props.options.length === 0) return { opacity: 0, transform: 'translateY(0) scaleX(1)' };
+    
+    let top = PADDING + (hoveredIndex.value * (ITEM_HEIGHT + GAP));
+    let height = ITEM_HEIGHT;
+    let borderRadius = '0px';
+    
+    if (hoveredIndex.value === 0) {
+        top = 0;
+        height = ITEM_HEIGHT + PADDING;
+        borderRadius = '20px 20px 0 0';
+    } else if (hoveredIndex.value === props.options.length - 1) {
+        height = ITEM_HEIGHT + PADDING;
+        borderRadius = '0 0 20px 20px';
+    }
+    
+    return {
+        opacity: 1,
+        transform: `translateY(${top}px)`,
+        height: `${height}px`,
+        borderRadius,
+        background: 'color-mix(in srgb, var(--primary-color), transparent 80%)'
+    };
+});
+
+const navUp = ()=>{
+    if(hoveredIndex.value <= props.options.length - 1){
+        hoveredIndex.value ++;
+    }
+}
+const navDown = ()=>{
+    if(hoveredIndex.value > 0){
+        hoveredIndex.value --;
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('ArrowUp', navUp);
+    window.addEventListener('ArrowDown', navDown);
+/*
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            close();
+        }
+    });*/
+});
+onUnmounted(() => {
+    window.removeEventListener('click', navUp);
+    window.removeEventListener('ArrowDown', navDown);
+});
 </script>
 
 <template>
     <div class="suggestion-box">
         <div class="bubble-wrapper">
+            <div class="selector-bg" :style="selectorStyle"></div>
+
             <div 
-                v-for="option in options" 
+                v-for="(option, index) in options" 
                 :key="option.label" 
                 class="suggestion-item" 
+                @mouseenter="hoveredIndex = index"
                 @click="option.action"
             >
                 <p>{{ option.label }}</p>
@@ -25,9 +92,15 @@ const props = defineProps<{
 .suggestion-box {
     width: 300px;
     overflow: visible; 
+    pointer-events: auto;
+}
+
+.suggestion-box * {
+    box-sizing: border-box;
 }
 
 .bubble-wrapper {
+    position: relative;
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
@@ -40,19 +113,44 @@ const props = defineProps<{
     flex-direction: column;
     gap: 4px;
     transform-origin: bottom center;
-    animation: bubble-entrance 0.6s forwards;
+}
+
+.selector-bg {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    right: -1px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    pointer-events: none;
+    z-index: 0;
+    
+    transition: 
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+        height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-radius 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.2s ease;
 }
 
 .suggestion-item {
-    padding: 12px 16px;
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center; 
+
+    height: 50px;
+    padding: 2px 16px;
     border-radius: 12px;
+
     cursor: pointer;
-    transition: all 0.2s ease;
     background: transparent;
+
+    transition: transform 0.2s ease;
 }
 
 .suggestion-item:hover {
-    background: rgba(255, 255, 255, 0.15);
     transform: translateX(4px);
 }
 
@@ -61,29 +159,42 @@ const props = defineProps<{
     color: var(--text-color);
     font-size: 0.95rem;
     font-weight: 500;
+    line-height: 1.2;
 }
 
+.bubble-enter-active {
+    transition: opacity 0.6s;
+}
+
+.bubble-leave-active {
+    transition: opacity 0.3s;
+}
+
+.bubble-enter-from,
+.bubble-leave-to {
+    opacity: 0;
+}
+
+.bubble-enter-active .bubble-wrapper {
+    animation: bubble-entrance 0.6s ease-out;
+}
+
+.bubble-leave-active .bubble-wrapper {
+    animation: bubble-exit 0.3s ease-in forwards;
+}
 
 /*ANIMATIONS*/
 @keyframes bubble-entrance {
-    0% {
-        opacity: 0;
-        transform: scale(0.3, 0);
-    }
-    40% {
-        opacity: 1;
-        transform: scale(0.8, 1.2); /* S'étire vers le haut, devient plus fin */
-    }
-    60% {
-        transform: scale(1.1, 0.9); /* S'écrase un peu à l'impact imaginaire */
-    }
-    80% {
-        transform: scale(0.95, 1.05); /* Petit rebond final */
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1, 1);
-    }
+    0% {opacity: 0;transform: scale(0, 0);}
+    40% {opacity: 1; transform: scale(0.8, 1.05);}
+    70% {transform: scale(1.1, 0.9);}
+    100% {transform: scale(1, 1)}
+}
+
+@keyframes bubble-exit {
+    0% {opacity: 1; transform: scale(1, 1);}
+    30% {transform: scale(1.05, 0.95);}
+    100% {opacity: 0; transform: scale(0.3, 0);}
 }
 
 </style>

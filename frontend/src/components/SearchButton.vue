@@ -16,7 +16,6 @@ watch(searchQuery, (newSearchQuery) => {
 const toggleSearch = () => {
     isSearchBarVisible.value = !isSearchBarVisible.value;
     if (isSearchBarVisible.value) {
-        // Petit délai pour laisser l'animation commencer
         setTimeout(() => searchInputRef.value?.focus(), 100);
     } else {
         searchInputRef.value?.blur();
@@ -27,11 +26,13 @@ const toggleSearch = () => {
 
 <template>
     <div class="search-wrapper">
-        <SearchBarSuggestion 
-            v-if="suggestions.length > 0"
-            class="suggestionZone" 
-            :options="suggestions"
-        />
+        <Transition name="bubble">
+            <SearchBarSuggestion 
+                v-if="suggestions.length > 0"
+                class="suggestionZone" 
+                :options="suggestions"
+            />
+        </Transition>
         <div class="search-container" :class="{'visible' : isSearchBarVisible}">
             <input 
                 ref="searchInputRef"

@@ -10,8 +10,9 @@ export function useSearchTool() {
         if (searchQuery.length > 0) {
             if (isNumeric) {
                 suggestions.value = [
-                    { label: `Go to position:  ${searchQuery}`, action: () => console.log("Naviguer vers", searchQuery) },
-                    { label: `show genes with more than ${searchQuery}% plasmidic value`, action: () => console.log("Filtrer ID", searchQuery) }
+                    { label: `No.${searchQuery} | Position`, action: () => console.log("Naviguer vers", searchQuery) },
+                    { label: `${searchQuery}% | Filter plasmidic percent`, action: () => console.log("Filtrer ID", searchQuery) },
+                    { label: `test:  ${searchQuery}`, action: () => console.log("Naviguer vers", searchQuery) },
                 ];
             }
         } else {
