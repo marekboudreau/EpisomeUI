@@ -2,7 +2,7 @@ import { INITIAL_GENE_RANGE } from "@/constants";
 import { geneReaderService } from "@/services/geneReaderService";
 import { plasmidReaderService } from "@/services/plasmidReaderService";
 import type { TabState, tabUpdate } from "@/types/positionType";
-import type { PlasmidData } from "@/types/geneType";
+import type { PlasmidData, PlasmidRegion } from "@/types/geneType";
 import { computed, markRaw, readonly, ref, shallowRef } from "vue";
 
 const ALLOWED_FILE_EXTENSIONS = ['gbff', 'gff3', 'gbk']
@@ -31,6 +31,27 @@ const activePlasmidData = computed<PlasmidData[]>(() => {
     if (!active || !active.plasmidDataReader) return [];
     return active.plasmidDataReader.data.value;
 });
+
+const activePlasmidFilterPercent = computed<number | null>(() => {
+    const active = tabs.value[activeTab.value];
+    if (!active) return null;
+    return active.plasmidFilterPercent;
+});
+
+let filterListenerSetup = false;
+let pendingFilterRequestId = 0;
+let pendingFilterCallback: ((regions: PlasmidRegion[]) => void) | null = null;
+
+function setupFilterListener() {
+    if (filterListenerSetup) return;
+    filterListenerSetup = true;
+    window.electronAPI.onPlasmidFilterRegions((data: { regions: PlasmidRegion[], requestId: number }) => {
+        if (data.requestId === pendingFilterRequestId && pendingFilterCallback) {
+            pendingFilterCallback(data.regions);
+            pendingFilterCallback = null;
+        }
+    });
+}
 
 export function useTabStore(){
 
@@ -78,7 +99,9 @@ export function useTabStore(){
             filePath: filePath,
             name: getFileName(filePath),
             reader: markRaw(reader),
-            isCombined: false
+            isCombined: false,
+            plasmidFilterPercent: null,
+            plasmidFilterRegions: []
         };
 
         if (emptyTabIndex !== -1) {
@@ -99,7 +122,9 @@ export function useTabStore(){
             filePath: null,
             name: "New tab",
             reader: markRaw(new geneReaderService(tabs.value.length)),
-            isCombined: false
+            isCombined: false,
+            plasmidFilterPercent: null,
+            plasmidFilterRegions: []
         })
         return tabs.value.length - 1
     }
@@ -155,6 +180,12 @@ export function useTabStore(){
         const tab = tabs.value[activeTab.value]
 
         if(tab && tab.filePath){
+            if (tab.plasmidFilterRegions.length > 0) {
+                tab.reader.setFilterRegions(tab.plasmidFilterRegions);
+            } else {
+                tab.reader.setFilterRegions(null);
+            }
+
             tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
             tab!.reader.updateGenes(tab!.min, tab!.max);
             if(tab.plasmidDataReader) tab.plasmidDataReader.updateData(tab!.min, tab!.max)
@@ -174,5 +205,38 @@ export function useTabStore(){
         }
     };
 
-    return {activePlasmidData, layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber}
+    const applyPlasmidFilter = (minPercent: number, currentMin: number, currentMax: number) => {
+        setupFilterListener();
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.plasmidDataReader || !tab.filePath) return;
+        
+        const plasmidPath = tab.plasmidDataReader.getFilePath();
+        if (!plasmidPath) return;
+
+        const requestId = Date.now();
+        pendingFilterRequestId = requestId;
+
+        pendingFilterCallback = (regions: PlasmidRegion[]) => {
+            tab.plasmidFilterPercent = minPercent;
+            tab.plasmidFilterRegions = regions;
+
+            tab.reader.setFilterRegions(regions);
+            tab.reader.start(tab.filePath!, currentMin, currentMax);
+        };
+
+        window.electronAPI.sendApplyPlasmidFilter(plasmidPath, minPercent, requestId);
+    };
+
+    const clearPlasmidFilter = (currentMin: number, currentMax: number) => {
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.filePath) return;
+
+        tab.plasmidFilterPercent = null;
+        tab.plasmidFilterRegions = [];
+
+        tab.reader.setFilterRegions(null);
+        tab.reader.start(tab.filePath, currentMin, currentMax);
+    };
+
+    return {activePlasmidData, activePlasmidFilterPercent, layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter}
 }

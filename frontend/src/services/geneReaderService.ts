@@ -1,4 +1,5 @@
 import type {Gene} from '../types/geneType'
+import type { PlasmidRegion } from '../types/geneType'
 import { ref } from 'vue';
 
 const timeLimitBeforeGeneUpdate = 200
@@ -13,6 +14,7 @@ export class geneReaderService{
     private debounceTimer: ReturnType<typeof setTimeout> | null = null;
     private lastGeneUpdateRequest = 0;
     private tabIndex: number;
+    private filterRegions: PlasmidRegion[] | null = null;
 
     constructor(tabIndex: number) {
         this.tabIndex = tabIndex
@@ -37,6 +39,10 @@ export class geneReaderService{
         });
     }
 
+    public setFilterRegions(regions: PlasmidRegion[] | null) {
+        this.filterRegions = regions;
+    }
+
     public start(filePath: string, min: number, max: number){
         this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
 
@@ -44,7 +50,11 @@ export class geneReaderService{
         this.nextGeneBatch = [];
         this.currentPath = filePath;
 
-        window.electronAPI.sendStartParsing(filePath, {min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex})
+        const params: any = {min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex};
+        if (this.filterRegions && this.filterRegions.length > 0) {
+            params.filterRegions = this.filterRegions;
+        }
+        window.electronAPI.sendStartParsing(filePath, params)
     }
 
     public updateGenes(min: number, max: number){
@@ -70,6 +80,7 @@ export class geneReaderService{
         this.genes.value = [];
         this.nextGeneBatch = [];
         this.currentRequestId = 0;
+        this.filterRegions = null;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
     }
 
@@ -79,7 +90,11 @@ export class geneReaderService{
 
         this.lastGeneUpdateRequest = Date.now();
         this.nextGeneBatch = [];
-        window.electronAPI.sendStartParsing(this.currentPath, { min, max, requestId, tabIndex: this.tabIndex});
+        const params: any = { min, max, requestId, tabIndex: this.tabIndex };
+        if (this.filterRegions && this.filterRegions.length > 0) {
+            params.filterRegions = this.filterRegions;
+        }
+        window.electronAPI.sendStartParsing(this.currentPath, params);
     }
 
     public static getTotalLength(line: string): number | null {

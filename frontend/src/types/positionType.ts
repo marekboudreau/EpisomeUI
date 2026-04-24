@@ -1,6 +1,6 @@
 import type { geneReaderService } from "@/services/geneReaderService";
 import type { plasmidReaderService } from "@/services/plasmidReaderService";
-import type { Gene } from "./geneType";
+import type { Gene, PlasmidRegion } from "./geneType";
 import type { Raw } from "vue";
 
 export interface Position{
@@ -20,6 +20,8 @@ export interface TabState{
     reader: Raw<geneReaderService>;
     isCombined: boolean;
     plasmidDataReader?: Raw<plasmidReaderService>;
+    plasmidFilterPercent: number | null;
+    plasmidFilterRegions: PlasmidRegion[];
 }
 
 export interface tabUpdate{

@@ -14,6 +14,10 @@ export class plasmidReaderService{
         this.setupListeners();
     }
 
+    public getFilePath(): string {
+        return this.filePath;
+    }
+
     private setupListeners() {
         window.electronAPI.onNewPlasmidBatch((response) => {
             if (response.requestId === this.currentRequestId) {

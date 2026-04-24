@@ -60,10 +60,15 @@ const navDown = ()=>{
     }
 }
 
+const validateChoice = () => {
+    const option = props.options[hoveredIndex.value];
+    if (option) option.action();
+}
 onMounted(() => {
     window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowUp') navUp();
         if (e.key === 'ArrowDown') navDown();
+        if (e.key === 'Enter') validateChoice();
     });
 });
 
@@ -71,6 +76,7 @@ onUnmounted(() => {
     window.removeEventListener('keydown', (e) => {
         if (e.key === 'ArrowUp') navUp();
         if (e.key === 'ArrowDown') navDown();
+        if (e.key === 'Enter') validateChoice();
     });
 });
 </script>

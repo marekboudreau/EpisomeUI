@@ -206,6 +206,14 @@ export function useNavigation() {
         }, 500);
     }
 
+    const goToPose = (pose: number) => {
+        const halfZoom = zoom.value / 2;
+
+        min.value = pose - halfZoom;
+        max.value = pose + halfZoom;
+        updateGenesFromActiveTab(min.value, max.value);
+    }
+
     const stopPhysic = () => {
         velocity.value = 0;
         if (rafId.value) {
@@ -250,6 +258,7 @@ export function useNavigation() {
         focus,
         stopFocusing,
         getVelocity,
-        stopPhysic
+        stopPhysic,
+        goToPose
     };
 }

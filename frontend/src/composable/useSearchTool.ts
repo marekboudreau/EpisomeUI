@@ -1,8 +1,10 @@
 import { computed, type Ref } from 'vue';
 import type { Option } from '@/types/contextMenuType';
 import { useNavigation } from './useNavigation';
+import { useTabStore } from '@/stores/tabStore';
 
-const { getTotalGenomeLength } = useNavigation();
+const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
+const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent } = useTabStore();
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const highlight = (text: string, query: string) => {
@@ -13,32 +15,39 @@ export function useSearchTool(searchQuery: Ref<string>) {
     const suggestions = computed<Option[]>(() => {
         const query = searchQuery.value.trim();
         const isNumeric = /^\d+$/.test(query);
-        const numValue = Number(query);
+        const numQuery = Number(query);
 
         if (query.length === 0) {
+            if (activePlasmidFilterPercent.value !== null) {
+                return [{
+                    label: `✕ Clear filter (${activePlasmidFilterPercent.value}%)`,
+                    action: () => {
+                        clearPlasmidFilter(min.value, max.value);
+                    }
+                }];
+            }
             return [];
         }
 
         const list: Option[] = [];
-
         if (isNumeric) {
             const totalGenome = getTotalGenomeLength().value
-            if (numValue <= totalGenome) {
+            if (numQuery <= totalGenome) {
                 list.push({
                     label: highlight(`${query} | Position`, query),
-                    action: () => console.log("Naviguer vers", query)
+                    action: () => goToPose(numQuery)
                 });
             } else {
                 list.push({
                     label: highlight(`${totalGenome} | Position (max)`, totalGenome.toString()),
-                    action: () => console.log("Naviguer vers", totalGenome)
+                    action: () => goToPose(totalGenome)
                 });
             }
 
-            if (numValue <= 100) {
+            if (numQuery <= 100) {
                 list.push({
                     label: highlight(`${query}% | Filter plasmidic percent`, query),
-                    action: () => console.log("Filtrer ID", query)
+                    action: () => {applyPlasmidFilter(numQuery, min.value, max.value);}
                 });
             }
         }

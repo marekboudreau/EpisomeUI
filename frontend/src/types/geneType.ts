@@ -14,3 +14,8 @@ export interface PlasmidData {
     nucleoid: number;
     percent: number;
 }
+
+export interface PlasmidRegion {
+    start: number;
+    end: number;
+}

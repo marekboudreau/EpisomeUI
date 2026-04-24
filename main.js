@@ -79,6 +79,25 @@ function createWindow() {
     ? spawn('cmd', ['/c', 'npx', 'vite', 'frontend', '--config', 'frontend/vite.config.ts'], { shell: false })
     : spawn('npx', ['vite', 'frontend', '--config', 'frontend/vite.config.ts'], { shell: false });
 
+  // Vérifie si un gene chevauche au moins une région filtrée (recherche binaire)
+  function geneOverlapsRegions(geneStart, geneEnd, regions) {
+    if (!regions || regions.length === 0) return true; // pas de filtre = tout passe
+    
+    let lo = 0, hi = regions.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >>> 1;
+      const region = regions[mid];
+      if (geneEnd < region.start) {
+        hi = mid - 1;
+      } else if (geneStart > region.end) {
+        lo = mid + 1;
+      } else {
+        return true; // chevauchement trouvé
+      }
+    }
+    return false;
+  }
+
   ipcMain.on('start-parsing', (event, filePath, params) => { //est appellé au start de de geneReaderService
     //faire une gestion de l'id unique pour ne pas overloader la ram ou qqc et une autre gestion did unique a cahque tab
     const tabIndex = params.tabIndex
@@ -91,6 +110,7 @@ function createWindow() {
     const requestId = params?.requestId ?? 0;
     const min = params?.min ?? 0;
     const max = params?.max ?? 5000;
+    const filterRegions = params?.filterRegions ?? null;
 
     //lecture du fichier (+injection de signal qui permet d'arreter la lecture)
     const stream = fs.createReadStream(filePath, { signal });
@@ -136,10 +156,14 @@ function createWindow() {
         //si le gene  precedant entre dans ce qui est visible, l'ajouter a la batche. la batche sera envoye a 100 genes
         if (currentGene) {
           if (currentGene.lastNucleoid >= min - buffer) {
-            batch.push(currentGene);
-            if (batch.length >= 100) {
-              event.reply('genes-batch', { genes: batch, requestId: requestId });
-              batch = [];
+            // Filtre par régions plasmidiques si actif
+            const passesFilter = geneOverlapsRegions(currentGene.firstNucleoid, currentGene.lastNucleoid, filterRegions);
+            if (passesFilter) {
+              batch.push(currentGene);
+              if (batch.length >= 100) {
+                event.reply('genes-batch', { genes: batch, requestId: requestId });
+                batch = [];
+              }
             }
           }
         }
@@ -182,7 +206,10 @@ function createWindow() {
     rl.on('close', () => {
       if (signal.aborted) return;
       if (currentGene && currentGene.lastNucleoid >= min - buffer) {
-        batch.push(currentGene);
+        const passesFilter = geneOverlapsRegions(currentGene.firstNucleoid, currentGene.lastNucleoid, filterRegions);
+        if (passesFilter) {
+          batch.push(currentGene);
+        }
       }
 
       if (batch.length > 0) event.reply('genes-batch', { genes: batch, requestId: requestId });
@@ -280,6 +307,61 @@ function createWindow() {
             activePlasmidStreams.delete(filePath);
         }
     });
+  });
+
+  //GESTION DU FILTRE PLASMIDIQUE PAR POURCENTAGE
+  //Scanne le fichier plasmid en streaming, construit des intervalles contigus où percent >= seuil
+  const REGION_MERGE_GAP = 500;
+
+  ipcMain.on('apply-plasmid-filter', (event, filePath, minPercent, requestId) => {
+    const stream = fs.createReadStream(filePath);
+    const rl = readline.createInterface({
+      input: stream,
+      crlfDelay: Infinity
+    });
+
+    const regions = [];
+    let currentRegion = null;
+
+    rl.on('line', (line) => {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 2) return;
+
+      const position = Number(parts[0]);
+      const percent = Number(parts[1]);
+      if (isNaN(position) || isNaN(percent)) return;
+
+      if (percent >= minPercent) {
+        if (currentRegion === null) {
+          currentRegion = { start: position, end: position };
+        } else if (position - currentRegion.end <= REGION_MERGE_GAP) {
+          currentRegion.end = position;
+        } else {
+          regions.push(currentRegion);
+          currentRegion = { start: position, end: position };
+        }
+      } else {
+        if (currentRegion !== null && position - currentRegion.end > REGION_MERGE_GAP) {
+          regions.push(currentRegion);
+          currentRegion = null;
+        }
+      }
+    });
+
+    rl.on('close', () => {
+      if (currentRegion !== null) {
+        regions.push(currentRegion);
+      }
+      event.reply('plasmid-filter-regions', { regions, requestId });
+    });
+
+    rl.on('error', (err) => {
+      console.error('Error scanning plasmid file for filter:', err);
+      event.reply('plasmid-filter-regions', { regions: [], requestId });
+    });
+  });
+
+  ipcMain.on('clear-plasmid-filter', () => {
   });
 
   ipcMain.on('clear-service-state', () => {
