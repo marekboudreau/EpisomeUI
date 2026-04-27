@@ -6,6 +6,7 @@ const ITEM_HEIGHT = 50;
 const GAP = 4;
 const PADDING = 8;
 
+const emit = defineEmits(['close']);
 const props = defineProps<{
     options: Option[];
 }>();
@@ -63,12 +64,15 @@ const navDown = ()=>{
 const validateChoice = () => {
     const option = props.options[hoveredIndex.value];
     if (option) option.action();
+    emit('close');
+    
 }
 onMounted(() => {
     window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowUp') navUp();
         if (e.key === 'ArrowDown') navDown();
         if (e.key === 'Enter') validateChoice();
+        if (e.key === 'Tab') validateChoice();
     });
 });
 
@@ -77,6 +81,7 @@ onUnmounted(() => {
         if (e.key === 'ArrowUp') navUp();
         if (e.key === 'ArrowDown') navDown();
         if (e.key === 'Enter') validateChoice();
+        if (e.key === 'Tab') validateChoice();
     });
 });
 </script>

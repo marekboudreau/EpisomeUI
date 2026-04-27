@@ -19,6 +19,11 @@ const toggleSearch = () => {
         searchQuery.value = '';
     }
 }
+
+const handleValidateChoice = () => {
+    isSearchBarVisible.value = false;
+    searchQuery.value = ''
+}
 </script>
 
 <template>
@@ -28,6 +33,7 @@ const toggleSearch = () => {
                 v-if="suggestions.length > 0"
                 class="suggestionZone" 
                 :options="suggestions"
+                @close="handleValidateChoice"
             />
         </Transition>
         <div class="search-container" :class="{'visible' : isSearchBarVisible}">
