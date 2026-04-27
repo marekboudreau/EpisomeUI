@@ -11,16 +11,16 @@ const tabs = ref<TabState[]>([]);
 const activeTab = ref<number>(0);
 
 const isCurrentTabDefined = computed(() => {
-    if(!activeTab) return
-    if(tabs.value[activeTab.value]?.filePath == null) return false
+    if (!activeTab) return
+    if (tabs.value[activeTab.value]?.filePath == null) return false
     else return true
 })
 
 const layersToShow = computed(() => {
     const active = tabs.value[activeTab.value];
-    if(!active) return [];
+    if (!active) return [];
 
-    const combinedTabs = tabs.value.filter((tab, index) => 
+    const combinedTabs = tabs.value.filter((tab, index) =>
         tab.isCombined && index !== activeTab.value
     );
     return [active, ...combinedTabs];
@@ -53,28 +53,28 @@ function setupFilterListener() {
     });
 }
 
-export function useTabStore(){
+export function useTabStore() {
 
     const getFileName = (filepath: string) => {
         const baseName = filepath.split('/').pop() || '';
-        const name =  baseName.replace(/\.[^/.]+$/, "");
+        const name = baseName.replace(/\.[^/.]+$/, "");
 
         const existingNames = tabs.value.filter((t): t is TabState => t !== null).map(t => t.name);
-        if(!existingNames.includes(name)){
+        if (!existingNames.includes(name)) {
             return name
-        }else{
+        } else {
             let counter = 1;
 
-            while(existingNames.includes(`${name} (${counter})`)){
+            while (existingNames.includes(`${name} (${counter})`)) {
                 counter++
             }
             return `${name} (${counter})`
         }
     }
-    
+
     const saveCurrentTabState = (state: tabUpdate) => {
         const tab = tabs.value[activeTab.value]
-        if(!tab) return
+        if (!tab) return
 
         tabs.value[activeTab.value] = {
             ...tab,
@@ -82,7 +82,7 @@ export function useTabStore(){
         };
     }
 
-    const createTab = (filePath: string) : number => {
+    const createTab = (filePath: string): number => {
         const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
         if (!ALLOWED_FILE_EXTENSIONS.includes(fileExtension)) return activeTab.value
 
@@ -112,7 +112,7 @@ export function useTabStore(){
         return targetIndex
     }
 
-    const createEmptyTab = () =>{
+    const createEmptyTab = () => {
         tabs.value.push({
             id: crypto.randomUUID(),
             min: 0,
@@ -128,7 +128,7 @@ export function useTabStore(){
         })
         return tabs.value.length - 1
     }
-    
+
     const removeTabFromList = (index: number): number | null => {
         const tabToDelete = tabs.value[index];
         if (tabToDelete) {
@@ -137,11 +137,11 @@ export function useTabStore(){
 
         tabs.value.splice(index, 1)
 
-        if(tabs.value.length === 0) return -1; //vide: ramener au menu
+        if (tabs.value.length === 0) return -1; //vide: ramener au menu
 
-        if(activeTab.value === index){
-            return (Math.max(0, index-1))
-        }else{
+        if (activeTab.value === index) {
+            return (Math.max(0, index - 1))
+        } else {
             return null
         }
     }
@@ -166,20 +166,20 @@ export function useTabStore(){
         }
     }
 
-    const updateGenesFromActiveTab = (min: number, max:number) => {
+    const updateGenesFromActiveTab = (min: number, max: number) => {
         tabs.value.forEach((tab, index) => {
-            if(tab.isCombined || index === activeTab.value){
+            if (tab.isCombined || index === activeTab.value) {
                 tab.reader.updateGenes(min, max)
-                if(tab.plasmidDataReader) tab.plasmidDataReader.updateData(min, max)
+                if (tab.plasmidDataReader) tab.plasmidDataReader.updateData(min, max)
             }
         })
     }
-    
-    const changeActiveTab = (index: number) : TabState => {
+
+    const changeActiveTab = (index: number): TabState => {
         activeTab.value = index;
         const tab = tabs.value[activeTab.value]
 
-        if(tab && tab.filePath){
+        if (tab && tab.filePath) {
             if (tab.plasmidFilterRegions.length > 0) {
                 tab.reader.setFilterRegions(tab.plasmidFilterRegions);
             } else {
@@ -188,13 +188,13 @@ export function useTabStore(){
 
             tabs.value[activeTab.value]!.reader.start(tab!.filePath, tab!.min, tab!.max);
             tab!.reader.updateGenes(tab!.min, tab!.max);
-            if(tab.plasmidDataReader) tab.plasmidDataReader.updateData(tab!.min, tab!.max)
+            if (tab.plasmidDataReader) tab.plasmidDataReader.updateData(tab!.min, tab!.max)
         }
 
         return tabs.value[index] as TabState;
     }
 
-    const getTabNumber = () : number => {
+    const getTabNumber = (): number => {
         return tabs.value.length
     }
 
@@ -209,7 +209,7 @@ export function useTabStore(){
         setupFilterListener();
         const tab = tabs.value[activeTab.value];
         if (!tab || !tab.plasmidDataReader || !tab.filePath) return;
-        
+
         const plasmidPath = tab.plasmidDataReader.getFilePath();
         if (!plasmidPath) return;
 
@@ -238,5 +238,5 @@ export function useTabStore(){
         tab.reader.start(tab.filePath, currentMin, currentMax);
     };
 
-    return {activePlasmidData, activePlasmidFilterPercent, layersToShow, isCurrentTabDefined, activeTab:readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter}
+    return { activePlasmidData, activePlasmidFilterPercent, layersToShow, isCurrentTabDefined, activeTab: readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter }
 }

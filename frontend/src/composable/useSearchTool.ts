@@ -2,9 +2,11 @@ import { computed, type Ref } from 'vue';
 import type { Option } from '@/types/contextMenuType';
 import { useNavigation } from './useNavigation';
 import { useTabStore } from '@/stores/tabStore';
+import { useTabs } from './useTabs';
 
 const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
 const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent } = useTabStore();
+const { hasPlasmidReader } = useTabs();
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const highlight = (text: string, query: string) => {
@@ -44,10 +46,10 @@ export function useSearchTool(searchQuery: Ref<string>) {
                 });
             }
 
-            if (numQuery <= 100) {
+            if (numQuery <= 100 && hasPlasmidReader.value) {
                 list.push({
                     label: highlight(`${query}% | Filter plasmidic percent`, query),
-                    action: () => {applyPlasmidFilter(numQuery, min.value, max.value);}
+                    action: () => { applyPlasmidFilter(numQuery, min.value, max.value); }
                 });
             }
         }
