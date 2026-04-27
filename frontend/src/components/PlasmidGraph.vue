@@ -59,7 +59,9 @@ watch(width, (newWidth) => {
 
 watch(activePlasmidData, (newData) => {
   if (u && newData.length > 0) {
+    console.time('uPlot-Update');
     u.setData(dots.value, false);
+    console.timeEnd('uPlot-Update');
   }
 }, { deep: true });
 

@@ -5,7 +5,7 @@ const waitOn = require('wait-on');
 const fs = require('fs');
 const readline = require('readline');
 
-import {geneReaderService} from './frontend/src/services/geneReaderService.ts';
+import { geneReaderService } from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
 const buffer = 10000;
@@ -69,8 +69,8 @@ function createWindow() {
     webPreferences: {
       sandbox: false,
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true, 
-      nodeIntegration: false 
+      contextIsolation: true,
+      nodeIntegration: false
     }
   });
 
@@ -82,7 +82,7 @@ function createWindow() {
   // Vérifie si un gene chevauche au moins une région filtrée (recherche binaire)
   function geneOverlapsRegions(geneStart, geneEnd, regions) {
     if (!regions || regions.length === 0) return true; // pas de filtre = tout passe
-    
+
     let lo = 0, hi = regions.length - 1;
     while (lo <= hi) {
       const mid = (lo + hi) >>> 1;
@@ -127,11 +127,11 @@ function createWindow() {
       stream.destroy();
     };
 
-    let batch = [] 
+    let batch = []
     let currentGene = null;
 
     const isNewFile = filePath !== lastProcessedFilePath
-    if(isNewFile){
+    if (isNewFile) {
       lastProcessedFilePath = filePath
     }
     let totalGenomLengthFound = false;
@@ -146,13 +146,13 @@ function createWindow() {
           totalGenomLengthFound = true;
         }
       }
-      
+
       const newGene = geneReaderService.parseLine(line);//transforme la ligne en gene (c'est plus qu'une ligne, c'est toutes les informations d'un gene)
       if (newGene) {
         //empeche les genes qui sont en double mais qu'un des deux est cds d'apparaitre deux fois
         if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
           if (newGene.type === 'cds') currentGene.type = 'cds';
-          return; 
+          return;
         }
 
         //si le gene  precedant entre dans ce qui est visible, l'ajouter a la batche. la batche sera envoye a 100 genes
@@ -179,27 +179,27 @@ function createWindow() {
         }
 
         currentGene = newGene;
-        return; 
+        return;
       }
 
       //construit le currentgene avec les informations qui manque
       if (currentGene) {
         const trimmed = line.trim();
-        if (trimmed.startsWith('/gene=')) 
-            currentGene.name = (currentGene.name || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/locus_tag=')) 
-            currentGene.locusTag = (currentGene.locusTag || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/product=')) 
-            currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/protein_id=')) 
-            currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        if (trimmed.startsWith('/gene='))
+          currentGene.name = (currentGene.name || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/locus_tag='))
+          currentGene.locusTag = (currentGene.locusTag || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/product='))
+          currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/protein_id='))
+          currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
         else if (trimmed.startsWith('/translation=')) {
-            currentGene.translation = (currentGene.translation || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-            currentGene.isReadingTranslation = true;
+          currentGene.translation = (currentGene.translation || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+          currentGene.isReadingTranslation = true;
         } else if (currentGene.isReadingTranslation && !trimmed.startsWith('/')) {
-            currentGene.translation += trimmed.replace(/[\s"]/g, '');
+          currentGene.translation += trimmed.replace(/[\s"]/g, '');
         } else if (trimmed.startsWith('/')) {
-            currentGene.isReadingTranslation = false;
+          currentGene.isReadingTranslation = false;
         }
       }
     });
@@ -215,12 +215,12 @@ function createWindow() {
       }
 
       if (batch.length > 0) event.reply('genes-batch', { genes: batch, requestId: requestId });
-      event.reply('parsing-status', {state: 'finished', requestId: requestId});
+      event.reply('parsing-status', { state: 'finished', requestId: requestId });
     });
 
 
     rl.on('error', (err) => {
-        if (err.name === 'AbortError') return;
+      if (err.name === 'AbortError') return;
     });
   })
 
@@ -244,70 +244,84 @@ function createWindow() {
   const activePlasmidStreams = new Map();
 
   ipcMain.on('start-plasmid-parsing', (event, filePath, params) => {
-    const {min, max, requestId, step} = params;
+    let batchCountForThisRequest = 0; //debug
 
-    //si deja en cours de lecture, annuler lautre lecture
+    const { min, max, requestId, step } = params;
+    const startReq = performance.now(); // Pour mesurer la durée réelle
+
     if (activePlasmidStreams.has(filePath)) {
-      const oldReader = activePlasmidStreams.get(filePath);
-      oldReader.rl.close();
-      oldReader.stream.destroy();
+        const oldReader = activePlasmidStreams.get(filePath);
+        oldReader.rl.removeAllListeners();
+        oldReader.rl.close();
+        oldReader.stream.destroy();
     }
 
-    //demarrer le stream de lecture
     const stream = fs.createReadStream(filePath);
-    const rl = readline.createInterface({
-        input: stream,
-        crlfDelay: Infinity
-    });
+    const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
-    //ajouter dans la liste qui track les lectures en cours et vide la batch actuelle
-    activePlasmidStreams.set(filePath, { rl, stream });
+    activePlasmidStreams.set(filePath, { rl, stream, requestId });
+    
     let batch = [];
+    let stepCount = step;
+    let linesParsed = 0;
+    let itemsFound = 0;
 
-    //a chaque lignes, ajouter les donnes interessantes
-    let stepCount = step
     rl.on('line', (line) => {
-      const parts = line.trim().split(/\s+/);
-      if (parts.length < 5) return;
-
-      const position = Number(parts[0]);
-
-      //si dans lecran + buffer, ajouter dans la liste
-      if (position >= min - buffer && position <= max + buffer) {
-        stepCount++;
-        if (stepCount < step) return;
-
-        batch.push({
-          nucleoid: position,
-          percent: Number(parts[1])
-        });
-
-        stepCount = 0;
-
-        if (batch.length >= 500) {
-            event.reply('plasmid-batch', { items: batch, requestId });
-            batch = [];
+        linesParsed++;
+        const currentStreamInfo = activePlasmidStreams.get(filePath);
+        
+        if (!currentStreamInfo || currentStreamInfo.requestId !== requestId) {
+            rl.close();
+            stream.destroy();
+            return;
         }
-      }
 
-      //a la fin, stopper la leccture
-      if (position > max + buffer) {
-          rl.close();
-          stream.destroy();
-      }
+        // Optimisation : split une seule fois
+        const parts = line.trim().split(/\s+/);
+        if (parts.length < 5) return;
+
+        const position = parseInt(parts[0], 10);
+
+        if (position >= min - buffer && position <= max + buffer) {
+            stepCount++;
+            if (stepCount < step) return;
+
+            itemsFound++;
+            batch.push({
+                nucleoid: position,
+                percent: Number(parts[1])
+            });
+
+            stepCount = 0;
+
+            if (batch.length >= 500) {
+              batchCountForThisRequest++;//debug
+                event.reply('plasmid-batch', { items: batch, requestId });
+                batch = [];
+            }
+        }
+
+        if (position > max + buffer) {
+            rl.close();
+            stream.destroy();
+            return;
+        }
     });
 
-    //a la fermeture, envoyer les dernieres donnes, vider la batch et prevenir le reader que la lecture est fini
     rl.on('close', () => {
-        if (batch.length > 0) {
-          event.reply('plasmid-batch', { items: batch, requestId });
-          batch = [];
-        }
-        //event.reply('plasmid-parsing-finished', { requestId });
+        const infoAtClose = activePlasmidStreams.get(filePath);
 
-        if (activePlasmidStreams.get(filePath)?.rl === rl) {
+        if (infoAtClose && infoAtClose.requestId === requestId) {
+            if (batch.length > 0) {
+              batchCountForThisRequest++;//debug
+              console.log(`[MAIN] 🏁 Fin Req ${requestId} | Total batchs envoyés: ${batchCountForThisRequest}`);
+              event.reply('plasmid-batch', { items: batch, requestId });
+            }else{
+              event.reply('plasmid-batch', { items: [], requestId });
+            }
             activePlasmidStreams.delete(filePath);
         }
+        console.log(`[2. MAIN CLOSE] ✅ Fin de lecture pour: ${requestId}`);
     });
   });
 
@@ -371,14 +385,14 @@ function createWindow() {
     lastProcessedFilePath = null;
   });
 
-  const pythonPath = isWindows 
+  const pythonPath = isWindows
     ? path.join(__dirname, 'backend', '.venv', 'Scripts', 'python.exe')
     : path.join(__dirname, 'backend', '.venv', 'bin', 'python3');
   const scriptPath = path.join(__dirname, 'backend', 'main.py');
   pythonProcess = spawn(pythonPath, [scriptPath]);
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
-    win.loadURL('http://127.0.0.1:5173'); 
+    win.loadURL('http://127.0.0.1:5173');
     win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
