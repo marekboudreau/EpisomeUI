@@ -314,14 +314,12 @@ function createWindow() {
         if (infoAtClose && infoAtClose.requestId === requestId) {
             if (batch.length > 0) {
               batchCountForThisRequest++;//debug
-              console.log(`[MAIN] 🏁 Fin Req ${requestId} | Total batchs envoyés: ${batchCountForThisRequest}`);
               event.reply('plasmid-batch', { items: batch, requestId });
             }else{
               event.reply('plasmid-batch', { items: [], requestId });
             }
             activePlasmidStreams.delete(filePath);
         }
-        console.log(`[2. MAIN CLOSE] ✅ Fin de lecture pour: ${requestId}`);
     });
   });
 
@@ -373,7 +371,6 @@ function createWindow() {
     });
 
     rl.on('error', (err) => {
-      console.error('Error scanning plasmid file for filter:', err);
       event.reply('plasmid-filter-regions', { regions: [], requestId });
     });
   });

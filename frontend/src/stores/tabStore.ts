@@ -4,6 +4,9 @@ import { plasmidReaderService } from "@/services/plasmidReaderService";
 import type { TabState, tabUpdate } from "@/types/positionType";
 import type { PlasmidData, PlasmidRegion } from "@/types/geneType";
 import { computed, markRaw, readonly, ref, shallowRef } from "vue";
+import { useNavigation } from "@/composable/useNavigation";
+
+
 
 const ALLOWED_FILE_EXTENSIONS = ['gbff', 'gff3', 'gbk']
 
@@ -29,6 +32,7 @@ const layersToShow = computed(() => {
 const activePlasmidData = computed<PlasmidData[]>(() => {
     const active = tabs.value[activeTab.value];
     if (!active || !active.plasmidDataReader) return [];
+    console.log("demande de data: " + active.plasmidDataReader.data.value) //se fait pas assez souvent
     return active.plasmidDataReader.data.value;
 });
 
@@ -190,7 +194,7 @@ export function useTabStore() {
         finalUpdateTimeout = setTimeout(() => {
             tabs.value.forEach((tab, index) => {
                 if ((tab.isCombined || index === activeTab.value) && tab.plasmidDataReader) {
-                    (tab.plasmidDataReader as any).isWaiting = false; 
+                    (tab.plasmidDataReader as any).isWaiting = false;
                     tab.plasmidDataReader.updateData(min, max);
                 }
             });

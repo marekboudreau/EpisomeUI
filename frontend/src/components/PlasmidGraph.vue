@@ -7,7 +7,7 @@ import "uplot/dist/uPlot.min.css";
 import { useNavigation } from '@/composable/useNavigation';
 import { useWindowSize } from '@/composable/useWindowSize';
 
-let u: uPlot;
+let u: uPlot | undefined = undefined;
 const chartRef = ref<HTMLElement | null>(null);
 
 const { width } = useWindowSize();
@@ -36,19 +36,28 @@ const opts: any = {
     { show: false },
     { show: false }
   ]
-} 
+}
 
 const dots = computed<AlignedData>(() => {
   return [
-    activePlasmidData.value.map(dot => dot.nucleoid), 
+    activePlasmidData.value.map(dot => dot.nucleoid),
     activePlasmidData.value.map(dot => dot.percent)
   ];
 });
 
-onMounted(() => {
-  if (chartRef.value) {
-    u = new uPlot(opts, [[], []], chartRef.value);
+const initPlot = () => {
+  if (u) u.destroy();
+  if (chartRef.value && activePlasmidData.value.length > 0) {
+    const finalOpts = {
+      ...opts,
+      width: chartRef.value.offsetWidth || width.value,
+    };
+    u = new uPlot(finalOpts, dots.value, chartRef.value);
   }
+};
+
+onMounted(() => {
+  initPlot();
 });
 
 watch(width, (newWidth) => {
@@ -57,11 +66,9 @@ watch(width, (newWidth) => {
   }
 });
 
-watch(activePlasmidData, (newData) => {
-  if (u && newData.length > 0) {
-    console.time('uPlot-Update');
+watch(activePlasmidData, () => {
+  if (u) {
     u.setData(dots.value, false);
-    console.timeEnd('uPlot-Update');
   }
 }, { deep: true });
 
@@ -81,21 +88,22 @@ onUnmounted(() => {
 
 <template>
   <div class="graph-container">
-    <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true"/>
-    <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef"/>
+    <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
+    <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef" />
   </div>
 </template>
 
 <style>
 .graph-container {
-  position: absolute; 
+  position: absolute;
   left: 0;
   right: 0;
-  height: 250px; 
+  height: 250px;
   width: 100%;
   z-index: 0;
   background-color: var(--graph-background-color);
 }
+
 .graph {
   width: 100%;
   height: 100%;

@@ -80,7 +80,7 @@ export function useTabs() {
             addPlasmidReader(reader);
             hasPlasmidReader.value = true;
             reader.updateData(min.value, max.value);
-        }
+        }//TODO ELSE
     }
     /*
         const combineTabs = (indexToCombine: number) => {        
