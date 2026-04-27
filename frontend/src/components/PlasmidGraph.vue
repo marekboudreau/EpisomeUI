@@ -67,6 +67,7 @@ watch(width, (newWidth) => {
 });
 
 watch(activePlasmidData, () => {
+  if (!u) initPlot();
   if (u) {
     u.setData(dots.value, false);
   }

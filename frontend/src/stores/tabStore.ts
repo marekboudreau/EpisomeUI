@@ -32,8 +32,8 @@ const layersToShow = computed(() => {
 const activePlasmidData = computed<PlasmidData[]>(() => {
     const active = tabs.value[activeTab.value];
     if (!active || !active.plasmidDataReader) return [];
-    console.log("demande de data: " + active.plasmidDataReader.data.value) //se fait pas assez souvent
-    return active.plasmidDataReader.data.value;
+    console.log("demande de data: ", active.plasmidDataReader.data.value) //se fait pas assez souvent
+    return [...active.plasmidDataReader.data.value];
 });
 
 const activePlasmidFilterPercent = computed<number | null>(() => {
