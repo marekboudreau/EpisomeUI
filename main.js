@@ -244,82 +244,113 @@ function createWindow() {
   const activePlasmidStreams = new Map();
 
   ipcMain.on('start-plasmid-parsing', (event, filePath, params) => {
-    let batchCountForThisRequest = 0; //debug
-
     const { min, max, requestId, step } = params;
-    const startReq = performance.now(); // Pour mesurer la durée réelle
 
-    if (activePlasmidStreams.has(filePath)) {
-        const oldReader = activePlasmidStreams.get(filePath);
-        oldReader.rl.removeAllListeners();
-        oldReader.rl.close();
-        oldReader.stream.destroy();
+    const existing = activePlasmidStreams.get(filePath);
+    // On réutilise si c'est le même pas (step)
+    if (existing && existing.step === step) {
+      existing.requestId = requestId;
+
+      // Forward : le cache couvre déjà le début de la nouvelle plage
+      const hasStartInCache = existing.items.length > 0 && existing.items[0].nucleoid <= min - buffer;
+
+      if (hasStartInCache) {
+        existing.min = min;
+        existing.max = max;
+
+        const reusable = existing.items.filter(item => item.nucleoid >= min - buffer && item.nucleoid <= max + buffer);
+        event.reply('plasmid-batch', { items: reusable, requestId });
+        return;
+      }
+    }
+
+    // Récupérer les items réutilisables avant de détruire le stream
+    let cachedItems = [];
+    let cachedEnd = -1;
+    if (existing && existing.step === step && existing.items.length > 0) {
+      cachedItems = existing.items.filter(item => item.nucleoid >= min - buffer && item.nucleoid <= max + buffer);
+      if (cachedItems.length > 0) {
+        cachedEnd = cachedItems[cachedItems.length - 1].nucleoid;
+        event.reply('plasmid-batch', { items: cachedItems, requestId });
+      }
+    }
+
+    if (existing) {
+      existing.rl.removeAllListeners();
+      existing.rl.close();
+      existing.stream.destroy();
     }
 
     const stream = fs.createReadStream(filePath);
     const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
-    activePlasmidStreams.set(filePath, { rl, stream, requestId });
-    
-    let batch = [];
-    let stepCount = step;
-    let linesParsed = 0;
-    let itemsFound = 0;
+    const state = {
+      rl,
+      stream,
+      requestId,
+      min,
+      max,
+      step,
+      items: [...cachedItems],
+      batch: [],
+      stepCount: step,
+      cachedEnd
+    };
+    activePlasmidStreams.set(filePath, state);
 
     rl.on('line', (line) => {
-        linesParsed++;
-        const currentStreamInfo = activePlasmidStreams.get(filePath);
-        
-        if (!currentStreamInfo || currentStreamInfo.requestId !== requestId) {
-            rl.close();
-            stream.destroy();
-            return;
+      const currentState = activePlasmidStreams.get(filePath);
+      if (!currentState || currentState.rl !== rl) {
+        rl.close();
+        stream.destroy();
+        return;
+      }
+
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 5) return;
+
+      const position = parseInt(parts[0], 10);
+
+      if (position >= currentState.min - buffer && position <= currentState.max + buffer) {
+        currentState.stepCount++;
+        if (currentState.stepCount < currentState.step) return;
+        currentState.stepCount = 0;
+
+        // Skip les positions déjà en cache (backward reuse)
+        if (currentState.cachedEnd >= 0 && position <= currentState.cachedEnd) return;
+
+        const item = {
+          nucleoid: position,
+          percent: Number(parts[1])
+        };
+
+        currentState.items.push(item);
+        currentState.batch.push(item);
+
+        if (currentState.batch.length >= 500) {
+          event.reply('plasmid-batch', { items: currentState.batch, requestId: currentState.requestId });
+          currentState.batch = [];
         }
+      }
 
-        // Optimisation : split une seule fois
-        const parts = line.trim().split(/\s+/);
-        if (parts.length < 5) return;
-
-        const position = parseInt(parts[0], 10);
-
-        if (position >= min - buffer && position <= max + buffer) {
-            stepCount++;
-            if (stepCount < step) return;
-
-            itemsFound++;
-            batch.push({
-                nucleoid: position,
-                percent: Number(parts[1])
-            });
-
-            stepCount = 0;
-
-            if (batch.length >= 500) {
-              batchCountForThisRequest++;//debug
-                event.reply('plasmid-batch', { items: batch, requestId });
-                batch = [];
-            }
-        }
-
-        if (position > max + buffer) {
-            rl.close();
-            stream.destroy();
-            return;
-        }
+      if (position > currentState.max + buffer) {
+        rl.close();
+        stream.destroy();
+        return;
+      }
     });
 
     rl.on('close', () => {
-        const infoAtClose = activePlasmidStreams.get(filePath);
-
-        if (infoAtClose && infoAtClose.requestId === requestId) {
-            if (batch.length > 0) {
-              batchCountForThisRequest++;//debug
-              event.reply('plasmid-batch', { items: batch, requestId });
-            }else{
-              event.reply('plasmid-batch', { items: [], requestId });
-            }
-            activePlasmidStreams.delete(filePath);
+      const currentState = activePlasmidStreams.get(filePath);
+      if (currentState && currentState.rl === rl) {
+        if (currentState.batch.length > 0) {
+          event.reply('plasmid-batch', { items: currentState.batch, requestId: currentState.requestId });
+        } else if (currentState.items.length === 0) {
+          // On n'envoie un batch vide que si on n'a absolument rien trouvé
+          event.reply('plasmid-batch', { items: [], requestId: currentState.requestId });
         }
+        activePlasmidStreams.delete(filePath);
+      }
     });
   });
 

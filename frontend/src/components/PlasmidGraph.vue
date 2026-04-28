@@ -17,7 +17,7 @@ const { min, max } = useNavigation();
 const opts: any = {
   width: width.value,
   height: 250,
-  padding: [0, 40, 0, 40],
+  padding: [0, 0, 0, 0],
   legend: { show: false },
   scales: {
     x: { time: false },

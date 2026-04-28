@@ -32,7 +32,6 @@ const layersToShow = computed(() => {
 const activePlasmidData = computed<PlasmidData[]>(() => {
     const active = tabs.value[activeTab.value];
     if (!active || !active.plasmidDataReader) return [];
-    console.log("demande de data: ", active.plasmidDataReader.data.value) //se fait pas assez souvent
     return [...active.plasmidDataReader.data.value];
 });
 
@@ -176,7 +175,6 @@ export function useTabStore() {
     const updateGenesFromActiveTab = (min: number, max: number) => {
         tabs.value.forEach((tab, index) => {
             if (tab.isCombined || index === activeTab.value) {
-                // 1. Toujours instantané pour les gènes
                 tab.reader.updateGenes(min, max);
 
                 // 2. Debounce de 40ms pour le graphique (évite la saturation)
