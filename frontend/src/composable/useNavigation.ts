@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { INITIAL_GENE_RANGE } from '../constants';
 import { LampWallDown } from 'lucide-vue-next';
 import { useArrowStyle } from './useArrowStyle';
@@ -31,6 +31,13 @@ const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 const isSwitchingTab = ref(false);
+
+const isScrolling = ref(false);
+let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
+
+const isMovingFast = computed(() => {
+    return isDragging.value || isScrolling.value || Math.abs(velocity.value) > 2;
+});
 
 const { updateGenesFromActiveTab } = useTabStore();
 
@@ -114,6 +121,13 @@ export function useNavigation() {
                 max.value = newMin + zoom.value;
             }
         }
+        
+        isScrolling.value = true;
+        if (scrollTimeout) clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            isScrolling.value = false;
+        }, 150);
+
         applyLimits();
         updateGenesFromActiveTab(min.value, max.value);
     };
@@ -249,6 +263,7 @@ export function useNavigation() {
         isAnyGeneSelected,
         selectedGene,
         isSwitchingTab,
+        isMovingFast,
         setTotalGenomeLength,
         getTotalGenomeLength,
         handleHorizontalScroll,

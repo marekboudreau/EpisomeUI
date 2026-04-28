@@ -8,9 +8,11 @@ export class plasmidReaderService {
     private filePath: string;
     private currentRequestId: number = 0;
     private lastProcessedId: number = -1;
+    public readonly readerId: string;
 
     constructor(filePath: string) {
         this.filePath = filePath
+        this.readerId = crypto.randomUUID();
         this.setupListeners();
     }
 
@@ -24,17 +26,16 @@ export class plasmidReaderService {
                 return;
             }
             if (this.lastProcessedId !== response.requestId) {
-                this.data.value = [...response.items];
+                this.data.value = response.items;
                 this.lastProcessedId = response.requestId;
             } else {
-            
-                this.data.value.push(...response.items);
+                this.data.value = [...this.data.value, ...response.items];
             }
         });
     }
 
     public updateData(min: number, max: number) {
-        if (!this.filePath) return; // On ignore si une requête est déjà en cours
+        if (!this.filePath) return; 
 
         this.currentRequestId = Date.now();
 
@@ -42,7 +43,8 @@ export class plasmidReaderService {
             min,
             max,
             requestId: this.currentRequestId,
-            step: Math.max(1, Math.round((max - min) / MAX_POINTS_ON_GRAPH))
+            step: Math.max(1, Math.round((max - min) / MAX_POINTS_ON_GRAPH)),
+            readerId: this.readerId
         });
     }
 }

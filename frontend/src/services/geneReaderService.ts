@@ -1,11 +1,11 @@
 import type {Gene} from '../types/geneType'
 import type { PlasmidRegion } from '../types/geneType'
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 const timeLimitBeforeGeneUpdate = 200
 
 export class geneReaderService{
-    public genes = ref<Gene[]>([]);
+    public genes = shallowRef<Gene[]>([]);
     private nextGeneBatch: Gene[] = [];
     private static lastGene: Gene | null = null;
 

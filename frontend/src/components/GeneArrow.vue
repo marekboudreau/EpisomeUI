@@ -15,8 +15,8 @@ const props = defineProps<{
   isAnyGeneSelected: boolean
 }>();
 
-const {focus, isFocusing, stopFocusing, selectedGene} = useNavigation();
-const {height, width} = useArrowStyle(props);
+const {focus, isFocusing, stopFocusing, selectedGene, isMovingFast} = useNavigation();
+const {height, width, isZoomedOut} = useArrowStyle(props);
 
 const isHovered = ref(false);
 
@@ -30,7 +30,9 @@ const containerStyle = computed(() => ({
   top: '50%',
   translate: isSelected.value ? '0 0' : (props.gene.isComplement ? '0 105px' : '0 -105px'),
   width: width.value,
-  left: props.leftPos + '%'
+  left: props.leftPos + '%',
+  height: height.value + 'px',
+  marginTop: -(height.value / 2) + 'px'
 }));
 
 const closeButtonHorizontalPose = computed(() => {
@@ -51,18 +53,21 @@ const stopShowingDetails = () => {
     class="arrow-container"
     :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing}"
     :style="containerStyle"
-    @mouseenter="isHovered = true" 
-    @mouseleave="isHovered = false"
-    @click="showDetails"
+    v-on="isMovingFast ? {} : { mouseenter: () => isHovered = true, mouseleave: () => isHovered = false, click: showDetails }"
   >
-    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin" :class="{'rubber-effect': isSelected && !isFocusing}"/>
+    <template v-if="!isZoomedOut">
+      <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin" :class="{'rubber-effect': isSelected && !isFocusing}"/>
 
-    <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']" @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose"/>
+      <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']" @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose"/>
 
-    <GeneInfos class="gene-info-hidden" :class="{'gene-info' : isSelected}" :gene="props.gene"/>
+      <GeneInfos class="gene-info-hidden" :class="{'gene-info' : isSelected}" :gene="props.gene"/>
 
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
+      <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
+      <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
+    </template>
+    <template v-else>
+      <div class="lod-shape" :style="{ backgroundColor: gene.isComplement ? 'var(--red-arrow-color)' : 'var(--blue-arrow-color)' }"></div>
+    </template>
   </div>
 </template>
 
@@ -74,12 +79,15 @@ const stopShowingDetails = () => {
   contain: layout style;
   z-index: 1;
 
-  height: v-bind("height + 'px'");
-  margin-top: v-bind("-(height / 2) + 'px'");
-
   animation: entrance-animation 0.5s ease-out forwards;
   transition: 
     margin-top 0.5s ease-out,
+}
+
+.lod-shape {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
 }
 
 /*Gestion de l'animation de zoom et de dezoom*/

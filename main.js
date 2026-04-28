@@ -8,7 +8,7 @@ const readline = require('readline');
 import { geneReaderService } from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
-const buffer = 10000;
+const MIN_BUFFER = 10000;
 
 let win;
 let pythonProcess = null;
@@ -110,6 +110,7 @@ function createWindow() {
     const requestId = params?.requestId ?? 0;
     const min = params?.min ?? 0;
     const max = params?.max ?? 5000;
+    const dynamicBuffer = Math.max(MIN_BUFFER, Math.round((max - min) / 2));
     const filterRegions = params?.filterRegions ?? null;
 
     require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions }, null, 2));
@@ -157,7 +158,7 @@ function createWindow() {
 
         //si le gene  precedant entre dans ce qui est visible, l'ajouter a la batche. la batche sera envoye a 100 genes
         if (currentGene) {
-          if (currentGene.lastNucleoid >= min - buffer) {
+          if (currentGene.lastNucleoid >= min - dynamicBuffer) {
             // Filtre par régions plasmidiques si actif
             const passesFilter = geneOverlapsRegions(currentGene.firstNucleoid, currentGene.lastNucleoid, filterRegions);
             if (passesFilter) {
@@ -171,7 +172,7 @@ function createWindow() {
         }
 
         //arreter tout si le gene actuelle depasse ce qui est a l'ecran (+ le buffer)
-        if (newGene.firstNucleoid > max + buffer) {
+        if (newGene.firstNucleoid > max + dynamicBuffer) {
           currentGene = null;
           rl.close();
           stream.destroy();
@@ -182,32 +183,13 @@ function createWindow() {
         return;
       }
 
-      //construit le currentgene avec les informations qui manque
-      if (currentGene) {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('/gene='))
-          currentGene.name = (currentGene.name || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/locus_tag='))
-          currentGene.locusTag = (currentGene.locusTag || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/product='))
-          currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/protein_id='))
-          currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/translation=')) {
-          currentGene.translation = (currentGene.translation || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-          currentGene.isReadingTranslation = true;
-        } else if (currentGene.isReadingTranslation && !trimmed.startsWith('/')) {
-          currentGene.translation += trimmed.replace(/[\s"]/g, '');
-        } else if (trimmed.startsWith('/')) {
-          currentGene.isReadingTranslation = false;
-        }
-      }
+
     });
 
     //gestion d'arret de la lecture du fichier 
     rl.on('close', () => {
       if (signal.aborted) return;
-      if (currentGene && currentGene.lastNucleoid >= min - buffer) {
+      if (currentGene && currentGene.lastNucleoid >= min - dynamicBuffer) {
         const passesFilter = geneOverlapsRegions(currentGene.firstNucleoid, currentGene.lastNucleoid, filterRegions);
         if (passesFilter) {
           batch.push(currentGene);
@@ -241,86 +223,145 @@ function createWindow() {
     return await countLines(filePath);
   });
 
-  const activePlasmidStreams = new Map();
+  const activePlasmidRequests = new Map(); // Track current request per file
+  const plasmidFileCaches = new Map(); // Cache per file: { data: [{nucleoid, percent}], isFullyParsed, lastParsedPosition, emitter }
+
 
   ipcMain.on('start-plasmid-parsing', (event, filePath, params) => {
-    let batchCountForThisRequest = 0; //debug
+    const { min, max, requestId, step, readerId } = params;
+    const dynamicBuffer = Math.max(MIN_BUFFER, Math.round((max - min) / 2));
 
-    const { min, max, requestId, step } = params;
-    const startReq = performance.now(); // Pour mesurer la durée réelle
+    // Register active request per reader (tab instance)
+    activePlasmidRequests.set(readerId, { requestId });
 
-    if (activePlasmidStreams.has(filePath)) {
-        const oldReader = activePlasmidStreams.get(filePath);
-        oldReader.rl.removeAllListeners();
-        oldReader.rl.close();
-        oldReader.stream.destroy();
+    let cache = plasmidFileCaches.get(filePath);
+    if (!cache) {
+        cache = {
+            data: [],
+            lastParsedPosition: -1,
+            isFullyParsed: false,
+            emitter: new (require('events').EventEmitter)()
+        };
+        plasmidFileCaches.set(filePath, cache);
+
+        // Start background parsing
+        const stream = fs.createReadStream(filePath);
+        const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+        
+        let linesParsed = 0;
+        rl.on('line', (line) => {
+            const parts = line.trim().split(/\s+/);
+            if (parts.length < 5) return;
+            const position = parseInt(parts[0], 10);
+            
+            cache.data.push({ nucleoid: position, percent: Number(parts[1]) });
+            cache.lastParsedPosition = position;
+            
+            linesParsed++;
+            if (linesParsed % 1000 === 0) {
+                cache.emitter.emit('data');
+            }
+        });
+        
+        rl.on('close', () => {
+            cache.isFullyParsed = true;
+            cache.emitter.emit('end');
+        });
     }
 
-    const stream = fs.createReadStream(filePath);
-    const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
-
-    activePlasmidStreams.set(filePath, { rl, stream, requestId });
+    const targetMin = min - dynamicBuffer;
+    const targetMax = max + dynamicBuffer;
     
+    let currentIndex = 0;
     let batch = [];
     let stepCount = step;
-    let linesParsed = 0;
-    let itemsFound = 0;
+    let sentBatches = 0;
 
-    rl.on('line', (line) => {
-        linesParsed++;
-        const currentStreamInfo = activePlasmidStreams.get(filePath);
-        
-        if (!currentStreamInfo || currentStreamInfo.requestId !== requestId) {
-            rl.close();
-            stream.destroy();
-            return;
+    // Finds start index in cache.data using binary search for performance
+    let low = 0;
+    let high = cache.data.length - 1;
+    while (low <= high) {
+        const mid = (low + high) >>> 1;
+        if (cache.data[mid].nucleoid < targetMin) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    currentIndex = low;
+
+    const processAvailable = () => {
+        const currentReq = activePlasmidRequests.get(readerId);
+        if (!currentReq || currentReq.requestId !== requestId) {
+            return true; // Aborted, consider finished to stop listening
         }
 
-        // Optimisation : split une seule fois
-        const parts = line.trim().split(/\s+/);
-        if (parts.length < 5) return;
-
-        const position = parseInt(parts[0], 10);
-
-        if (position >= min - buffer && position <= max + buffer) {
+        while (currentIndex < cache.data.length) {
+            const item = cache.data[currentIndex];
+            currentIndex++;
+            
+            if (item.nucleoid < targetMin) continue;
+            if (item.nucleoid > targetMax) {
+                if (batch.length > 0) {
+                    event.reply('plasmid-batch', { items: batch, requestId });
+                    sentBatches++;
+                } else if (sentBatches === 0 && batch.length === 0) { // sending empty batch if nothing matched 
+                    event.reply('plasmid-batch', { items: [], requestId });
+                    sentBatches++;
+                }
+                return true; // Reached targetMax
+            }
+            
             stepCount++;
-            if (stepCount < step) return;
-
-            itemsFound++;
-            batch.push({
-                nucleoid: position,
-                percent: Number(parts[1])
-            });
-
-            stepCount = 0;
-
-            if (batch.length >= 500) {
-              batchCountForThisRequest++;//debug
-                event.reply('plasmid-batch', { items: batch, requestId });
-                batch = [];
+            if (stepCount >= step) {
+                batch.push(item);
+                stepCount = 0;
+                if (batch.length >= 500) {
+                    event.reply('plasmid-batch', { items: batch, requestId });
+                    sentBatches++;
+                    batch = [];
+                }
             }
         }
+        return false; // Need more data
+    };
 
-        if (position > max + buffer) {
-            rl.close();
-            stream.destroy();
-            return;
+    if (processAvailable()) return;
+
+    if (cache.isFullyParsed) {
+        if (batch.length > 0) {
+            event.reply('plasmid-batch', { items: batch, requestId });
+            sentBatches++;
+        } else if (sentBatches === 0) {
+            event.reply('plasmid-batch', { items: [], requestId });
+            sentBatches++;
         }
-    });
+        return;
+    }
 
-    rl.on('close', () => {
-        const infoAtClose = activePlasmidStreams.get(filePath);
-
-        if (infoAtClose && infoAtClose.requestId === requestId) {
-            if (batch.length > 0) {
-              batchCountForThisRequest++;//debug
-              event.reply('plasmid-batch', { items: batch, requestId });
-            }else{
-              event.reply('plasmid-batch', { items: [], requestId });
-            }
-            activePlasmidStreams.delete(filePath);
+    const onData = () => {
+        if (processAvailable()) cleanup();
+    };
+    const onEnd = () => {
+        processAvailable();
+        if (batch.length > 0) {
+            event.reply('plasmid-batch', { items: batch, requestId });
+            sentBatches++;
         }
-    });
+        else if (sentBatches === 0) {
+            event.reply('plasmid-batch', { items: [], requestId });
+            sentBatches++;
+        }
+        cleanup();
+    };
+    
+    const cleanup = () => {
+        cache.emitter.off('data', onData);
+        cache.emitter.off('end', onEnd);
+    };
+
+    cache.emitter.on('data', onData);
+    cache.emitter.on('end', onEnd);
   });
 
   //GESTION DU FILTRE PLASMIDIQUE PAR POURCENTAGE
@@ -328,51 +369,56 @@ function createWindow() {
   const REGION_MERGE_GAP = 500;
 
   ipcMain.on('apply-plasmid-filter', (event, filePath, minPercent, requestId) => {
-    const stream = fs.createReadStream(filePath);
-    const rl = readline.createInterface({
-      input: stream,
-      crlfDelay: Infinity
-    });
+    let cache = plasmidFileCaches.get(filePath);
+    
+    // Si pas de cache, on retourne vide car le cache devrait être initialisé par start-plasmid-parsing
+    if (!cache) {
+        event.reply('plasmid-filter-regions', { regions: [], requestId });
+        return;
+    }
 
-    const regions = [];
-    let currentRegion = null;
+    const processFilter = () => {
+        const regions = [];
+        let currentRegion = null;
 
-    rl.on('line', (line) => {
-      const parts = line.trim().split(/\s+/);
-      if (parts.length < 5) return;
+        for (const item of cache.data) {
+            const position = item.nucleoid;
+            const percent = item.percent;
 
-      const position = Number(parts[0]);
-      const percent = Number(parts[1]);
-      if (isNaN(position) || isNaN(percent)) return;
-
-      if (percent >= minPercent) {
-        if (currentRegion === null) {
-          currentRegion = { start: position, end: position };
-        } else if (position - currentRegion.end <= REGION_MERGE_GAP) {
-          currentRegion.end = position;
-        } else {
-          regions.push(currentRegion);
-          currentRegion = { start: position, end: position };
+            if (percent >= minPercent) {
+                if (currentRegion === null) {
+                    currentRegion = { start: position, end: position };
+                } else if (position - currentRegion.end <= REGION_MERGE_GAP) {
+                    currentRegion.end = position;
+                } else {
+                    regions.push(currentRegion);
+                    currentRegion = { start: position, end: position };
+                }
+            } else {
+                if (currentRegion !== null && position - currentRegion.end > REGION_MERGE_GAP) {
+                    regions.push(currentRegion);
+                    currentRegion = null;
+                }
+            }
         }
-      } else {
-        if (currentRegion !== null && position - currentRegion.end > REGION_MERGE_GAP) {
-          regions.push(currentRegion);
-          currentRegion = null;
+
+        if (currentRegion !== null) {
+            regions.push(currentRegion);
         }
-      }
-    });
+        
+        require('fs').writeFileSync(require('path').join(__dirname, 'debug_regions.json'), JSON.stringify({ filePath, minPercent, regions: regions.slice(0, 100), totalRegions: regions.length }, null, 2));
+        event.reply('plasmid-filter-regions', { regions, requestId });
+    };
 
-    rl.on('close', () => {
-      if (currentRegion !== null) {
-        regions.push(currentRegion);
-      }
-      require('fs').writeFileSync(require('path').join(__dirname, 'debug_regions.json'), JSON.stringify({ filePath, minPercent, regions: regions.slice(0, 100), totalRegions: regions.length }, null, 2));
-      event.reply('plasmid-filter-regions', { regions, requestId });
-    });
-
-    rl.on('error', (err) => {
-      event.reply('plasmid-filter-regions', { regions: [], requestId });
-    });
+    if (cache.isFullyParsed) {
+        processFilter();
+    } else {
+        const onEnd = () => {
+            processFilter();
+            cache.emitter.off('end', onEnd);
+        };
+        cache.emitter.on('end', onEnd);
+    }
   });
 
   ipcMain.on('clear-plasmid-filter', () => {
@@ -380,6 +426,8 @@ function createWindow() {
 
   ipcMain.on('clear-service-state', () => {
     lastProcessedFilePath = null;
+    activePlasmidRequests.clear();
+    plasmidFileCaches.clear();
   });
 
   const pythonPath = isWindows

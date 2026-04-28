@@ -11,13 +11,13 @@ let u: uPlot | undefined = undefined;
 const chartRef = ref<HTMLElement | null>(null);
 
 const { width } = useWindowSize();
-const { activePlasmidData } = useTabStore();
+const { activePlasmidData, hasPlasmidReader } = useTabStore();
 const { min, max } = useNavigation();
 
 const opts: any = {
   width: width.value,
   height: 250,
-  padding: [0, 40, 0, 40],
+  padding: [0, 0, 0, 0],
   legend: { show: false },
   scales: {
     x: { time: false },
@@ -47,7 +47,7 @@ const dots = computed<AlignedData>(() => {
 
 const initPlot = () => {
   if (u) u.destroy();
-  if (chartRef.value && activePlasmidData.value.length > 0) {
+  if (chartRef.value && hasPlasmidReader.value) {
     const finalOpts = {
       ...opts,
       width: chartRef.value.offsetWidth || width.value,
@@ -66,8 +66,19 @@ watch(width, (newWidth) => {
   }
 });
 
+watch(hasPlasmidReader, (newVal) => {
+  if (newVal) {
+    // Wait for DOM to show the element before computing offsetWidth
+    requestAnimationFrame(() => {
+        initPlot();
+    });
+  } else if (!newVal && u) {
+    u.destroy();
+    u = undefined;
+  }
+});
+
 watch(activePlasmidData, () => {
-  if (!u) initPlot();
   if (u) {
     u.setData(dots.value, false);
   }
@@ -89,8 +100,8 @@ onUnmounted(() => {
 
 <template>
   <div class="graph-container">
-    <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
-    <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef" />
+    <DragAndDropZone v-show="!hasPlasmidReader" :isInPlasmidGraphZone="true" />
+    <div class="graph" v-show="hasPlasmidReader" ref="chartRef" />
   </div>
 </template>
 

@@ -25,6 +25,16 @@ export function useArrowStyle(props: ArrowStyleProps){
         return (arrowWidthInPixels / windowWidth.value) * 100 + "%";
     })
 
+    const isZoomedOut = computed(() => {
+        const range = props.rangeMax - props.rangeMin;
+        if (range === 0) return false;
+        
+        const drawingWidth = windowWidth.value - (MARGIN * 2);
+        const arrowWidthInPixels = ((props.gene.lastNucleoid - props.gene.firstNucleoid) / range) * drawingWidth;
+        
+        return arrowWidthInPixels < 3;
+    })
+
     const arrowPath = computed(() => {
         const tipBase = 100 - tipSize.value;
         return `M 0,8 L ${tipBase},8 L 100,15 L ${tipBase},22 L 0,22 Z`;
@@ -34,10 +44,11 @@ export function useArrowStyle(props: ArrowStyleProps){
         return `M 100,8 L ${tipBase},8 L 0,15 L ${tipBase},22 L 100,22 Z`;
     });
 
-    return{
+    return {
         height,
         tipSize,
         width,
+        isZoomedOut,
         arrowPath,
         complementArrowPath,
     }
