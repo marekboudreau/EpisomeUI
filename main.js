@@ -8,8 +8,6 @@ const readline = require('readline');
 import { geneReaderService } from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
-const buffer = 10000;
-
 let win;
 let pythonProcess = null;
 let vueProcess = null;
@@ -111,6 +109,8 @@ function createWindow() {
     const min = params?.min ?? 0;
     const max = params?.max ?? 5000;
     const filterRegions = params?.filterRegions ?? null;
+
+    const buffer = Math.max(10000, Math.floor((max - min) / 2));
 
     require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions }, null, 2));
 
@@ -245,6 +245,7 @@ function createWindow() {
 
   ipcMain.on('start-plasmid-parsing', (event, filePath, params) => {
     const { min, max, requestId, step } = params;
+    const buffer = Math.max(10000, Math.floor((max - min) / 2));
 
     const existing = activePlasmidStreams.get(filePath);
     // On réutilise si c'est le même pas (step)
@@ -257,6 +258,7 @@ function createWindow() {
       if (hasStartInCache) {
         existing.min = min;
         existing.max = max;
+        existing.buffer = buffer;
 
         const reusable = existing.items.filter(item => item.nucleoid >= min - buffer && item.nucleoid <= max + buffer);
         event.reply('plasmid-batch', { items: reusable, requestId });
@@ -290,6 +292,7 @@ function createWindow() {
       requestId,
       min,
       max,
+      buffer,
       step,
       items: [...cachedItems],
       batch: [],
@@ -311,7 +314,7 @@ function createWindow() {
 
       const position = parseInt(parts[0], 10);
 
-      if (position >= currentState.min - buffer && position <= currentState.max + buffer) {
+      if (position >= currentState.min - currentState.buffer && position <= currentState.max + currentState.buffer) {
         currentState.stepCount++;
         if (currentState.stepCount < currentState.step) return;
         currentState.stepCount = 0;
@@ -333,7 +336,7 @@ function createWindow() {
         }
       }
 
-      if (position > currentState.max + buffer) {
+      if (position > currentState.max + currentState.buffer) {
         rl.close();
         stream.destroy();
         return;
