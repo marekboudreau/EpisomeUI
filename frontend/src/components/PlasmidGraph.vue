@@ -66,19 +66,17 @@ watch(width, (newWidth) => {
   }
 });
 
-watch(activePlasmidData, () => {
+watch([activePlasmidData], () => {
   if (!u) initPlot();
   if (u) {
     u.setData(dots.value, false);
+    u.setScale('x', { min: min.value, max: max.value });
   }
 }, { deep: true });
 
 watch([min, max], ([newMin, newMax]) => {
   if (u) {
-    u.setScale('x', {
-      min: newMin,
-      max: newMax,
-    });
+    u.setScale('x', { min: newMin, max: newMax });
   }
 });
 

@@ -1,10 +1,10 @@
-import type {Gene} from '../types/geneType'
+import type { Gene } from '../types/geneType'
 import type { PlasmidRegion } from '../types/geneType'
 import { ref } from 'vue';
 
 const timeLimitBeforeGeneUpdate = 200
 
-export class geneReaderService{
+export class geneReaderService {
     public genes = ref<Gene[]>([]);
     private nextGeneBatch: Gene[] = [];
     private static lastGene: Gene | null = null;
@@ -43,35 +43,35 @@ export class geneReaderService{
         this.filterRegions = regions;
     }
 
-    public start(filePath: string, min: number, max: number){
+    public start(filePath: string, min: number, max: number) {
         this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
 
         this.genes.value = [];
         this.nextGeneBatch = [];
         this.currentPath = filePath;
 
-        const params: any = {min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex};
+        const params: any = { min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex };
         if (this.filterRegions && this.filterRegions.length > 0) {
             params.filterRegions = JSON.parse(JSON.stringify(this.filterRegions));
         }
         window.electronAPI.sendStartParsing(filePath, params)
     }
 
-    public updateGenes(min: number, max: number){
+    public updateGenes(min: number, max: number) {
         if (!this.currentPath) return;
         if (this.nextGeneBatch.length > 0) return;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
 
-        if(Date.now() - this.lastGeneUpdateRequest > timeLimitBeforeGeneUpdate){
+        if (Date.now() - this.lastGeneUpdateRequest > timeLimitBeforeGeneUpdate) {
             this.executeLoad(min, max)
-        }else{
+        } else {
             this.debounceTimer = setTimeout(() => {
                 this.executeLoad(min, max)
             }, 50);
         }
     }
 
-    public updateTabIndex(newTabIndex: number){
+    public updateTabIndex(newTabIndex: number) {
         this.tabIndex = newTabIndex
     }
 
@@ -154,7 +154,7 @@ export class geneReaderService{
 
         //GBK/GBFF
         const trimmed = line.trim();
-        
+
         // 1. Détection des coordonnées : on crée et on retourne DIRECTEMENT l'objet
         if (line.includes('  gene  ') || line.includes('  CDS  ')) {
             const gbMatch = line.match(/(\d+)\.\.(\d+)/);
@@ -176,7 +176,7 @@ export class geneReaderService{
             if (trimmed.startsWith('/locus_tag=')) this.lastGene.locusTag = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
             if (trimmed.startsWith('/product=')) this.lastGene.product = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
             if (trimmed.startsWith('/protein_id=')) this.lastGene.protein = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
-            
+
             // Capture de la translation multi-ligne
             if (trimmed.startsWith('/translation="') || (line.startsWith('                     ') && !trimmed.startsWith('/'))) {
                 const seq = trimmed.replace('/translation="', '').replace(/"/g, '').replace(/\s/g, '');

@@ -2,7 +2,7 @@ import type { PlasmidData } from "@/types/geneType";
 import { ref } from "vue";
 
 const MAX_POINTS_ON_GRAPH = 400;
-
+let count = 0;
 export class plasmidReaderService {
     public data = ref<PlasmidData[]>([])
     private filePath: string;
@@ -27,7 +27,6 @@ export class plasmidReaderService {
                 this.data.value = [...response.items];
                 this.lastProcessedId = response.requestId;
             } else {
-            
                 this.data.value.push(...response.items);
             }
         });
@@ -38,6 +37,8 @@ export class plasmidReaderService {
 
         this.currentRequestId = Date.now();
 
+        console.log("update: " + count)
+        count++
         window.electronAPI.sendStartPlasmidParsing(this.filePath, {
             min,
             max,

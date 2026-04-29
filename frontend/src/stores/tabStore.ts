@@ -169,7 +169,7 @@ export function useTabStore() {
         }
     }
 
-    let plasmidUpdateTimeout: any = null;
+    //let plasmidUpdateTimeout: any = null;
     let finalUpdateTimeout: any = null;
 
     const updateGenesFromActiveTab = (min: number, max: number) => {
@@ -177,26 +177,26 @@ export function useTabStore() {
             if (tab.isCombined || index === activeTab.value) {
                 tab.reader.updateGenes(min, max);
 
-                // 2. Debounce de 40ms pour le graphique (évite la saturation)
                 if (tab.plasmidDataReader) {
-                    clearTimeout(plasmidUpdateTimeout);
-                    plasmidUpdateTimeout = setTimeout(() => {
-                        tab.plasmidDataReader!.updateData(min, max);
-                    }, 40);
+                    tab.plasmidDataReader!.updateData(min, max);
+                    //clearTimeout(plasmidUpdateTimeout);
+                    /*plasmidUpdateTimeout = setTimeout(() => {
+                        
+                    }, 40);*/
                 }
             }
         });
-
+        tabs.value.forEach((tab, index) => {
+            if ((tab.isCombined || index === activeTab.value) && tab.plasmidDataReader) {
+                (tab.plasmidDataReader as any).isWaiting = false;
+                tab.plasmidDataReader.updateData(min, max);
+            }
+        });
         // 3. Sécurité finale (100ms après l'arrêt)
-        clearTimeout(finalUpdateTimeout);
+        /*clearTimeout(finalUpdateTimeout);
         finalUpdateTimeout = setTimeout(() => {
-            tabs.value.forEach((tab, index) => {
-                if ((tab.isCombined || index === activeTab.value) && tab.plasmidDataReader) {
-                    (tab.plasmidDataReader as any).isWaiting = false;
-                    tab.plasmidDataReader.updateData(min, max);
-                }
-            });
-        }, 100);
+           
+        }, 100);*/
     };
 
     const changeActiveTab = (index: number): TabState => {
