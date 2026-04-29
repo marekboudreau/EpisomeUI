@@ -51,10 +51,12 @@ const stopShowingDetails = () => {
     :class="{ 'arrow-container-selected': isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing }"
     :style="containerStyle" @mouseenter="isHovered = true" @mouseleave="isHovered = false" @click="showDetails">
     <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"
-      :class="{ 'rubber-effect': isSelected && !isFocusing }" />
+      :class="{ 'rubber-effect': isSelected && !isFocusing }" 
+    />
 
     <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']"
-      @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose" />
+      @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose" 
+    />
 
     <GeneInfos class="gene-info-hidden" :class="{ 'gene-info': isSelected }" :gene="props.gene" />
 

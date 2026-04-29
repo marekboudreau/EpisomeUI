@@ -38,7 +38,7 @@ const handleLayerClick = (event: MouseEvent) => {
         <path v-for="gene in genes" :key="gene.id" class="gene-path"
             :d="gene.isComplement ? complementArrowPath : arrowPath"
             :fill="gene.isComplement ? 'var(--red-arrow-color)' : 'var(--blue-arrow-color)'"
-            :transform="`translate(${getX(gene.firstNucleoid)}, 0) scale(${getWidth(gene) / 100}, 1)`"
+            :transform="`translate(${getX(gene.firstNucleoid)}, ${gene.isComplement ? 31.5 : -31.5}) scale(${getWidth(gene) / 100}, 1)`"
             :data-id="gene.id" />
     </svg>
 </template>
