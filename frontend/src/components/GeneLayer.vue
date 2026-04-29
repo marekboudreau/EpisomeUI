@@ -8,7 +8,7 @@ const props = defineProps<{
     genes: Gene[];
     min: number;
     max: number;
-    selectedGeneId?: number | null;
+    selectedGeneIds?: number[];
 }>();
 
 const emit = defineEmits(['select']);
@@ -28,8 +28,8 @@ const getWidth = (gene: Gene) => {
 };
 
 const filteredGenes = computed(() => {
-    if (props.selectedGeneId === undefined || props.selectedGeneId === null) return props.genes;
-    return props.genes.filter(gene => gene.id !== props.selectedGeneId);
+    if (!props.selectedGeneIds || props.selectedGeneIds.length === 0) return props.genes;
+    return props.genes.filter(gene => !props.selectedGeneIds!.includes(gene.id));
 });
 
 const handleLayerHover = (event: MouseEvent) => {

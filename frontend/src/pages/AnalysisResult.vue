@@ -18,10 +18,16 @@ const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
 const { isCurrentTabDefined, layersToShow, activeTab } = useTabStore()
 
-const selectedGene = ref()
+const activeArrows = ref<Gene[]>([]);
 
 const handleSelectFromLayer = (gene: Gene) => {
-    selectedGene.value = gene;
+    if (!activeArrows.value.find(g => g.id === gene.id)) {
+        activeArrows.value.push(gene);
+    }
+}
+
+const handleRemoveArrow = (gene: Gene) => {
+    activeArrows.value = activeArrows.value.filter(g => g.id !== gene.id);
 }
 </script>
 
@@ -39,14 +45,16 @@ const handleSelectFromLayer = (gene: Gene) => {
                 <template v-for="tab in layersToShow" :key="tab.id">
                     <div class="arrow-container">
                         <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
-                            :selected-gene-id="selectedGene?.id"
+                            :selected-gene-ids="activeArrows.map(g => g.id)"
                             @select="(gene: Gene) => handleSelectFromLayer(gene)" />
                     </div>
                 </template>
 
-                <GeneArrow v-if="selectedGene" :key="selectedGene.id" :gene="selectedGene" :range-max="max" :range-min="min"
-                    :left-pos="getArrowPose(selectedGene.firstNucleoid, min, max)"
-                    :is-any-gene-selected="isAnyGeneSelected" @mouse-leave="selectedGene=null"/>
+                <template v-for="gene in activeArrows" :key="gene.id">
+                    <GeneArrow :gene="gene" :range-max="max" :range-min="min"
+                        :left-pos="getArrowPose(gene.firstNucleoid, min, max)"
+                        :is-any-gene-selected="isAnyGeneSelected" @mouse-leave="handleRemoveArrow(gene)" />
+                </template>
 
                 <ScaleBar />
             </div>
