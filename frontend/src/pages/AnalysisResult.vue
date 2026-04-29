@@ -61,7 +61,7 @@ const handleRemoveArrow = (gene: Gene) => {
             </div>
 
             <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed" />
-            <SearchButton class="search-button" />
+            <SearchButton v-if="!isAnyGeneSelected" class="search-button" />
         </div>
         <div v-else class="container">
             <Homepage />

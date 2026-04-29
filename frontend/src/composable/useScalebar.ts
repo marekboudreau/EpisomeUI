@@ -37,9 +37,15 @@ export function useScaleBar() {
 
         if (isAnyGeneSelected.value && selectedGene.value) {
             const gene = selectedGene.value;
+            const p1 = getArrowPose(gene.firstNucleoid, currentMin, currentMax);
+            const p2 = getArrowPose(gene.lastNucleoid, currentMin, currentMax);
+            
+            const geneWidth = p2 - p1;
+            const offset = geneWidth * 0.1;
+
             return [
-                { tickPose: 0, isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid },
-                { tickPose: 100, isComplement: gene.isComplement, tickPoseOnScale: gene.lastNucleoid }
+                { tickPose: p1 - offset, isComplement: gene.isComplement, tickPoseOnScale: gene.firstNucleoid },
+                { tickPose: p2 + offset, isComplement: gene.isComplement, tickPoseOnScale: gene.lastNucleoid }
             ];
         }
 
