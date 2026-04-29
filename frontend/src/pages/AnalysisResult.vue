@@ -39,14 +39,14 @@ const handleSelectFromLayer = (gene: Gene) => {
                 <template v-for="tab in layersToShow" :key="tab.id">
                     <div class="arrow-container">
                         <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
-                            @select="(gene: Gene) => handleSelectFromLayer(gene)" 
-                        />
+                            :selected-gene-id="selectedGene?.id"
+                            @select="(gene: Gene) => handleSelectFromLayer(gene)" />
                     </div>
                 </template>
 
-                <GeneArrow v-if="selectedGene" :gene="selectedGene" :range-max="max" :range-min="min"
+                <GeneArrow v-if="selectedGene" :key="selectedGene.id" :gene="selectedGene" :range-max="max" :range-min="min"
                     :left-pos="getArrowPose(selectedGene.firstNucleoid, min, max)"
-                    :is-any-gene-selected="isAnyGeneSelected" />
+                    :is-any-gene-selected="isAnyGeneSelected" @mouse-leave="selectedGene=null"/>
 
                 <ScaleBar />
             </div>

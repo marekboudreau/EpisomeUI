@@ -15,6 +15,8 @@ const props = defineProps<{
   isAnyGeneSelected: boolean
 }>();
 
+const emit = defineEmits(['mouseLeave']);
+
 const { focus, isFocusing, stopFocusing, selectedGene } = useNavigation();
 const { height, width } = useArrowStyle(props);
 
@@ -44,19 +46,24 @@ const showDetails = () => {
 const stopShowingDetails = () => {
   stopFocusing(true)
 }
+
+const onMouseLeave = () => {
+  isHovered.value = false;
+  setTimeout(() => {
+    emit('mouseLeave');
+  }, 500);
+}
 </script>
 
 <template>
   <div class="arrow-container"
-    :class="{ 'arrow-container-selected': isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing }"
-    :style="containerStyle" @mouseenter="isHovered = true" @mouseleave="isHovered = false" @click="showDetails">
-    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"
-      :class="{ 'rubber-effect': isSelected && !isFocusing }" 
-    />
+      :class="{ 'arrow-container-selected': isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing }"
+      :style="containerStyle" @mouseenter="isHovered = true" @mouseleave="onMouseLeave" @click="showDetails">
+
+    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin" :class="{ 'rubber-effect': isSelected && !isFocusing }" />
 
     <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']"
-      @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose" 
-    />
+      @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose" />
 
     <GeneInfos class="gene-info-hidden" :class="{ 'gene-info': isSelected }" :gene="props.gene" />
 
@@ -84,6 +91,7 @@ const stopShowingDetails = () => {
 }
 
 /*Gestion de l'animation de zoom et de dezoom*/
+/*
 .arrow-container-selected {
   scale: 1.2;
   will-change: left, width, translate;
@@ -94,9 +102,8 @@ const stopShowingDetails = () => {
     translate 0.5s ease-out,
     margin-top 0.5s ease-out,
     scale 0.8s cubic-bezier(0.68, -0.6, 0.32, 1.6) !important;
-  /*animation: selected-rubber-animation 0.5s ease-out 0.5;*/
 }
-
+*/
 .dezoom-animation {
   will-change: left, width, translate;
   transition:
@@ -192,6 +199,7 @@ const stopShowingDetails = () => {
     transform: scale(1.2)
   }
 }
+
 
 @keyframes entrance-animation {
   0% {

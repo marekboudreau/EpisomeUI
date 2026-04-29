@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Gene } from '@/types/geneType';
 import { useArrowStyle } from '@/composable/useArrowStyle';
 import { getArrowPose } from '@/utils/coordinateMapper';
@@ -7,6 +8,7 @@ const props = defineProps<{
     genes: Gene[];
     min: number;
     max: number;
+    selectedGeneId?: number | null;
 }>();
 
 const emit = defineEmits(['select']);
@@ -25,20 +27,29 @@ const getWidth = (gene: Gene) => {
     return getArrowPose(gene.lastNucleoid, props.min, props.max) - getArrowPose(gene.firstNucleoid, props.min, props.max);
 };
 
-const handleLayerClick = (event: MouseEvent) => {
+const filteredGenes = computed(() => {
+    if (props.selectedGeneId === undefined || props.selectedGeneId === null) return props.genes;
+    return props.genes.filter(gene => gene.id !== props.selectedGeneId);
+});
+
+const handleLayerHover = (event: MouseEvent) => {
     const target = event.target as SVGElement;
     const id = target.getAttribute('data-id');
     const gene = props.genes.find(gene => gene.id.toString() === id);
-    emit('select', gene);
+    if (gene) emit('select', gene);
 };
 </script>
 
 <template>
-    <svg class="gene-layer-svg" viewBox="0 0 100 30" preserveAspectRatio="none" @click="handleLayerClick">
-        <path v-for="gene in genes" :key="gene.id" class="gene-path"
+    <svg class="gene-layer-svg" viewBox="0 0 100 100" preserveAspectRatio="none" @mouseover="handleLayerHover">
+        <path v-for="gene in filteredGenes" :key="gene.id" class="gene-path"
             :d="gene.isComplement ? complementArrowPath : arrowPath"
             :fill="gene.isComplement ? 'var(--red-arrow-color)' : 'var(--blue-arrow-color)'"
-            :transform="`translate(${getX(gene.firstNucleoid)}, ${gene.isComplement ? 31.5 : -31.5}) scale(${getWidth(gene) / 100}, 1)`"
+            :stroke="gene.isComplement ? 'var(--red-arrow-color)' : 'var(--blue-arrow-color)'"
+            stroke-width="4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            :transform="`translate(${getX(gene.firstNucleoid)}, ${50 + (gene.isComplement ? 105 : -105)}) scale(${getWidth(gene) / 100}, 2.142) translate(0, -15)`"
             :data-id="gene.id" />
     </svg>
 </template>
