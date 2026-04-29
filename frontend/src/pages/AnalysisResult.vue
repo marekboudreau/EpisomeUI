@@ -15,7 +15,7 @@ import type { Gene } from '@/types/geneType';
 import GeneLayer from '@/components/GeneLayer.vue';
 
 const { width: windowWidth } = useWindowSize();
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
 const { isCurrentTabDefined, layersToShow, activeTab } = useTabStore()
 
 const activeArrows = ref<Gene[]>([]);

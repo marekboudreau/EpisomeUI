@@ -91,7 +91,7 @@ const onMouseLeave = () => {
 }
 
 /*Gestion de l'animation de zoom et de dezoom*/
-/*
+
 .arrow-container-selected {
   scale: 1.2;
   will-change: left, width, translate;
@@ -103,7 +103,7 @@ const onMouseLeave = () => {
     margin-top 0.5s ease-out,
     scale 0.8s cubic-bezier(0.68, -0.6, 0.32, 1.6) !important;
 }
-*/
+
 .dezoom-animation {
   will-change: left, width, translate;
   transition:
