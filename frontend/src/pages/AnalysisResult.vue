@@ -27,6 +27,7 @@ const handleSelectFromLayer = (gene: Gene) => {
 }
 
 const handleRemoveArrow = (gene: Gene) => {
+    if (isAnyGeneSelected.value) return
     activeArrows.value = activeArrows.value.filter(g => g.id !== gene.id);
 }
 </script>
@@ -42,7 +43,7 @@ const handleRemoveArrow = (gene: Gene) => {
             <PlasmidGraph class="graph-zone" />
 
             <div class="viewer-area">
-                <template v-for="tab in layersToShow" :key="tab.id">
+                <template v-for="tab in layersToShow" :key="tab.id" v-if="!isAnyGeneSelected">
                     <div class="arrow-container">
                         <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
                             :selected-gene-ids="activeArrows.map(g => g.id)"
@@ -52,8 +53,8 @@ const handleRemoveArrow = (gene: Gene) => {
 
                 <template v-for="gene in activeArrows" :key="gene.id">
                     <GeneArrow :gene="gene" :range-max="max" :range-min="min"
-                        :left-pos="getArrowPose(gene.firstNucleoid, min, max)"
-                        :is-any-gene-selected="isAnyGeneSelected" @mouse-leave="handleRemoveArrow(gene)" />
+                        :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"
+                        @mouse-leave="handleRemoveArrow(gene)" />
                 </template>
 
                 <ScaleBar />
