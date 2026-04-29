@@ -15,15 +15,15 @@ const props = defineProps<{
   isAnyGeneSelected: boolean
 }>();
 
-const {focus, isFocusing, stopFocusing, selectedGene} = useNavigation();
-const {height, width} = useArrowStyle(props);
+const { focus, isFocusing, stopFocusing, selectedGene } = useNavigation();
+const { height, width } = useArrowStyle(props);
 
 const isHovered = ref(false);
 
 const isSelected = computed(() => {
   if (!selectedGene.value) return false;
-  return props.gene.firstNucleoid === selectedGene.value.firstNucleoid && 
-         props.gene.lastNucleoid === selectedGene.value.lastNucleoid;
+  return props.gene.firstNucleoid === selectedGene.value.firstNucleoid &&
+    props.gene.lastNucleoid === selectedGene.value.lastNucleoid;
 });
 
 const containerStyle = computed(() => ({
@@ -34,12 +34,12 @@ const containerStyle = computed(() => ({
 }));
 
 const closeButtonHorizontalPose = computed(() => {
-  return props.gene.isComplement ? {right: "-5px"} : {left: "-5px"};
+  return props.gene.isComplement ? { right: "-5px" } : { left: "-5px" };
 })
 
 const showDetails = () => {
-  if(!isSelected.value)
-  focus(props.gene.firstNucleoid, props.gene.lastNucleoid, props.gene)
+  if (!isSelected.value)
+    focus(props.gene.firstNucleoid, props.gene.lastNucleoid, props.gene)
 }
 const stopShowingDetails = () => {
   stopFocusing(true)
@@ -47,29 +47,28 @@ const stopShowingDetails = () => {
 </script>
 
 <template>
-  <div 
-    class="arrow-container"
-    :class="{'arrow-container-selected' : isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing}"
-    :style="containerStyle"
-    @mouseenter="isHovered = true" 
-    @mouseleave="isHovered = false"
-    @click="showDetails"
-  >
-    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin" :class="{'rubber-effect': isSelected && !isFocusing}"/>
+  <div class="arrow-container"
+    :class="{ 'arrow-container-selected': isSelected, 'arrow-container-hidden': isAnyGeneSelected && !isSelected, 'dezoom-animation': isFocusing }"
+    :style="containerStyle" @mouseenter="isHovered = true" @mouseleave="isHovered = false" @click="showDetails">
+    <ArrowShape :gene="props.gene" :range-max="props.rangeMax" :range-min="props.rangeMin"
+      :class="{ 'rubber-effect': isSelected && !isFocusing }" />
 
-    <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']" @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose"/>
+    <button :class="['pi', 'pi-times', isSelected ? 'close-button' : 'close-button-invisible']"
+      @click.stop="stopShowingDetails" :style="closeButtonHorizontalPose" />
 
-    <GeneInfos class="gene-info-hidden" :class="{'gene-info' : isSelected}" :gene="props.gene"/>
+    <GeneInfos class="gene-info-hidden" :class="{ 'gene-info': isSelected }" :gene="props.gene" />
 
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement" :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected"/>
-    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement" :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected"/>
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.firstNucleoid" :is-complement="gene.isComplement"
+      :is-at-the-start="true" :show="isHovered && !isAnyGeneSelected" />
+    <GeneLengthInfo class="gene-length-info" :position="props.gene.lastNucleoid" :is-complement="gene.isComplement"
+      :is-at-the-start="false" :show="isHovered && !isAnyGeneSelected" />
   </div>
 </template>
 
 <style scoped>
-.arrow-container{
+.arrow-container {
   position: absolute;
-  pointer-events: auto; 
+  pointer-events: auto;
   cursor: pointer;
   contain: layout style;
   z-index: 1;
@@ -78,7 +77,7 @@ const stopShowingDetails = () => {
   margin-top: v-bind("-(height / 2) + 'px'");
 
   animation: entrance-animation 0.5s ease-out forwards;
-  transition: 
+  transition:
     margin-top 0.5s ease-out,
 }
 
@@ -86,20 +85,20 @@ const stopShowingDetails = () => {
 .arrow-container-selected {
   scale: 1.2;
   will-change: left, width, translate;
-  transition: 
-        left 0.5s ease-out, 
-        width 0.5s ease-out,
-        transform 0.5s ease-out,
-        translate 0.5s ease-out,
-        margin-top 0.5s ease-out, 
-        scale 0.8s cubic-bezier(0.68, -0.6, 0.32, 1.6) !important;
+  transition:
+    left 0.5s ease-out,
+    width 0.5s ease-out,
+    transform 0.5s ease-out,
+    translate 0.5s ease-out,
+    margin-top 0.5s ease-out,
+    scale 0.8s cubic-bezier(0.68, -0.6, 0.32, 1.6) !important;
   /*animation: selected-rubber-animation 0.5s ease-out 0.5;*/
 }
 
-.dezoom-animation{
+.dezoom-animation {
   will-change: left, width, translate;
-  transition: 
-    left 0.6s ease-out, 
+  transition:
+    left 0.6s ease-out,
     width 0.6s ease-out,
     transform 0.6s ease-out,
     translate 0.6s ease-out;
@@ -111,31 +110,35 @@ const stopShowingDetails = () => {
   z-index: 2;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
 }
+
 .arrow-container:hover:not(.arrow-container-selected) {
   animation: hover-animation 0.4s ease-out forwards;
 }
 
-.arrow-container-hidden{ 
+.arrow-container-hidden {
   display: none !important;
 }
-.gene-length-info{
+
+.gene-length-info {
   z-index: 5;
 }
 
-:deep(.gene-info-hidden){
+:deep(.gene-info-hidden) {
   transform: scale(0);
   opacity: 0;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   transform-origin: center;
 }
-:deep(.gene-info-hidden.gene-info){
+
+:deep(.gene-info-hidden.gene-info) {
   transform: scale(1) !important;
   opacity: 1 !important;
   transition-delay: 0.5s;
 }
 
 /*Close button*/
-.close-button, .close-button-invisible {
+.close-button,
+.close-button-invisible {
   position: absolute;
   top: -15px;
   background: none;
@@ -146,7 +149,7 @@ const stopShowingDetails = () => {
   display: flex;
   height: 40px;
   width: 40px;
-  
+
   transition: font-size 0.8s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.1s ease-out, color 0.2s ease-out;
 }
 
@@ -157,10 +160,12 @@ const stopShowingDetails = () => {
 
   transform: scale(1);
 }
-.close-button:hover{
+
+.close-button:hover {
   transform: scale(1.3);
   color: black;
 }
+
 .close-button-invisible {
   font-size: 0rem;
   opacity: 0;
@@ -169,22 +174,56 @@ const stopShowingDetails = () => {
 
 /*Animations*/
 @keyframes hover-animation {
-  0%  {transform: scale(1)}
-  20% {transform: scale(1.25)}
-  60% {transform: scale(1.17)}
-  100%{transform: scale(1.2)}
+  0% {
+    transform: scale(1)
+  }
+
+  20% {
+    transform: scale(1.25)
+  }
+
+  60% {
+    transform: scale(1.17)
+  }
+
+  100% {
+    transform: scale(1.2)
+  }
 }
 
 @keyframes entrance-animation {
-  0% {transform: scaleX(1.3);}
-  50% {transform: scaleX(0.9);}
-  80% {transform: scaleX(1.05);}
-  100% {transform: scaleX(1);}
+  0% {
+    transform: scaleX(1.3);
+  }
+
+  50% {
+    transform: scaleX(0.9);
+  }
+
+  80% {
+    transform: scaleX(1.05);
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
 }
+
 @keyframes selected-rubber-animation {
-  0%   { transform: scale(1, 1) }
-  40%  { transform: scale(1.3, 0.85); }
-  70%  { transform: scale(1.1, 1.25); }
-  100% { transform: scale(1, 1); } 
+  0% {
+    transform: scale(1, 1)
+  }
+
+  40% {
+    transform: scale(1.3, 0.85);
+  }
+
+  70% {
+    transform: scale(1.1, 1.25);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
 }
 </style>

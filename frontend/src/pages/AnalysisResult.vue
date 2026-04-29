@@ -10,41 +10,58 @@ import GeneArrow from '@/components/GeneArrow.vue'
 import SearchButton from '@/components/SearchButton.vue';
 import PlasmidGraph from '@/components/PlasmidGraph.vue';
 import { useWindowSize } from '@/composable/useWindowSize';
+import { ref } from 'vue';
+import type { Gene } from '@/types/geneType';
+import GeneLayer from '@/components/GeneLayer.vue';
 
 const { width: windowWidth } = useWindowSize();
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected} = useNavigation();
-const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
+const { isCurrentTabDefined, layersToShow, activeTab } = useTabStore()
+
+const selectedGene = ref()
+
+const handleSelectFromLayer = (gene: Gene) => {
+    selectedGene.value = gene;
+}
 </script>
 
 <template>
     <div class="page-wrapper">
-        <TabBar v-model="activeTab"/>
+        <TabBar v-model="activeTab" />
 
-        <div v-if="isCurrentTabDefined" class="container" :class="{'is-dragging': isDragging}" @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag" @mouseup="handleMouseup" @mouseleave="handleMouseup">
-            
-            <PlasmidGraph class="graph-zone"/>
+        <div v-if="isCurrentTabDefined" class="container" :class="{ 'is-dragging': isDragging }"
+            @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag"
+            @mouseup="handleMouseup" @mouseleave="handleMouseup">
+
+            <PlasmidGraph class="graph-zone" />
 
             <div class="viewer-area">
                 <template v-for="tab in layersToShow" :key="tab.id">
                     <div class="arrow-container">
-                        <div v-for="gene in tab.reader.genes.value" :key="`${gene.type}-${gene.firstNucleoid}-${gene.lastNucleoid}-${gene.name}`" style="position: absolute; width: 100%; left: 0;">
-                            <GeneArrow :gene="gene" :range-max="max" :range-min="min" :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"/>
-                        </div>  
+                        <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
+                            @select="(gene: Gene) => handleSelectFromLayer(gene)" 
+                        />
                     </div>
                 </template>
-                <ScaleBar/>
+
+                <GeneArrow v-if="selectedGene" :gene="selectedGene" :range-max="max" :range-min="min"
+                    :left-pos="getArrowPose(selectedGene.firstNucleoid, min, max)"
+                    :is-any-gene-selected="isAnyGeneSelected" />
+
+                <ScaleBar />
             </div>
 
-            <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed"/>
-            <SearchButton class="search-button"/>
+            <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed" />
+            <SearchButton class="search-button" />
         </div>
         <div v-else class="container">
-            <Homepage/>
+            <Homepage />
         </div>
     </div>
 </template>
+
 <style>
-.page-wrapper{
+.page-wrapper {
     width: 100%;
     height: 100%;
     display: flex;
@@ -53,15 +70,17 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
     min-height: 400px;
     min-width: 500px;
 }
-.container{
+
+.container {
     position: relative;
     width: 100%;
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: center; 
+    justify-content: center;
     box-sizing: border-box;
 }
+
 .container.is-dragging {
     user-select: none;
     -webkit-user-select: none;
@@ -71,8 +90,8 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
 .graph-zone {
     top: 50%;
     transform: translateY(-50%);
-    
-    pointer-events: none; 
+
+    pointer-events: none;
 }
 
 .viewer-area {
@@ -80,15 +99,17 @@ const {isCurrentTabDefined, layersToShow, activeTab} = useTabStore()
     width: 100%;
     height: 100px;
 }
-.arrow-container{
+
+.arrow-container {
     position: absolute;
     display: flex;
     flex-direction: row;
     width: 100%;
-    top: 50%; 
+    top: 50%;
     transform: translateY(-50%);
 }
-.arrow-container > div {
+
+.arrow-container>div {
     position: absolute;
 }
 </style>

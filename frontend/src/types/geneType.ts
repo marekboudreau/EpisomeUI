@@ -1,4 +1,4 @@
-export interface Gene{
+export interface Gene {
     isComplement: boolean;
     firstNucleoid: number;
     lastNucleoid: number;
@@ -8,6 +8,7 @@ export interface Gene{
     product: string;
     protein: string;
     translation: string;
+    id: number;
 }
 
 export interface PlasmidData {

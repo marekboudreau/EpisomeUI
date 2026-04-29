@@ -12,16 +12,16 @@ import { width as windowWidth } from "./useWindowSize";
 
 const MARGIN = 40;
 
-export function useArrowStyle(props: ArrowStyleProps){
-    const {height, tipSize} = useArrowMorph();
+export function useArrowStyle(props: ArrowStyleProps) {
+    const { height, tipSize } = useArrowMorph();
 
     const width = computed(() => {
         const range = props.rangeMax - props.rangeMin;
         if (range === 0) return "0%";
-        
+
         const drawingWidth = windowWidth.value - (MARGIN * 2);
         const arrowWidthInPixels = ((props.gene.lastNucleoid - props.gene.firstNucleoid) / range) * drawingWidth;
-        
+
         return (arrowWidthInPixels / windowWidth.value) * 100 + "%";
     })
 
@@ -34,7 +34,7 @@ export function useArrowStyle(props: ArrowStyleProps){
         return `M 100,8 L ${tipBase},8 L 0,15 L ${tipBase},22 L 100,22 Z`;
     });
 
-    return{
+    return {
         height,
         tipSize,
         width,

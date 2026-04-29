@@ -16,6 +16,8 @@ export class geneReaderService {
     private tabIndex: number;
     private filterRegions: PlasmidRegion[] | null = null;
 
+    private static geneIdCounter = 0;
+
     constructor(tabIndex: number) {
         this.tabIndex = tabIndex
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
@@ -148,7 +150,8 @@ export class geneReaderService {
                 locusTag: (locusMatch?.[1] ?? idMatch?.[1] ?? ""),
                 product: decodeURIComponent(productMatch?.[1] ?? ""),
                 protein: proteinMatch?.[1] ?? "",
-                translation: translationMatch?.[1] ? decodeURIComponent(translationMatch[1]) : ""
+                translation: translationMatch?.[1] ? decodeURIComponent(translationMatch[1]) : "",
+                id: ++geneReaderService.geneIdCounter
             };
         }
 
@@ -164,7 +167,8 @@ export class geneReaderService {
                     isComplement: line.includes("complement"),
                     firstNucleoid: Number(gbMatch[1]),
                     lastNucleoid: Number(gbMatch[2]),
-                    name: "", locusTag: "", product: "", protein: "", translation: ""
+                    name: "", locusTag: "", product: "", protein: "", translation: "",
+                    id: ++geneReaderService.geneIdCounter
                 };
                 return this.lastGene; // On le donne tout de suite à l'UI
             }
