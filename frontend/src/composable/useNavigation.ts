@@ -7,7 +7,7 @@ import { useArrowMorph } from './useArrowMorph';
 import type { Position } from '@/types/positionType';
 import { useTabStore } from '@/stores/tabStore';
 
-const FOCUS_PADDING_MULTIPLIER = 0.12;
+const FOCUS_PADDING_MULTIPLIER = 0.15;
 const ZOOM_ANIMATION_FRAMES_NUMBER = 40
 const ZOOM_VALUE_REDUCER = 0.0005
 
@@ -21,11 +21,11 @@ const isCtrlPressed = ref(false);
 const isShiftPressed = ref(false)
 
 const isDragging = ref(false);
-const mousedownPose = ref(0);
-const minOnMousedown = ref(0);
-const friction = 0.985;
+const friction = 0.95;
 const velocity = ref(0);
 const rafId = ref(0);
+const lastMouseX = ref(0);
+const MAX_VELOCITY_PERCENT = 0.08;
 
 const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
@@ -120,7 +120,10 @@ export function useNavigation() {
 
     //drag pour scroller
     const applyInertia = () => {
-        if (Math.abs(velocity.value) < 0.1 || isFocusing.value) return;
+        if (Math.abs(velocity.value) < 0.5 || isFocusing.value) {
+            velocity.value = 0;
+            return;
+        }
 
         min.value = min.value + velocity.value;
         max.value = min.value + zoom.value;
@@ -138,29 +141,32 @@ export function useNavigation() {
         velocity.value = 0;
 
         isDragging.value = true;
-        mousedownPose.value = e.clientX;
-        minOnMousedown.value = min.value;
+        lastMouseX.value = e.clientX;
     };
     const handleDrag = (e: MouseEvent) => {
         if (!isDragging.value) return;
         if (isAnyGeneSelected.value) return
 
-        const oldMin = min.value;
-        const move = e.clientX - mousedownPose.value;
+        const deltaX = e.clientX - lastMouseX.value;
+        lastMouseX.value = e.clientX;
 
         const container = e.currentTarget as HTMLElement;
         const screenWidth = container.clientWidth;
-        const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
-        const deltaNucleotides = move * nucleotidesPerPixel;
+        if (screenWidth === 0) return;
 
-        min.value = minOnMousedown.value - (move * nucleotidesPerPixel);
+        const nucleotidesPerPixel = (max.value - min.value) / screenWidth;
+        const deltaNucleotides = -deltaX * nucleotidesPerPixel;
+
+        const maxV = zoom.value * MAX_VELOCITY_PERCENT;
+        const clampedDelta = Math.max(-maxV, Math.min(maxV, deltaNucleotides));
+
+        min.value = min.value + clampedDelta;
         max.value = min.value + zoom.value;
 
         applyLimits()
         updateGenesFromActiveTab(min.value, max.value);
 
-        const instantVelocity = min.value - oldMin;
-        velocity.value = (velocity.value * 0.2) + (instantVelocity * 0.8);
+        velocity.value = (velocity.value * 0.8) + (clampedDelta * 0.2);
     };
     const handleMouseup = () => {
         isDragging.value = false;

@@ -74,9 +74,16 @@ watch([activePlasmidData], () => {
   }
 }, { deep: true });
 
-watch([min, max], ([newMin, newMax]) => {
+watch([min, max, width], ([newMin, newMax, newWidth]) => {
   if (u) {
-    u.setScale('x', { min: newMin, max: newMax });
+    const MARGIN = 40;
+    const drawingWidth = newWidth - (MARGIN * 2);
+    const ratio = (newMax - newMin) / drawingWidth;
+    
+    const virtualMin = newMin - (MARGIN * ratio);
+    const virtualMax = newMax + (MARGIN * ratio);
+    
+    u.setScale('x', { min: virtualMin, max: virtualMax });
   }
 });
 
