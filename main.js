@@ -96,8 +96,7 @@ function createWindow() {
     return false;
   }
 
-  ipcMain.on('start-parsing', (event, filePath, params) => { //est appellé au start de de geneReaderService
-    //faire une gestion de l'id unique pour ne pas overloader la ram ou qqc et une autre gestion did unique a cahque tab
+  ipcMain.on('start-parsing', (event, filePath, params) => {
     const tabIndex = params.tabIndex
     if (tabIndex !== currentVisibleTabIndex) return
 
@@ -243,10 +242,13 @@ function createWindow() {
 
   const activePlasmidStreams = new Map();
 
+  let count = 0;//debug
   ipcMain.on('start-plasmid-parsing', (event, filePath, params) => {
+    console.log("start plasmid parsing : " + count)
+    count++//debug
+    
     const { min, max, requestId, step } = params;
-    const buffer = Math.max(10000, Math.floor((max - min) / 2));
-
+    const buffer = Math.max(10000, Math.floor((max - min) / 2))
     const existing = activePlasmidStreams.get(filePath);
     // On réutilise si c'est le même pas (step)
     if (existing && existing.step === step) {
