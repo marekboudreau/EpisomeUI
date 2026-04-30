@@ -66,25 +66,29 @@ watch(width, (newWidth) => {
   }
 });
 
+const updateScale = () => {
+  if (!u) return;
+  const MARGIN = 40;
+  const currentWidth = width.value;
+  const drawingWidth = currentWidth - (MARGIN * 2);
+  const ratio = (max.value - min.value) / drawingWidth;
+
+  const virtualMin = min.value - (MARGIN * ratio);
+  const virtualMax = max.value + (MARGIN * ratio);
+
+  u.setScale('x', { min: virtualMin, max: virtualMax });
+};
+
 watch([activePlasmidData], () => {
   if (!u) initPlot();
   if (u) {
     u.setData(dots.value, false);
-    u.setScale('x', { min: min.value, max: max.value });
+    updateScale();
   }
 }, { deep: true });
 
-watch([min, max, width], ([newMin, newMax, newWidth]) => {
-  if (u) {
-    const MARGIN = 40;
-    const drawingWidth = newWidth - (MARGIN * 2);
-    const ratio = (newMax - newMin) / drawingWidth;
-    
-    const virtualMin = newMin - (MARGIN * ratio);
-    const virtualMax = newMax + (MARGIN * ratio);
-    
-    u.setScale('x', { min: virtualMin, max: virtualMax });
-  }
+watch([min, max, width], () => {
+  updateScale();
 });
 
 onUnmounted(() => {
