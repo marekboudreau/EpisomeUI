@@ -60,11 +60,11 @@ const handleLayerHover = (event: MouseEvent) => {
     height: 100px;
 
     overflow: visible;
-    cursor: pointer;
 }
 
 .gene-path {
     pointer-events: auto;
+    cursor: pointer;
 }
 
 .gene-path-optimized:hover {

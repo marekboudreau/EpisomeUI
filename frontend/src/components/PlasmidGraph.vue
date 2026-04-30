@@ -14,6 +14,36 @@ const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
 const { min, max } = useNavigation();
 
+const simplifyData = (data: any[], tolerance = 1.5) => {
+  if (data.length <= 2) return data;
+
+  const result = [data[0]];
+  let lastKept = data[0];
+
+  for (let i = 1; i < data.length - 1; i++) {
+    const curr = data[i];
+    const dx = Math.abs(curr.nucleoid - lastKept.nucleoid);
+    const dy = Math.abs(curr.percent - lastKept.percent);
+
+    if (dy > tolerance || dx > 1000) {
+      result.push(curr);
+      lastKept = curr;
+    }
+  }
+
+  result.push(data[data.length - 1]);
+  return result;
+};
+
+const dots = computed<AlignedData>(() => {
+  const cleanData = simplifyData(activePlasmidData.value);
+
+  return [
+    cleanData.map(dot => dot.nucleoid),
+    cleanData.map(dot => dot.percent)
+  ];
+});
+
 const opts: any = {
   width: width.value,
   height: 250,
@@ -23,13 +53,18 @@ const opts: any = {
     x: { time: false },
     y: { min: 0, max: 100 }
   },
-
+  cursor: {
+    points: { show: false }
+  },
   series: [
     {},
     {
       label: "Percent",
       stroke: "#00B6FF",
-      width: 2
+      width: 2,
+      paths: uPlot.paths.spline!(),
+      points: { show: false },
+      fill: "rgba(0, 182, 255, 0.1)",
     }
   ],
   axes: [
@@ -38,19 +73,27 @@ const opts: any = {
   ]
 }
 
-const dots = computed<AlignedData>(() => {
-  return [
-    activePlasmidData.value.map(dot => dot.nucleoid),
-    activePlasmidData.value.map(dot => dot.percent)
-  ];
-});
-
 const initPlot = () => {
   if (u) u.destroy();
   if (chartRef.value && activePlasmidData.value.length > 0) {
+
+    const ctx = document.createElement('canvas').getContext('2d');
+    const gradient = ctx?.createLinearGradient(0, 0, 0, 250);
+    if (gradient) {
+      gradient.addColorStop(0, "rgba(0, 182, 255, 0.3)");
+      gradient.addColorStop(1, "rgba(0, 182, 255, 0.1)");
+    }
+
     const finalOpts = {
       ...opts,
       width: chartRef.value.offsetWidth || width.value,
+      series: [
+        {},
+        {
+          ...opts.series[1],
+          fill: gradient || "rgba(0, 182, 255, 0.1)"
+        }
+      ]
     };
     u = new uPlot(finalOpts, dots.value, chartRef.value);
   }
