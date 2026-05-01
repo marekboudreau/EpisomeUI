@@ -8,7 +8,10 @@ import { useNavigation } from '@/composable/useNavigation';
 import { useWindowSize } from '@/composable/useWindowSize';
 
 let u: uPlot | undefined = undefined;
+
 const chartRef = ref<HTMLElement | null>(null);
+const dotRef = ref<HTMLElement | null>(null);
+const labelRef = ref<HTMLElement | null>(null);
 
 const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
@@ -93,9 +96,51 @@ const initPlot = () => {
           ...opts.series[1],
           fill: gradient || "rgba(0, 182, 255, 0.1)"
         }
-      ]
+      ],
+      hooks: {
+        setCursor: [
+          (uSelf: uPlot) => {
+            const { left, top, idx } = uSelf.cursor;
+            const label = labelRef.value;
+            const dot = dotRef.value;
+
+            if (idx == null || left == null || !uSelf.data[1] || !label || !dot) {
+              dot && (dot.style.display = 'none');
+              label && (label.style.display = 'none');
+              return;
+            }
+
+            const valueY = uSelf.data[1][idx];
+            if (valueY == null) {
+              dot.style.display = 'none';
+              label.style.display = 'none';
+              return;
+            }
+
+            // Use valToPos for accurate Y positioning on the spline
+            const cx = left;
+            const cy = uSelf.valToPos(valueY, 'y', true);
+
+            console.log('Position:', cx, cy, 'Index:', idx, 'Value:', valueY);
+
+            dot.style.display = '';
+            dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+
+            label.style.display = '';
+            label.style.transform = `translate3d(${cx}px, ${cy - 20}px, 0)`;
+            label.textContent = `${valueY.toFixed(2)}%`;
+          }
+        ]
+      },
     };
     u = new uPlot(finalOpts, dots.value, chartRef.value);
+
+    // Move dot and label inside uPlot's over element so coordinates match
+    const overEl = chartRef.value.querySelector('.u-over') as HTMLElement;
+    if (overEl && dotRef.value && labelRef.value) {
+      overEl.appendChild(dotRef.value);
+      overEl.appendChild(labelRef.value);
+    }
   }
 };
 
@@ -141,8 +186,13 @@ onUnmounted(() => {
 
 <template>
   <div class="graph-container">
-    <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
-    <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef" />
+    <div class="graph-relative-wrapper">
+      <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
+      <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef" />
+
+      <div id="hover-dot" class="dot" ref="dotRef"></div>
+      <div id="hover-label" class="label" ref="labelRef"></div>
+    </div>
   </div>
 </template>
 
@@ -157,8 +207,50 @@ onUnmounted(() => {
   background-color: var(--graph-background-color);
 }
 
-.graph {
+.graph-relative-wrapper {
+  position: relative;
   width: 100%;
   height: 100%;
+}
+
+.graph {
+  pointer-events: auto;
+}
+
+.dot {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  display: none;
+
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+
+  border-radius: 50%;
+  background-color: var(--primary-color);
+
+  z-index: 10;
+  box-shadow: 0 0 20px rgba(0, 182, 255, 0.4);
+}
+
+.label {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  display: none;
+
+  color: var(--primary-color, #00B6FF);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+  transform-origin: center;
+  margin-left: -20px;
+
+  z-index: 10;
 }
 </style>
