@@ -107,6 +107,7 @@ const handleRemoveArrow = (gene: Gene) => {
     position: relative;
     width: 100%;
     height: 100px;
+    pointer-events: none;
 }
 
 .arrow-container {
@@ -116,6 +117,7 @@ const handleRemoveArrow = (gene: Gene) => {
     width: 100%;
     top: 50%;
     transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .arrow-container>div {

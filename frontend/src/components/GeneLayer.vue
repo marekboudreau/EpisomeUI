@@ -58,6 +58,7 @@ const handleLayerHover = (event: MouseEvent) => {
 .gene-layer-svg {
     width: 100%;
     height: 100px;
+    pointer-events: none;
 
     overflow: visible;
 }

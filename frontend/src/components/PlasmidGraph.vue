@@ -122,6 +122,14 @@ const initPlot = () => {
             const x = Math.round((u.bbox.left / devicePixelRatio) + left!);
             const y = Math.round(u.valToPos(valueY, 'y', true));
 
+            if (top! < y - 10) {
+              dot.style.display = 'none';
+              label.style.display = 'none';
+              u.over.style.cursor = '';
+              return;
+            }
+
+            u.over.style.cursor = 'pointer';
             dot.style.display = '';
             dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
@@ -182,8 +190,8 @@ onUnmounted(() => {
       <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
       <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef" />
 
-      <div id="hover-dot" class="dot" ref="dotRef"></div>
-      <div id="hover-label" class="label" ref="labelRef"></div>
+      <div id="hover-dot" class="dot" ref="dotRef" v-show="activePlasmidData.length > 0"></div>
+      <div id="hover-label" class="label" ref="labelRef" v-show="activePlasmidData.length > 0"></div>
     </div>
   </div>
 </template>
