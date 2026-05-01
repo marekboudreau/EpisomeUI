@@ -128,7 +128,7 @@ watch([activePlasmidData], () => {
     u.setData(dots.value, false);
     updateScale();
   }
-}, { deep: true });
+});
 
 watch([min, max, width], () => {
   updateScale();

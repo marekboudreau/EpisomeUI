@@ -2,6 +2,8 @@ import type { PlasmidData } from "@/types/geneType";
 import { ref } from "vue";
 
 const MAX_POINTS_ON_GRAPH = 400;
+const COMMIT_THROTTLE_MS = 100;
+
 export class plasmidReaderService {
     public data = ref<PlasmidData[]>([])
     private filePath: string;
@@ -12,6 +14,10 @@ export class plasmidReaderService {
 
     private lastMin: number = 0;
     private lastMax: number = 0;
+
+    // Staging area — plain array, NOT reactive. Flushed every ~100ms then cleared.
+    private pendingItems: PlasmidData[] = [];
+    private commitTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(filePath: string) {
         this.filePath = filePath
@@ -28,23 +34,43 @@ export class plasmidReaderService {
                 return;
             }
 
-            // Utilise une Map pour fusionner et filtre pour ne garder que la zone visible (+ buffer)
-            const map = new Map<number, PlasmidData>();
-            const buffer = 100000;
+            // Accumulate in non-reactive staging — no Vue cascade triggered here
+            this.pendingItems.push(...response.items);
+            this.lastProcessedId = response.requestId;
 
-            for (const item of this.data.value) {
-                if (item.nucleoid >= this.lastMin - buffer && item.nucleoid <= this.lastMax + buffer) {
-                    map.set(item.nucleoid, item);
-                }
+            // Throttled commit: at most once per COMMIT_THROTTLE_MS
+            if (!this.commitTimer) {
+                this.commitTimer = setTimeout(() => {
+                    this.commitPending();
+                    this.commitTimer = null;
+                }, COMMIT_THROTTLE_MS);
             }
+        });
+    }
 
-            for (const item of response.items) {
+    // Merge staged items into reactive data, applying the windowed buffer cleanup
+    private commitPending() {
+        if (this.pendingItems.length === 0) return;
+
+        const map = new Map<number, PlasmidData>();
+        const buffer = 100000;
+
+        // Keep only existing items within the visible window + buffer
+        for (const item of this.data.value) {
+            if (item.nucleoid >= this.lastMin - buffer && item.nucleoid <= this.lastMax + buffer) {
                 map.set(item.nucleoid, item);
             }
+        }
 
-            this.data.value = Array.from(map.values()).sort((a, b) => a.nucleoid - b.nucleoid);
-            this.lastProcessedId = response.requestId;
-        });
+        for (const item of this.pendingItems) {
+            map.set(item.nucleoid, item);
+        }
+
+        // Clear the staging area — nothing accumulates
+        this.pendingItems = [];
+
+        // Single reactive assignment instead of one per batch
+        this.data.value = Array.from(map.values()).sort((a, b) => a.nucleoid - b.nucleoid);
     }
 
     public updateData(min: number, max: number) {

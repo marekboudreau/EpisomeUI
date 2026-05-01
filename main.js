@@ -338,7 +338,7 @@ function createWindow() {
               currentState.items.push(item);
               currentState.batch.push(item);
 
-              if (currentState.batch.length >= 500) {
+              if (currentState.batch.length >= 2000) {
                 event.reply('plasmid-batch', { items: currentState.batch, requestId: currentState.requestId });
                 currentState.batch = [];
               }
