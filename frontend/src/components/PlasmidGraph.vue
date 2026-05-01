@@ -54,9 +54,11 @@ const opts: any = {
   legend: { show: false },
   scales: {
     x: { time: false },
-    y: { min: 0, max: 100 }
+    y: { min: 0, max: 100, range: () => [0, 100] }
   },
   cursor: {
+    x: false,
+    y: false,
     points: { show: false }
   },
   series: [
@@ -99,48 +101,38 @@ const initPlot = () => {
       ],
       hooks: {
         setCursor: [
-          (uSelf: uPlot) => {
-            const { left, top, idx } = uSelf.cursor;
+          (u: uPlot) => {
+            const { left, top, idx } = u.cursor;
             const label = labelRef.value;
             const dot = dotRef.value;
 
-            if (idx == null || left == null || !uSelf.data[1] || !label || !dot) {
+            if (idx == null || left == null || !u.data[1] || !label || !dot) {
               dot && (dot.style.display = 'none');
               label && (label.style.display = 'none');
               return;
             }
 
-            const valueY = uSelf.data[1][idx];
+            const valueY = u.data[1][idx];
             if (valueY == null) {
               dot.style.display = 'none';
               label.style.display = 'none';
               return;
             }
 
-            // Use valToPos for accurate Y positioning on the spline
-            const cx = left;
-            const cy = uSelf.valToPos(valueY, 'y', true);
-
-            console.log('Position:', cx, cy, 'Index:', idx, 'Value:', valueY);
+            const x = Math.round((u.bbox.left / devicePixelRatio) + left!);
+            const y = Math.round(u.valToPos(valueY, 'y', true));
 
             dot.style.display = '';
-            dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+            dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
-            label.style.display = '';
-            label.style.transform = `translate3d(${cx}px, ${cy - 20}px, 0)`;
+            label.style.display = 'block';
+            label.style.transform = `translate3d(${x}px, ${y - 20}px, 0)`;
             label.textContent = `${valueY.toFixed(2)}%`;
           }
         ]
       },
     };
     u = new uPlot(finalOpts, dots.value, chartRef.value);
-
-    // Move dot and label inside uPlot's over element so coordinates match
-    const overEl = chartRef.value.querySelector('.u-over') as HTMLElement;
-    if (overEl && dotRef.value && labelRef.value) {
-      overEl.appendChild(dotRef.value);
-      overEl.appendChild(labelRef.value);
-    }
   }
 };
 
@@ -222,7 +214,6 @@ onUnmounted(() => {
   pointer-events: none;
   top: 0;
   left: 0;
-  display: none;
 
   width: 12px;
   height: 12px;
@@ -234,6 +225,7 @@ onUnmounted(() => {
 
   z-index: 10;
   box-shadow: 0 0 20px rgba(0, 182, 255, 0.4);
+  will-change: transform;
 }
 
 .label {
@@ -243,14 +235,14 @@ onUnmounted(() => {
   left: 0;
   display: none;
 
-  color: var(--primary-color, #00B6FF);
+  color: var(--text-color, #00B6FF);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   text-align: center;
-  transform-origin: center;
   margin-left: -20px;
 
   z-index: 10;
+  will-change: transform;
 }
 </style>
