@@ -32,7 +32,6 @@ const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 const isSwitchingTab = ref(false);
 
-const { updateGenesFromActiveTab } = useTabStore();
 
 let globalMorphToNormal: () => void = () => { };
 
@@ -50,6 +49,7 @@ watch([min, max], ([newMin], [oldMin]) => {
 });
 
 export function useNavigation() {
+    const { updateGenesFromActiveTab } = useTabStore();
     const { morphToNormal, morphToFocus } = useArrowMorph();
     globalMorphToNormal = morphToNormal;
 

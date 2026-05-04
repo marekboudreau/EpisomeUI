@@ -4,11 +4,11 @@ import { useNavigation } from './useNavigation';
 import { useTabStore } from '@/stores/tabStore';
 import { useTabs } from './useTabs';
 
-const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
-const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent } = useTabStore();
-const { hasPlasmidReader } = useTabs();
-
 export function useSearchTool(searchQuery: Ref<string>) {
+    const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
+    const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent } = useTabStore();
+    const { hasPlasmidReader } = useTabs();
+
     const highlight = (text: string, query: string) => {
         if (!query) return text;
         return text.replace(query, `<span class="highlight">${query}</span>`);

@@ -8,18 +8,18 @@ import type { Gene } from "@/types/geneType";
 
 const SCROLL_SPEED_TRESHOLD = 250
 
-const scaleBarWidth = ref()
-const { tabs, activeTab, layersToShow } = useTabStore();
-const { min, max, isAnyGeneSelected, selectedGene, getVelocity } = useNavigation();
-
-const centralNucleoid = computed(() => {
-    if (!showEmergencyTick) return
-    return Math.round(min.value + (max.value - min.value) / 2);
-})
-
-const showEmergencyTick = computed(() => Math.abs(getVelocity()) > SCROLL_SPEED_TRESHOLD);
-
 export function useScaleBar() {
+    const scaleBarWidth = ref()
+    const { tabs, activeTab, layersToShow } = useTabStore();
+    const { min, max, isAnyGeneSelected, selectedGene, getVelocity } = useNavigation();
+
+    const showEmergencyTick = computed(() => Math.abs(getVelocity()) > SCROLL_SPEED_TRESHOLD);
+
+    const centralNucleoid = computed(() => {
+        if (!showEmergencyTick.value) return
+        return Math.round(min.value + (max.value - min.value) / 2);
+    })
+
     const setScaleBarWidth = (width: number) => {
         scaleBarWidth.value = width;
     }
