@@ -172,31 +172,24 @@ export function useTabStore() {
     //let plasmidUpdateTimeout: any = null;
     let finalUpdateTimeout: any = null;
 
-    const updateGenesFromActiveTab = (min: number, max: number) => {
+    const updateGenesFromActiveTab = (min: number, max: number, isFocused = false) => {
         tabs.value.forEach((tab, index) => {
             if (tab.isCombined || index === activeTab.value) {
                 tab.reader.updateGenes(min, max);
 
                 if (tab.plasmidDataReader) {
-                    tab.plasmidDataReader!.updateData(min, max);
-                    //clearTimeout(plasmidUpdateTimeout);
-                    /*plasmidUpdateTimeout = setTimeout(() => {
-                        
-                    }, 40);*/
+                    const maxPoints = isFocused ? 1000 : 400;
+                    tab.plasmidDataReader!.updateData(min, max, maxPoints);
                 }
             }
         });
         tabs.value.forEach((tab, index) => {
             if ((tab.isCombined || index === activeTab.value) && tab.plasmidDataReader) {
                 (tab.plasmidDataReader as any).isWaiting = false;
-                tab.plasmidDataReader.updateData(min, max);
+                const maxPoints = isFocused ? 1000 : 400;
+                tab.plasmidDataReader.updateData(min, max, maxPoints);
             }
         });
-        // 3. Sécurité finale (100ms après l'arrêt)
-        /*clearTimeout(finalUpdateTimeout);
-        finalUpdateTimeout = setTimeout(() => {
-           
-        }, 100);*/
     };
 
     const changeActiveTab = (index: number): TabState => {

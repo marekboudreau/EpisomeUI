@@ -10,7 +10,7 @@ import GeneArrow from '@/components/GeneArrow.vue'
 import SearchButton from '@/components/SearchButton.vue';
 import PlasmidGraph from '@/components/PlasmidGraph.vue';
 import { useWindowSize } from '@/composable/useWindowSize';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { Gene } from '@/types/geneType';
 import GeneLayer from '@/components/GeneLayer.vue';
 import alertBox from '@/components/alertBox.vue';
@@ -101,7 +101,8 @@ const handleRemoveArrow = (gene: Gene) => {
 
 .graph-zone {
     top: 50%;
-    transform: translateY(-50%);
+    transform: v-bind("isAnyGeneSelected ? 'translateY(-500px)' : 'translateY(-50%)'");
+    transition: transform 0.5s ease-in-out;
 
     pointer-events: none;
 }

@@ -115,7 +115,8 @@ export function useNavigation() {
             }
         }
         applyLimits();
-        updateGenesFromActiveTab(min.value, max.value);
+        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+
     };
 
     //drag pour scroller
@@ -129,7 +130,8 @@ export function useNavigation() {
         max.value = min.value + zoom.value;
 
         applyLimits();
-        updateGenesFromActiveTab(min.value, max.value);
+        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+
 
         velocity.value *= friction;
         rafId.value = requestAnimationFrame(applyInertia);
@@ -164,7 +166,8 @@ export function useNavigation() {
         max.value = min.value + zoom.value;
 
         applyLimits()
-        updateGenesFromActiveTab(min.value, max.value);
+        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+
 
         velocity.value = (velocity.value * 0.8) + (clampedDelta * 0.2);
     };
@@ -217,7 +220,8 @@ export function useNavigation() {
 
         min.value = pose - halfZoom;
         max.value = pose + halfZoom;
-        updateGenesFromActiveTab(min.value, max.value);
+        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+
     }
 
     const stopPhysic = () => {

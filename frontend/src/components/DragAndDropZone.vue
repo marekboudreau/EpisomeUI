@@ -114,10 +114,9 @@ const handleGraphDrop = async (event) => {
     transition: stroke-dashoffset 0.2s ease-in;
 }
 .file-hover .line-rectangle{
-    stroke-dashoffset: 0; /* Devient une ligne pleine */
+    stroke-dashoffset: 0;
 }
 
-/*+*/
 .dragAndDropIcone line{
     transform-origin: center;
     transition: transform 0.5s cubic-bezier(0.68, -0.6, 0.32, 1.8)

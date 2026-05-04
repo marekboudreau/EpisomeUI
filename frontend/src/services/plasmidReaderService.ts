@@ -10,7 +10,7 @@ export class plasmidReaderService {
     private currentRequestId: number = 0;
     private lastProcessedId: number = -1;
     private framePending = false;
-    private latestRange: { min: number, max: number } | null = null;
+    private latestRange: { min: number, max: number, maxPoints: number } | null = null;
 
     private lastMin: number = 0;
     private lastMax: number = 0;
@@ -73,33 +73,33 @@ export class plasmidReaderService {
         this.data.value = Array.from(map.values()).sort((a, b) => a.nucleoid - b.nucleoid);
     }
 
-    public updateData(min: number, max: number) {
+    public updateData(min: number, max: number, maxPoints = MAX_POINTS_ON_GRAPH) {
         if (!this.filePath) return;
         
         this.lastMin = min;
         this.lastMax = max;
-        this.latestRange = { min, max };
+        this.latestRange = { min, max, maxPoints };
 
         if (this.framePending) return;
 
         this.framePending = true;
         requestAnimationFrame(() => {
             if (this.latestRange) {
-                this.performUpdate(this.latestRange.min, this.latestRange.max);
+                this.performUpdate(this.latestRange.min, this.latestRange.max, this.latestRange.maxPoints);
                 this.latestRange = null;
             }
             this.framePending = false;
         });
     }
 
-    private performUpdate(min: number, max: number) {
+    private performUpdate(min: number, max: number, maxPoints: number) {
         this.currentRequestId = Date.now();
 
         window.electronAPI.sendStartPlasmidParsing(this.filePath, {
             min,
             max,
             requestId: this.currentRequestId,
-            step: Math.max(1, Math.round((max - min) / MAX_POINTS_ON_GRAPH))
+            step: Math.max(1, Math.round((max - min) / maxPoints))
         });
     }
 }

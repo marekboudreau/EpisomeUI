@@ -15,12 +15,13 @@ const labelRef = ref<HTMLElement | null>(null);
 
 const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
-const { min, max } = useNavigation();
+const { min, max, isAnyGeneSelected } = useNavigation();
+
 
 
 const emit = defineEmits(['showAlertBox'])
 
-const simplifyData = (data: any[], tolerance = 1.5) => {
+const simplifyData = (data: any[], tolerance = 1.5, minDx = 1000) => {
   if (data.length <= 2) return data;
 
   const result = [data[0]];
@@ -31,7 +32,7 @@ const simplifyData = (data: any[], tolerance = 1.5) => {
     const dx = Math.abs(curr.nucleoid - lastKept.nucleoid);
     const dy = Math.abs(curr.percent - lastKept.percent);
 
-    if (dy > tolerance || dx > 1000) {
+    if (dy > tolerance || dx > minDx) {
       result.push(curr);
       lastKept = curr;
     }
@@ -41,14 +42,18 @@ const simplifyData = (data: any[], tolerance = 1.5) => {
   return result;
 };
 
+
 const dots = computed<AlignedData>(() => {
-  const cleanData = simplifyData(activePlasmidData.value);
+  const tolerance = isAnyGeneSelected.value ? 0.1 : 1.5;
+  const minDx = isAnyGeneSelected.value ? 20 : 1000;
+  const cleanData = simplifyData(activePlasmidData.value, tolerance, minDx);
 
   return [
     cleanData.map(dot => dot.nucleoid),
     cleanData.map(dot => dot.percent)
   ];
 });
+
 
 const opts: any = {
   width: width.value,
@@ -99,8 +104,10 @@ const initPlot = () => {
         {},
         {
           ...opts.series[1],
+          paths: isAnyGeneSelected.value ? undefined : uPlot.paths.spline!(),
           fill: gradient || "rgba(0, 182, 255, 0.1)"
         }
+
       ],
       hooks: {
         setCursor: [
@@ -170,13 +177,14 @@ const updateScale = () => {
   u.setScale('x', { min: virtualMin, max: virtualMax });
 };
 
-watch([activePlasmidData], () => {
+watch([activePlasmidData, isAnyGeneSelected], () => {
   if (!u) initPlot();
   if (u) {
-    u.setData(dots.value, false);
+    initPlot();
     updateScale();
   }
 });
+
 
 watch([min, max, width], () => {
   updateScale();
