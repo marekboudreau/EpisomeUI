@@ -9,9 +9,14 @@ const props = withDefaults(defineProps<{
     value: string;
     isComplement: boolean;
     isTranslationSection?: boolean;
+    firstNucleoid?: number;
+    lastNucleoid?: number;
 }>(), {
-    isTranslationSection: false
+    isTranslationSection: false,
+    firstNucleoid: 0,
+    lastNucleoid: 0
 })
+
 
 const isCopyhelperVisible = ref(false);
 const copyHelperX = ref();
@@ -39,15 +44,40 @@ const showCopyHelper = (event: MouseEvent) => {
   copyHelperX.value = event.clientX + 'px'
   copyHelperY.value = event.clientY + 'px'
   isCopyhelperVisible.value = true
+
+  if (props.isTranslationSection) {
+    const range = document.caretRangeFromPoint(event.clientX, event.clientY);
+    if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
+       updateHoveredPosition(range.startOffset);
+    } else {
+       hoveredPosition.value = null;
+    }
+  }
 }
+
 const removeCopyHelper = () => {
     isCopyhelperVisible.value = false;
     copyHelperIcone.value = COPY_ICONE;
+    hoveredPosition.value = null;
 }
+
+const hoveredPosition = ref<number | null>(null);
+
+const updateHoveredPosition = (index: number) => {
+    if (!props.isTranslationSection) return;
+    
+    if (!props.isComplement) {
+        hoveredPosition.value = props.firstNucleoid + (index * 3);
+    } else {
+        hoveredPosition.value = props.lastNucleoid - (index * 3);
+    }
+}
+
+
 </script>
 
 <template>
-  <span 
+  <div 
     class="depth" 
     :class="isTranslationSection ? 'translation-value' : 'gene-info-label'"
     @click="copyToClipboard(props.value)" 
@@ -64,16 +94,28 @@ const removeCopyHelper = () => {
       {{ props.value }}
     </template>
 
+
     <Teleport to="body">
-      <span :class="['pi', copyHelperIcone, 'copy-helper', isCopyhelperVisible ? 'copy-helper' : 'copy-helper-invisible']"/>
+      <div 
+        v-if="isCopyhelperVisible"
+        class="copy-helper-container"
+        :style="{ top: copyHelperY, left: copyHelperX }"
+      >
+        <span :class="['pi', copyHelperIcone, 'copy-helper-icon']"/>
+        <span v-if="hoveredPosition !== null" class="pos-label">
+          Pos: {{ hoveredPosition }}
+        </span>
+      </div>
     </Teleport>
-  </span>
+
+  </div>
 </template>
+
 
 <style>
 .depth{
-  display: flex;
   background-color: v-bind(depthColor);
+
   box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.15);
   border-radius: 6px;
   transform: scale(1);
@@ -90,7 +132,9 @@ const removeCopyHelper = () => {
   transition: transform 0.1s;
 }
 .gene-info-label {
+  display: flex;
   box-sizing: border-box;
+
   padding: 5px 10px;
 
   justify-content: space-between;
@@ -109,30 +153,36 @@ const removeCopyHelper = () => {
   height: 100%;
 }
 
-.copy-helper {
+.copy-helper-container {
   position: fixed;
   pointer-events: none;
   z-index: 9999;
-  top: v-bind(copyHelperY);
-  left: v-bind(copyHelperX);
-  transform: translate(20px);
+  transform: translate(20px, -10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
 
+.copy-helper-icon {
   font-size: 1.5rem;
   opacity: 1;
-
-  transition: font-size 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
+  transition: font-size 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.copy-helper-invisible {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  top: v-bind(copyHelperY);
-  left: v-bind(copyHelperX);
-  transform: translate(20px);
 
-  font-size: 0rem;
-  opacity: 0;
+.pos-label {
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
+
+
+
+
 
 /*Pour la partie translation*/
 .translation-value {

@@ -33,7 +33,8 @@ const translationValueWidth = computed(() => {
       </div>
 
       <span class="translation-label">Translation: </span>
-      <Info class="translation-section" :value="props.gene.translation" :is-complement="props.gene.isComplement" :is-translation-section="true"/>
+      <Info class="translation-section" :value="props.gene.translation" :is-complement="props.gene.isComplement" :is-translation-section="true" :first-nucleoid="props.gene.firstNucleoid" :last-nucleoid="props.gene.lastNucleoid"/>
+
     </div>
 </template>
 
