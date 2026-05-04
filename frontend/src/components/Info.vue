@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useNavigation } from '@/composable/useNavigation';
+
 
 const COPY_DONE_ICONE = 'pi-file-check'
 const COPY_ICONE = 'pi-copy'
@@ -23,6 +25,9 @@ const copyHelperX = ref();
 const copyHelperY = ref();
 
 const copyHelperIcone = ref('pi-copy')
+const { setHoveredRange, hoveredValueY } = useNavigation();
+
+
 
 const depthColor = computed(() => {
   return props.isComplement ? 'var(--dark-red-color)' : 'var(--dark-blue-color)';
@@ -59,19 +64,26 @@ const removeCopyHelper = () => {
     isCopyhelperVisible.value = false;
     copyHelperIcone.value = COPY_ICONE;
     hoveredPosition.value = null;
+    setHoveredRange(null);
 }
+
 
 const hoveredPosition = ref<number | null>(null);
 
 const updateHoveredPosition = (index: number) => {
     if (!props.isTranslationSection) return;
     
+    let pos: number;
     if (!props.isComplement) {
-        hoveredPosition.value = props.firstNucleoid + (index * 3);
+        pos = props.firstNucleoid + (index * 3);
+        setHoveredRange({ start: pos, end: pos + 2 });
     } else {
-        hoveredPosition.value = props.lastNucleoid - (index * 3);
+        pos = props.lastNucleoid - (index * 3);
+        setHoveredRange({ start: pos - 2, end: pos });
     }
+    hoveredPosition.value = pos;
 }
+
 
 
 </script>
@@ -104,7 +116,9 @@ const updateHoveredPosition = (index: number) => {
         <span :class="['pi', copyHelperIcone, 'copy-helper-icon']"/>
         <span v-if="hoveredPosition !== null" class="pos-label">
           Pos: {{ hoveredPosition }}
+          <span v-if="hoveredValueY !== null"> | {{ hoveredValueY.toFixed(2) }}%</span>
         </span>
+
       </div>
     </Teleport>
 

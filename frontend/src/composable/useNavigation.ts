@@ -31,6 +31,10 @@ const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 const isSwitchingTab = ref(false);
+const hoveredRange = ref<{start: number, end: number} | null>(null);
+const hoveredValueY = ref<number | null>(null);
+
+
 
 
 let globalMorphToNormal: () => void = () => { };
@@ -269,6 +273,15 @@ export function useNavigation() {
         stopFocusing,
         getVelocity,
         stopPhysic,
-        goToPose
+        goToPose,
+        hoveredRange,
+        hoveredValueY,
+        setHoveredRange: (range: {start: number, end: number} | null) => {
+            hoveredRange.value = range;
+        },
+        setHoveredValueY: (val: number | null) => {
+            hoveredValueY.value = val;
+        }
     };
 }
+

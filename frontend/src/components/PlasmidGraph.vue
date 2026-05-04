@@ -12,10 +12,14 @@ let u: uPlot | undefined = undefined;
 const chartRef = ref<HTMLElement | null>(null);
 const dotRef = ref<HTMLElement | null>(null);
 const labelRef = ref<HTMLElement | null>(null);
+const rangeRef = ref<HTMLElement | null>(null);
+
 
 const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
-const { min, max, isAnyGeneSelected } = useNavigation();
+const { min, max, isAnyGeneSelected, hoveredRange, setHoveredValueY } = useNavigation();
+
+
 
 
 
@@ -182,13 +186,68 @@ watch([activePlasmidData, isAnyGeneSelected], () => {
   if (u) {
     initPlot();
     updateScale();
+    updateHoveredRange();
   }
 });
 
 
-watch([min, max, width], () => {
+
+watch([min, max, width, hoveredRange], () => {
   updateScale();
+  updateHoveredRange();
 });
+
+const updateHoveredRange = () => {
+  if (!rangeRef.value || !u) return;
+  
+  if (!hoveredRange.value) {
+    rangeRef.value.style.display = 'none';
+    setHoveredValueY(null);
+    return;
+  }
+
+  const target = hoveredRange.value.start;
+  const data = activePlasmidData.value;
+  
+  if (data && data.length > 0) {
+    let low = 0;
+    let high = data.length - 1;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const midVal = data[mid];
+      if (midVal && midVal.nucleoid < target) low = mid + 1;
+      else high = mid;
+    }
+    
+    // Check if previous point is closer
+    let closest = data[low];
+    if (low > 0) {
+      const prev = data[low - 1];
+      if (prev && closest && Math.abs(target - prev.nucleoid) < Math.abs(target - closest.nucleoid)) {
+        closest = prev;
+      }
+    }
+    
+    if (closest) {
+      setHoveredValueY(closest.percent);
+    }
+  }
+
+  const startX = u.valToPos(hoveredRange.value.start, 'x', true);
+  const endX = u.valToPos(hoveredRange.value.end, 'x', true);
+  
+  const left = Math.min(startX, endX);
+  const width = Math.abs(endX - startX);
+  
+  // Use a minimum width for visibility if the range is very small
+  const finalWidth = Math.max(width, 2);
+
+  rangeRef.value.style.display = 'block';
+  rangeRef.value.style.transform = `translate3d(${left}px, 0, 0)`;
+  rangeRef.value.style.width = `${finalWidth}px`;
+};
+
+
 
 onUnmounted(() => {
   u?.destroy();
@@ -203,7 +262,9 @@ onUnmounted(() => {
 
       <div id="hover-dot" class="dot" ref="dotRef" v-show="activePlasmidData.length > 0"></div>
       <div id="hover-label" class="label" ref="labelRef" v-show="activePlasmidData.length > 0"></div>
+      <div id="hover-range" class="range-zone" ref="rangeRef" v-show="activePlasmidData.length > 0"></div>
     </div>
+
   </div>
 </template>
 
@@ -263,5 +324,17 @@ onUnmounted(() => {
 
   z-index: 10;
   will-change: transform;
+}
+
+.range-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(128, 128, 128, 0.3);
+  border-left: 1px solid rgba(128, 128, 128, 0.5);
+  border-right: 1px solid rgba(128, 128, 128, 0.5);
+  pointer-events: none;
+  z-index: 5;
+  display: none;
 }
 </style>
