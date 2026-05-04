@@ -6,9 +6,12 @@ import { useNavigation } from '@/composable/useNavigation';
 import {TSV_FILE_FILE_EXTENSION} from '@/constants'
 
 const isFileOverDropZone = ref(false);
+const isLoading = ref(false);
 const router = useRouter()
 const {addTab, linkPlasmidResults} = useTabs()
 const {getVelocity} = useNavigation();
+
+const isHovering = computed(() => isFileOverDropZone.value || isLoading.value);
 
 const props = defineProps({
     isInPlasmidGraphZone: {
@@ -17,8 +20,11 @@ const props = defineProps({
     }
 });
 
+const emit = defineEmits(['showAlertBox'])
+
 const showHelper = computed(() => {
-    return getVelocity() < 0.1; 
+    const velocity = getVelocity();
+    return velocity < 0.3 && velocity >= -0.3 ; 
 })
 const handleDrop = (event) => {
     isFileOverDropZone.value = false;
@@ -33,19 +39,29 @@ const handleDrop = (event) => {
     }
 }
 
-const handleGraphDrop = (event) => {
-    const file = event.dataTransfer.files[0];
-    const filePath = window.electronAPI.getFilePath(file);
+const handleGraphDrop = async (event) => {
+    isFileOverDropZone.value = false;
+    isLoading.value = true;
 
-    const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
-    if (fileExtension === TSV_FILE_FILE_EXTENSION){
-        linkPlasmidResults(filePath)
+    try {
+        const file = event.dataTransfer.files[0];
+        const filePath = window.electronAPI.getFilePath(file);
+
+        const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
+        if (fileExtension === TSV_FILE_FILE_EXTENSION){
+            const isFileValid = await linkPlasmidResults(filePath)
+            if(!isFileValid) emit('showAlertBox', "The uploaded tsv file length does not match the current genetics data")
+        }else{
+            emit('showAlertBox', "Plasmid data file must be of type .tsv!")
+        }
+    } finally {
+        isLoading.value = false;
     }
 };
 </script>
 
 <template>
-    <div v-if="!isInPlasmidGraphZone" class="container" :class="{'file-hover': isFileOverDropZone}" @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false" @drop.prevent="handleDrop">
+    <div v-if="!isInPlasmidGraphZone" class="container" :class="{'file-hover': isHovering}" @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false" @drop.prevent="handleDrop">
         <svg width="30%" height="30%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" class="dragAndDropIcone">
             <rect x="3" y="3" width="18" height="18" rx="4" class="dotted-rectangle"/>
             <rect x="3" y="3" width="18" height="18" rx="4" class="line-rectangle" />
@@ -57,7 +73,7 @@ const handleGraphDrop = (event) => {
 
     <div v-else 
          class="graph-drop-zone" 
-         :class="{'file-hover': isFileOverDropZone}" 
+         :class="{'file-hover': isHovering}" 
          @dragover.prevent="isFileOverDropZone = true" 
          @dragleave.prevent="isFileOverDropZone = false" 
          @drop.prevent="handleGraphDrop">
@@ -74,6 +90,9 @@ const handleGraphDrop = (event) => {
     display: flex;
     justify-content: center;
     align-items: center;
+
+    user-select: none;
+    cursor: default;
 }
 
 
@@ -113,6 +132,9 @@ const handleGraphDrop = (event) => {
     inset: 0;
     z-index: 10;
     pointer-events: auto; /* Indispensable pour capturer le drop */
+
+    user-select: none;
+    cursor: default;
 }
 
 .drop-label-container {

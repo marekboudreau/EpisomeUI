@@ -17,6 +17,9 @@ const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
 const { min, max } = useNavigation();
 
+
+const emit = defineEmits(['showAlertBox'])
+
 const simplifyData = (data: any[], tolerance = 1.5) => {
   if (data.length <= 2) return data;
 
@@ -187,7 +190,7 @@ onUnmounted(() => {
 <template>
   <div class="graph-container">
     <div class="graph-relative-wrapper">
-      <DragAndDropZone v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
+      <DragAndDropZone @showAlertBox="emit('showAlertBox', $event)" v-show="activePlasmidData.length === 0" :isInPlasmidGraphZone="true" />
       <div class="graph" v-show="activePlasmidData.length > 0" ref="chartRef" />
 
       <div id="hover-dot" class="dot" ref="dotRef" v-show="activePlasmidData.length > 0"></div>

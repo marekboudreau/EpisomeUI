@@ -72,7 +72,7 @@ export function useTabs() {
         }, 50);
     }
 
-    const linkPlasmidResults = async (filePath: string) => {
+    const linkPlasmidResults = async (filePath: string): Promise<boolean> => {
         const nucleoidInPlasmidData = await window.electronAPI.countFileLines(filePath);
 
         if (nucleoidInPlasmidData >= getTotalGenomeLength().value) {
@@ -80,7 +80,11 @@ export function useTabs() {
             addPlasmidReader(reader);
             hasPlasmidReader.value = true;
             reader.updateData(min.value, max.value);
-        }//TODO ELSE
+
+            return true
+        } else {
+            return false
+        }
     }
     /*
         const combineTabs = (indexToCombine: number) => {        

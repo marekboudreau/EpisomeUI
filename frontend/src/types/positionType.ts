@@ -3,13 +3,13 @@ import type { plasmidReaderService } from "@/services/plasmidReaderService";
 import type { Gene, PlasmidRegion } from "./geneType";
 import type { Raw } from "vue";
 
-export interface Position{
+export interface Position {
     min: number;
     max: number;
     zoom: number;
 }
 
-export interface TabState{
+export interface TabState {
     id: string;
     min: number;
     max: number;
@@ -24,14 +24,14 @@ export interface TabState{
     plasmidFilterRegions: PlasmidRegion[];
 }
 
-export interface tabUpdate{
+export interface tabUpdate {
     min: number;
     max: number;
     zoom: number;
     selectedGene: Gene | null;
 }
 
-export interface tick{
+export interface tick {
     tickPose: number;
     isComplement: boolean;
     tickPoseOnScale: number;

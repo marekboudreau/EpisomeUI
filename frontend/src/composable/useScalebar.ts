@@ -39,7 +39,7 @@ export function useScaleBar() {
             const gene = selectedGene.value;
             const p1 = getArrowPose(gene.firstNucleoid, currentMin, currentMax);
             const p2 = getArrowPose(gene.lastNucleoid, currentMin, currentMax);
-            
+
             const geneWidth = p2 - p1;
             const offset = geneWidth * 0.1;
 

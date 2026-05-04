@@ -13,11 +13,13 @@ import { useWindowSize } from '@/composable/useWindowSize';
 import { ref } from 'vue';
 import type { Gene } from '@/types/geneType';
 import GeneLayer from '@/components/GeneLayer.vue';
+import alertBox from '@/components/alertBox.vue';
 
 const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
 const { isCurrentTabDefined, layersToShow, activeTab } = useTabStore()
 
+const alertMessage= ref<string | null>(null);
 const activeArrows = ref<Gene[]>([]);
 
 const handleSelectFromLayer = (gene: Gene) => {
@@ -34,13 +36,14 @@ const handleRemoveArrow = (gene: Gene) => {
 
 <template>
     <div class="page-wrapper">
+        <alertBox class="alert-box" v-if="alertMessage" :alert-message="alertMessage" @close-alert="alertMessage=null"/>
         <TabBar v-model="activeTab" />
 
         <div v-if="isCurrentTabDefined" class="container" :class="{ 'is-dragging': isDragging }"
             @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag"
             @mouseup="handleMouseup" @mouseleave="handleMouseup">
 
-            <PlasmidGraph class="graph-zone" />
+            <PlasmidGraph @show-alert-box="alertMessage=$event" class="graph-zone" />
 
             <div class="viewer-area">
                 <template v-for="tab in layersToShow" :key="tab.id" v-if="!isAnyGeneSelected">
@@ -122,5 +125,9 @@ const handleRemoveArrow = (gene: Gene) => {
 
 .arrow-container>div {
     position: absolute;
+}
+
+.alert-box{
+    z-index: 1000;
 }
 </style>

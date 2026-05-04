@@ -50,7 +50,7 @@ const handleValidateChoice = () => {
     </div>
 </template>
 
-<style>
+<style scoped>
 .search-wrapper {
   position: fixed;
   bottom: 24px;
