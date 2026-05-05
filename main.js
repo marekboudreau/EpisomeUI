@@ -79,7 +79,8 @@ function createWindow() {
 
   // Vérifie si un gene chevauche au moins une région filtrée (recherche binaire)
   function geneOverlapsRegions(geneStart, geneEnd, regions) {
-    if (!regions || regions.length === 0) return true; // pas de filtre = tout passe
+    if (regions === null) return true; // pas de filtre = tout passe
+    if (regions.length === 0) return false; // filtre actif mais aucune région ne correspond
 
     let lo = 0, hi = regions.length - 1;
     while (lo <= hi) {
@@ -158,7 +159,8 @@ function createWindow() {
         if (currentGene) {
           if (currentGene.lastNucleoid >= min - buffer) {
             // Filtre par régions plasmidiques si actif
-            const passesFilter = geneOverlapsRegions(currentGene.firstNucleoid, currentGene.lastNucleoid, filterRegions);
+            const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+            const passesFilter = geneOverlapsRegions(midpoint, midpoint, filterRegions);
             if (passesFilter) {
               batch.push(currentGene);
               if (batch.length >= 100) {
@@ -207,7 +209,8 @@ function createWindow() {
     rl.on('close', () => {
       if (signal.aborted) return;
       if (currentGene && currentGene.lastNucleoid >= min - buffer) {
-        const passesFilter = geneOverlapsRegions(currentGene.firstNucleoid, currentGene.lastNucleoid, filterRegions);
+        const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+        const passesFilter = geneOverlapsRegions(midpoint, midpoint, filterRegions);
         if (passesFilter) {
           batch.push(currentGene);
         }
@@ -369,7 +372,7 @@ function createWindow() {
 
   //GESTION DU FILTRE PLASMIDIQUE PAR POURCENTAGE
   //Scanne le fichier plasmid en streaming, construit des intervalles contigus où percent >= seuil
-  const REGION_MERGE_GAP = 500;
+  const REGION_MERGE_GAP = 100;
 
   ipcMain.on('apply-plasmid-filter', (event, filePath, minPercent, requestId) => {
     const stream = fs.createReadStream(filePath);

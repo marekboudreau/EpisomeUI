@@ -19,10 +19,6 @@ const { width } = useWindowSize();
 const { activePlasmidData } = useTabStore();
 const { min, max, isAnyGeneSelected, hoveredRange, setHoveredValueY } = useNavigation();
 
-
-
-
-
 const emit = defineEmits(['showAlertBox'])
 
 const simplifyData = (data: any[], tolerance = 1.5, minDx = 1000) => {
@@ -135,7 +131,7 @@ const initPlot = () => {
             }
 
             const x = Math.round((u.bbox.left / devicePixelRatio) + left!);
-            const y = Math.round(u.valToPos(valueY, 'y', true));
+            const y = Math.round((u.bbox.top / devicePixelRatio) + u.valToPos(valueY, 'y'));
 
             if (top! < y - 10) {
               dot.style.display = 'none';
