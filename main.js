@@ -375,11 +375,18 @@ function createWindow() {
   //Scanne le fichier plasmid en streaming, construit des intervalles contigus où percent >= seuil
   const REGION_MERGE_GAP = 100;
 
+  let plasmidFilterAbortController = null;
+
   ipcMain.on('apply-plasmid-filter', (event, filePath, minPercent, requestId) => {
+    if (plasmidFilterAbortController) plasmidFilterAbortController.abort();
+    plasmidFilterAbortController = new AbortController();
+    const { signal } = plasmidFilterAbortController;
+
     const stream = fs.createReadStream(filePath);
     const rl = readline.createInterface({
       input: stream,
-      crlfDelay: Infinity
+      crlfDelay: Infinity,
+      signal
     });
 
     const regions = [];

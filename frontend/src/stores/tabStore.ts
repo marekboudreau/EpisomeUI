@@ -174,8 +174,6 @@ export function useTabStore() {
             return newActiveIndex
         }
     }
-
-    //let plasmidUpdateTimeout: any = null;
     let finalUpdateTimeout: any = null;
 
     const updateGenesFromActiveTab = (min: number, max: number, isFocused = false) => {
@@ -237,6 +235,7 @@ export function useTabStore() {
         if (!plasmidPath) return;
 
         tab.reader.clearGenes();
+        refreshCounter.value++;
 
         const requestId = Date.now();
         pendingFilterRequestId = requestId;

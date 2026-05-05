@@ -1,11 +1,13 @@
-import { computed, type Ref } from 'vue';
+import { computed, ref, type Ref } from 'vue';
 import type { Option } from '@/types/contextMenuType';
 import { useNavigation } from './useNavigation';
 import { useTabStore } from '@/stores/tabStore';
+import { useFilters } from './useFilters';
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
     const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent, hasPlasmidReader } = useTabStore();
+    const { addToFilters } = useFilters();
 
     const highlight = (text: string, query: string) => {
         if (!query) return text;
@@ -14,18 +16,6 @@ export function useSearchTool(searchQuery: Ref<string>) {
 
     const suggestions = computed<Option[]>(() => {
         const query = searchQuery.value.trim();
-
-        if (query.length === 0) {
-            if (activePlasmidFilterPercent.value !== null) {
-                return [{
-                    label: `✕ Clear filter (${activePlasmidFilterPercent.value}%)`,
-                    action: () => {
-                        clearPlasmidFilter(min.value, max.value);
-                    }
-                }];
-            }
-            return [];
-        }
 
         const list: Option[] = [];
         const isPercent = query.endsWith('%');
@@ -53,7 +43,10 @@ export function useSearchTool(searchQuery: Ref<string>) {
             if (numQuery <= 100 && hasPlasmidReader.value) {
                 list.push({
                     label: highlight(`${numQuery}% | Filter plasmidic percent`, numericPart),
-                    action: () => { applyPlasmidFilter(numQuery, min.value, max.value); }
+                    action: () => { 
+                        applyPlasmidFilter(numQuery, min.value, max.value); 
+                        addToFilters(`${numQuery}% | Filter plasmidic percent`);
+                    }
                 });
             }
         }
