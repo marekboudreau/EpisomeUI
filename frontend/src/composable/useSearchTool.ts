@@ -14,8 +14,6 @@ export function useSearchTool(searchQuery: Ref<string>) {
 
     const suggestions = computed<Option[]>(() => {
         const query = searchQuery.value.trim();
-        const isNumeric = /^\d+$/.test(query);
-        const numQuery = Number(query);
 
         if (query.length === 0) {
             if (activePlasmidFilterPercent.value !== null) {
@@ -30,23 +28,31 @@ export function useSearchTool(searchQuery: Ref<string>) {
         }
 
         const list: Option[] = [];
+        const isPercent = query.endsWith('%');
+        const numericPart = isPercent ? query.slice(0, -1) : query;
+        const isNumeric = /^\d+$/.test(numericPart);
+        const numQuery = Number(numericPart);
+
         if (isNumeric) {
-            const totalGenome = getTotalGenomeLength().value
-            if (numQuery <= totalGenome) {
-                list.push({
-                    label: highlight(`${query} | Position`, query),
-                    action: () => goToPose(numQuery)
-                });
-            } else {
-                list.push({
-                    label: highlight(`${totalGenome} | Position (max)`, totalGenome.toString()),
-                    action: () => goToPose(totalGenome)
-                });
+            const totalGenome = getTotalGenomeLength().value;
+
+            if (!isPercent) {
+                if (numQuery <= totalGenome) {
+                    list.push({
+                        label: highlight(`${numQuery} | Position`, numericPart),
+                        action: () => goToPose(numQuery)
+                    });
+                } else {
+                    list.push({
+                        label: highlight(`${totalGenome} | Position (max)`, totalGenome.toString()),
+                        action: () => goToPose(totalGenome)
+                    });
+                }
             }
 
             if (numQuery <= 100 && hasPlasmidReader.value) {
                 list.push({
-                    label: highlight(`${query}% | Filter plasmidic percent`, query),
+                    label: highlight(`${numQuery}% | Filter plasmidic percent`, numericPart),
                     action: () => { applyPlasmidFilter(numQuery, min.value, max.value); }
                 });
             }

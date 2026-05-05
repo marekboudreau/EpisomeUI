@@ -12,6 +12,7 @@ const ALLOWED_FILE_EXTENSIONS = ['gbff', 'gff3', 'gbk']
 
 const tabs = ref<TabState[]>([]);
 const activeTab = ref<number>(0);
+const refreshCounter = ref(0);
 
 const isCurrentTabDefined = computed(() => {
     if (!activeTab) return
@@ -235,6 +236,8 @@ export function useTabStore() {
         const plasmidPath = tab.plasmidDataReader.getFilePath();
         if (!plasmidPath) return;
 
+        tab.reader.clearGenes();
+
         const requestId = Date.now();
         pendingFilterRequestId = requestId;
 
@@ -244,6 +247,7 @@ export function useTabStore() {
 
             tab.reader.setFilterRegions(regions);
             tab.reader.start(tab.filePath!, currentMin, currentMax);
+            refreshCounter.value++;
         };
 
         window.electronAPI.sendApplyPlasmidFilter(plasmidPath, minPercent, requestId);
@@ -258,7 +262,8 @@ export function useTabStore() {
 
         tab.reader.setFilterRegions(null);
         tab.reader.start(tab.filePath, currentMin, currentMax);
+        refreshCounter.value++;
     };
 
-    return { activePlasmidData, activePlasmidFilterPercent, hasPlasmidReader, layersToShow, isCurrentTabDefined, activeTab: readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter }
+    return { activePlasmidData, activePlasmidFilterPercent, hasPlasmidReader, refreshCounter, layersToShow, isCurrentTabDefined, activeTab: readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter }
 }

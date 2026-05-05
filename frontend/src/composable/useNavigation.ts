@@ -224,6 +224,7 @@ export function useNavigation() {
 
         min.value = pose - halfZoom;
         max.value = pose + halfZoom;
+        applyLimits();
         updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
 
     }

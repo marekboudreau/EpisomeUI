@@ -17,7 +17,7 @@ import alertBox from '@/components/alertBox.vue';
 
 const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
-const { isCurrentTabDefined, layersToShow, activeTab } = useTabStore()
+const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter } = useTabStore()
 
 const alertMessage= ref<string | null>(null);
 const activeArrows = ref<Gene[]>([]);
@@ -46,7 +46,7 @@ const handleRemoveArrow = (gene: Gene) => {
             <PlasmidGraph @show-alert-box="alertMessage=$event" class="graph-zone" />
 
             <div class="viewer-area">
-                <template v-for="tab in layersToShow" :key="tab.id" v-if="!isAnyGeneSelected">
+                <template v-for="tab in layersToShow" :key="tab.id + refreshCounter" v-if="!isAnyGeneSelected">
                     <div class="arrow-container">
                         <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
                             :selected-gene-ids="activeArrows.map(g => g.id)"

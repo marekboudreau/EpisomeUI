@@ -101,6 +101,7 @@ function createWindow() {
     const tabIndex = params.tabIndex
     if (tabIndex !== currentVisibleTabIndex) return
 
+    if (currentAbortController) currentAbortController.abort();
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;
 
@@ -139,7 +140,7 @@ function createWindow() {
     //a chaque lignes lues dans le stream plus haut
     rl.on('line', (line) => {
       //si c'est la premiere fois que le fichier est lue, set la taille total du genome et initialise la position (classe setTotalGenomeLength dans useNavigation)
-      if (!totalGenomLengthFound && isNewFile) {
+      if (!totalGenomLengthFound) {
         const length = geneReaderService.getTotalLength(line);
         if (length !== null) {
           event.reply('genome-length', { length, requestId, activeTab: currentVisibleTabIndex });
