@@ -2,12 +2,10 @@ import { computed, type Ref } from 'vue';
 import type { Option } from '@/types/contextMenuType';
 import { useNavigation } from './useNavigation';
 import { useTabStore } from '@/stores/tabStore';
-import { useTabs } from './useTabs';
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
-    const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent } = useTabStore();
-    const { hasPlasmidReader } = useTabs();
+    const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent, hasPlasmidReader } = useTabStore();
 
     const highlight = (text: string, query: string) => {
         if (!query) return text;

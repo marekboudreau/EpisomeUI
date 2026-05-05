@@ -41,6 +41,11 @@ const activePlasmidFilterPercent = computed<number | null>(() => {
     return active.plasmidFilterPercent;
 });
 
+const hasPlasmidReader = computed(() => {
+    const active = tabs.value[activeTab.value];
+    return !!active?.plasmidDataReader;
+});
+
 let filterListenerSetup = false;
 let pendingFilterRequestId = 0;
 let pendingFilterCallback: ((regions: PlasmidRegion[]) => void) | null = null;
@@ -255,5 +260,5 @@ export function useTabStore() {
         tab.reader.start(tab.filePath, currentMin, currentMax);
     };
 
-    return { activePlasmidData, activePlasmidFilterPercent, layersToShow, isCurrentTabDefined, activeTab: readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter }
+    return { activePlasmidData, activePlasmidFilterPercent, hasPlasmidReader, layersToShow, isCurrentTabDefined, activeTab: readonly(activeTab), tabs: readonly(tabs), changeActiveTab, saveCurrentTabState, createTab, addPlasmidReader, createEmptyTab, removeTabFromList, changeTabOrder, updateGenesFromActiveTab, getTabNumber, applyPlasmidFilter, clearPlasmidFilter }
 }

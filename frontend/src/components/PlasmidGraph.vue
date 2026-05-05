@@ -71,6 +71,7 @@ const opts: any = {
   cursor: {
     x: false,
     y: false,
+    drag: { x: false, y: false },
     points: { show: false }
   },
   series: [
