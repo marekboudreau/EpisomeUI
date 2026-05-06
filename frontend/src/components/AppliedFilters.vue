@@ -73,7 +73,8 @@ const {removeFromFilters, appliedFilters} = useFilters()
     z-index: 1;
     display: flex;
     align-items: center;
-    height: 50px;
+    justify-content: center;
+    height: 45px;
     padding: 2px 16px;
 }
 
@@ -83,6 +84,8 @@ const {removeFromFilters, appliedFilters} = useFilters()
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.2;
+    text-align: center;
+    width: 100%;
 }
 
 /* Transitions */

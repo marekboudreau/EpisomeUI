@@ -71,6 +71,7 @@ const handleRemoveArrow = (gene: Gene) => {
                 <SearchButton v-if="!isAnyGeneSelected" class="search-button" />
 
                 <div v-if="activePlasmidFilterPercent !== null" class="navigationButtons">
+                    <SectionJumpButton :is-previous-button="true" />
                     <SectionJumpButton :is-previous-button="false" />
                 </div>
             </div>
@@ -156,7 +157,11 @@ const handleRemoveArrow = (gene: Gene) => {
 
 .navigationButtons {
     position: absolute;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
     top: 80%;
     left: 50%;
+    transform: translateX(-50%);
 }
 </style>

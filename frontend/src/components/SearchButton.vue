@@ -35,7 +35,7 @@ const handleValidateChoice = () => {
         </Transition>
         <div class="search-container" :class="{ 'visible': isSearchBarVisible }">
             <input ref="searchInputRef" type="text" class="search-input" placeholder="Search..."
-                v-model="searchQuery" @keydown.enter="handleValidateChoice" />
+                v-model="searchQuery" />
             <button class="button" @click="toggleSearch">
                 <span class="pi pi-search"></span>
             </button>
@@ -54,7 +54,7 @@ const handleValidateChoice = () => {
 
 .appliedFiltersZone {
     position: absolute;
-    bottom: 72px;
+    bottom: 85px;
     right: 0;
 }
 
@@ -92,6 +92,9 @@ const handleValidateChoice = () => {
     pointer-events: auto;
 
     background: linear-gradient(145deg, var(--primary-color), #4a86e8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .search-container:hover {
