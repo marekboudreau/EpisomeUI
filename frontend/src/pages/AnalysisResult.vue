@@ -14,12 +14,13 @@ import { computed, ref } from 'vue';
 import type { Gene } from '@/types/geneType';
 import GeneLayer from '@/components/GeneLayer.vue';
 import alertBox from '@/components/alertBox.vue';
+import SectionJumpButton from '@/components/SectionJumpButton.vue';
 
 const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
 const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter } = useTabStore()
 
-const alertMessage= ref<string | null>(null);
+const alertMessage = ref<string | null>(null);
 const activeArrows = ref<Gene[]>([]);
 
 const handleSelectFromLayer = (gene: Gene) => {
@@ -36,38 +37,45 @@ const handleRemoveArrow = (gene: Gene) => {
 
 <template>
     <div class="page-wrapper">
-        <alertBox class="alert-box" v-if="alertMessage" :alert-message="alertMessage" @close-alert="alertMessage=null"/>
+        <alertBox class="alert-box" v-if="alertMessage" :alert-message="alertMessage"
+            @close-alert="alertMessage = null" />
         <TabBar v-model="activeTab" />
 
-        <div v-if="isCurrentTabDefined" class="container" :class="{ 'is-dragging': isDragging }"
-            @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag"
-            @mouseup="handleMouseup" @mouseleave="handleMouseup">
+        <div class="main-content">
+            <div v-if="isCurrentTabDefined" class="container" :class="{ 'is-dragging': isDragging, 'is-focus-mode': isAnyGeneSelected }"
+                @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag"
+                @mouseup="handleMouseup" @mouseleave="handleMouseup">
 
-            <PlasmidGraph @show-alert-box="alertMessage=$event" class="graph-zone" />
+                <PlasmidGraph @show-alert-box="alertMessage = $event" class="graph-zone" />
 
-            <div class="viewer-area">
-                <template v-for="tab in layersToShow" :key="tab.id + refreshCounter" v-if="!isAnyGeneSelected">
-                    <div class="arrow-container">
-                        <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
-                            :selected-gene-ids="activeArrows.map(g => g.id)"
-                            @select="(gene: Gene) => handleSelectFromLayer(gene)" />
-                    </div>
-                </template>
+                <div class="viewer-area">
+                    <template v-for="tab in layersToShow" :key="tab.id + refreshCounter" v-if="!isAnyGeneSelected">
+                        <div class="arrow-container">
+                            <GeneLayer :genes="tab.reader.genes.value" :min="min" :max="max"
+                                :selected-gene-ids="activeArrows.map(g => g.id)"
+                                @select="(gene: Gene) => handleSelectFromLayer(gene)" />
+                        </div>
+                    </template>
 
-                <template v-for="gene in activeArrows" :key="gene.id">
-                    <GeneArrow :gene="gene" :range-max="max" :range-min="min"
-                        :left-pos="getArrowPose(gene.firstNucleoid, min, max)" :is-any-gene-selected="isAnyGeneSelected"
-                        @mouse-leave="handleRemoveArrow(gene)" />
-                </template>
+                    <template v-for="gene in activeArrows" :key="gene.id">
+                        <GeneArrow :gene="gene" :range-max="max" :range-min="min"
+                            :left-pos="getArrowPose(gene.firstNucleoid, min, max)"
+                            :is-any-gene-selected="isAnyGeneSelected" @mouse-leave="handleRemoveArrow(gene)" />
+                    </template>
 
-                <ScaleBar />
+                    <ScaleBar />
+                </div>
+
+                <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed" />
+                <SearchButton v-if="!isAnyGeneSelected" class="search-button" />
+
+                <div class="navigationButtons">
+                    <SectionJumpButton :is-previous-button="false" />
+                </div>
             </div>
-
-            <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed" />
-            <SearchButton v-if="!isAnyGeneSelected" class="search-button" />
-        </div>
-        <div v-else class="container">
-            <Homepage />
+            <div v-else class="container">
+                <Homepage />
+            </div>
         </div>
     </div>
 </template>
@@ -81,6 +89,14 @@ const handleRemoveArrow = (gene: Gene) => {
 
     min-height: 400px;
     min-width: 500px;
+    overflow: hidden;
+}
+
+.main-content {
+    flex: 1;
+    width: 100%;
+    overflow-y: auto;
+    position: relative;
 }
 
 .container {
@@ -93,6 +109,10 @@ const handleRemoveArrow = (gene: Gene) => {
     box-sizing: border-box;
 }
 
+.container.is-focus-mode {
+    min-height: 800px;
+}
+
 .container.is-dragging {
     user-select: none;
     -webkit-user-select: none;
@@ -101,8 +121,9 @@ const handleRemoveArrow = (gene: Gene) => {
 
 .graph-zone {
     top: 50%;
-    transform: v-bind("isAnyGeneSelected ? 'translateY(-500px)' : 'translateY(-50%)'");
+    transform: v-bind("isAnyGeneSelected ? 'translateY(-450px)' : 'translateY(-50%)'");
     transition: transform 0.5s ease-in-out;
+    
 
     pointer-events: none;
 }
@@ -128,7 +149,13 @@ const handleRemoveArrow = (gene: Gene) => {
     position: absolute;
 }
 
-.alert-box{
+.alert-box {
     z-index: 1000;
+}
+
+.navigationButtons {
+    position: absolute;
+    top: 80%;
+    left: 50%;
 }
 </style>

@@ -1,4 +1,4 @@
-<script  setup lang="ts">
+<script setup lang="ts">
 const props = defineProps<{
     alertMessage: string;
 }>();
@@ -29,27 +29,30 @@ const emit = defineEmits(['closeAlert']);
     z-index: 9999;
     pointer-events: auto;
 }
-.alert-container{
+
+.alert-container {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 20px; 
+    gap: 20px;
 
     width: 90%;
     max-width: 600px;
     min-height: 200px;
 
-    background: color-mix(in srgb, var(--dark-grey-color), transparent 20%);
+    background: color-mix(in srgb, var(--background-color), transparent 50%);
     backdrop-filter: blur(4px);
     border: 3px solid var(--primary-color);
     border-radius: 30px;
     padding: 20px;
 }
-.alert{
+
+.alert {
     font-size: 1.2rem;
 }
-.button{
+
+.button {
     background-color: var(--green-color) !important;
 
     width: 30%;
@@ -57,9 +60,11 @@ const emit = defineEmits(['closeAlert']);
     border-radius: 20px;
 
     cursor: pointer;
-    transition: border-radius 0.2s cubic-bezier(0.68, -0.6, 0.32, 1.6);;
+    transition: border-radius 0.2s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+    ;
 }
-.button:hover{
+
+.button:hover {
     border-radius: 40px;
 }
 </style>
