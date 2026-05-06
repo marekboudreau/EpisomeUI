@@ -123,7 +123,7 @@ const handleRemoveArrow = (gene: Gene) => {
 
 .graph-zone {
     top: 50%;
-    transform: v-bind("isAnyGeneSelected ? 'translateY(-350px)' : 'translateY(-50%)'");
+    transform: v-bind("isAnyGeneSelected ? 'translateY(-480px)' : 'translateY(-50%)'");
     transition: transform 0.5s ease-in-out;
 
     pointer-events: none;
