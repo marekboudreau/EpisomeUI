@@ -66,20 +66,18 @@ const validateChoice = () => {
     if (option) option.action();
     emit('close');
 }
+const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowUp') navUp();
+    if (e.key === 'ArrowDown') navDown();
+    if (e.key === 'Enter') validateChoice();
+};
+
 onMounted(() => {
-    window.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowUp') navUp();
-        if (e.key === 'ArrowDown') navDown();
-        if (e.key === 'Enter') validateChoice();
-    });
+    window.addEventListener('keydown', handleKeyDown);
 });
 
 onUnmounted(() => {
-    window.removeEventListener('keydown', (e) => {
-        if (e.key === 'ArrowUp') navUp();
-        if (e.key === 'ArrowDown') navDown();
-        if (e.key === 'Enter') validateChoice();
-    });
+    window.removeEventListener('keydown', handleKeyDown);
 });
 </script>
 

@@ -35,7 +35,7 @@ const handleValidateChoice = () => {
         </Transition>
         <div class="search-container" :class="{ 'visible': isSearchBarVisible }">
             <input ref="searchInputRef" type="text" class="search-input" placeholder="Search..."
-                v-model="searchQuery" />
+                v-model="searchQuery" @keydown.enter="handleValidateChoice" />
             <button class="button" @click="toggleSearch">
                 <span class="pi pi-search"></span>
             </button>
