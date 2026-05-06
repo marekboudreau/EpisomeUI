@@ -18,7 +18,7 @@ import SectionJumpButton from '@/components/SectionJumpButton.vue';
 
 const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
-const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter } = useTabStore()
+const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter, activePlasmidFilterPercent } = useTabStore()
 
 const alertMessage = ref<string | null>(null);
 const activeArrows = ref<Gene[]>([]);
@@ -42,7 +42,8 @@ const handleRemoveArrow = (gene: Gene) => {
         <TabBar v-model="activeTab" />
 
         <div class="main-content">
-            <div v-if="isCurrentTabDefined" class="container" :class="{ 'is-dragging': isDragging, 'is-focus-mode': isAnyGeneSelected }"
+            <div v-if="isCurrentTabDefined" class="container"
+                :class="{ 'is-dragging': isDragging, 'is-focus-mode': isAnyGeneSelected }"
                 @wheel="handleHorizontalScroll" @mousedown="handleMousedown" @mousemove="handleDrag"
                 @mouseup="handleMouseup" @mouseleave="handleMouseup">
 
@@ -69,7 +70,7 @@ const handleRemoveArrow = (gene: Gene) => {
                 <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed" />
                 <SearchButton v-if="!isAnyGeneSelected" class="search-button" />
 
-                <div class="navigationButtons">
+                <div v-if="activePlasmidFilterPercent !== null" class="navigationButtons">
                     <SectionJumpButton :is-previous-button="false" />
                 </div>
             </div>
@@ -96,6 +97,7 @@ const handleRemoveArrow = (gene: Gene) => {
     flex: 1;
     width: 100%;
     overflow-y: auto;
+    overflow-x: hidden;
     position: relative;
 }
 
@@ -121,9 +123,8 @@ const handleRemoveArrow = (gene: Gene) => {
 
 .graph-zone {
     top: 50%;
-    transform: v-bind("isAnyGeneSelected ? 'translateY(-450px)' : 'translateY(-50%)'");
+    transform: v-bind("isAnyGeneSelected ? 'translateY(-350px)' : 'translateY(-50%)'");
     transition: transform 0.5s ease-in-out;
-    
 
     pointer-events: none;
 }

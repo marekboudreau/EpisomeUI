@@ -23,7 +23,6 @@ export class geneReaderService {
         window.electronAPI.onNewBatch((data: { genes: Gene[], requestId: number }) => {
             if (data.requestId === this.currentRequestId) {
                 this.nextGeneBatch.push(...data.genes);
-                this.genes.value = [...this.nextGeneBatch];
             }
         });
 
