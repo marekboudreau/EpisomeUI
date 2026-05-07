@@ -1,15 +1,27 @@
 {
   "filePath": "/home/marek/Bureau/travail/local/Marek/947C.tsv",
-  "minPercent": 20,
+  "minPercent": 2,
   "regions": [
     {
-      "start": 876301,
-      "end": 885100
+      "start": 874501,
+      "end": 886900
     },
     {
-      "start": 903501,
-      "end": 917500
+      "start": 887101,
+      "end": 892300
+    },
+    {
+      "start": 896401,
+      "end": 900900
+    },
+    {
+      "start": 901701,
+      "end": 919500
+    },
+    {
+      "start": 919801,
+      "end": 924800
     }
   ],
-  "totalRegions": 2
+  "totalRegions": 5
 }

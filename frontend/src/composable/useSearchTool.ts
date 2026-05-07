@@ -3,11 +3,13 @@ import type { Option } from '@/types/contextMenuType';
 import { useNavigation } from './useNavigation';
 import { useTabStore } from '@/stores/tabStore';
 import { useFilters } from './useFilters';
+import { useSectionJump } from './useSectionJump';
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
     const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent, hasPlasmidReader } = useTabStore();
     const { addToFilters } = useFilters();
+    const { jumpForward } = useSectionJump();
 
     const highlight = (text: string, query: string) => {
         if (!query) return text;
@@ -44,7 +46,9 @@ export function useSearchTool(searchQuery: Ref<string>) {
                 list.push({
                     label: highlight(`${numQuery}% | Filter plasmidic percent`, numericPart),
                     action: () => { 
-                        applyPlasmidFilter(numQuery, min.value, max.value); 
+                        applyPlasmidFilter(numQuery, min.value, max.value, () => {
+                            jumpForward();
+                        }); 
                         addToFilters(`${numQuery}% | Filter plasmidic percent`);
                     }
                 });

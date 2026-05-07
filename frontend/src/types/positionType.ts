@@ -22,6 +22,7 @@ export interface TabState {
     plasmidDataReader?: Raw<plasmidReaderService>;
     plasmidFilterPercent: number | null;
     plasmidFilterRegions: PlasmidRegion[];
+    currentFilteredRegionIndex: number;
 }
 
 export interface tabUpdate {

@@ -31,11 +31,8 @@ const isFocusing = ref(false)
 const isAnyGeneSelected = ref(false)
 const selectedGene = ref<Gene | null>()
 const isSwitchingTab = ref(false);
-const hoveredRange = ref<{start: number, end: number} | null>(null);
+const hoveredRange = ref<{ start: number, end: number } | null>(null);
 const hoveredValueY = ref<number | null>(null);
-
-
-
 
 let globalMorphToNormal: () => void = () => { };
 
@@ -253,6 +250,14 @@ export function useNavigation() {
         }
     });
 
+    const jumpToSection = (newMin: number, newMax: number) => {
+        min.value = newMin;
+        max.value = newMax;
+        zoom.value = newMax - newMin;
+        applyLimits();
+        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+    }
+
     return {
         min,
         max,
@@ -277,12 +282,13 @@ export function useNavigation() {
         goToPose,
         hoveredRange,
         hoveredValueY,
-        setHoveredRange: (range: {start: number, end: number} | null) => {
+        setHoveredRange: (range: { start: number, end: number } | null) => {
             hoveredRange.value = range;
         },
         setHoveredValueY: (val: number | null) => {
             hoveredValueY.value = val;
-        }
+        },
+        jumpToSection
     };
 }
-
+
