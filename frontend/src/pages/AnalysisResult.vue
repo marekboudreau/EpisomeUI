@@ -18,7 +18,7 @@ import SectionJumpButton from '@/components/SectionJumpButton.vue';
 
 const { width: windowWidth } = useWindowSize();
 const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
-const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter, activePlasmidFilterPercent } = useTabStore()
+const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent } = useTabStore()
 
 const alertMessage = ref<string | null>(null);
 const activeArrows = ref<Gene[]>([]);
@@ -70,7 +70,7 @@ const handleRemoveArrow = (gene: Gene) => {
                 <KeyLegend :is-ctrl-pressed="isCtrlPressed" :is-shift-pressed="isShiftPressed" />
                 <SearchButton v-if="!isAnyGeneSelected" class="search-button" />
 
-                <div v-if="activePlasmidFilterPercent !== null" class="navigationButtons">
+                <div v-if="activePlasmidFilterPercent !== null || activePlasmidFilterMaxPercent !== null" class="navigationButtons">
                     <SectionJumpButton :is-previous-button="true" />
                     <SectionJumpButton :is-previous-button="false" />
                 </div>

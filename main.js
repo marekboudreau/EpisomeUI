@@ -377,7 +377,7 @@ function createWindow() {
 
   let plasmidFilterAbortController = null;
 
-  ipcMain.on('apply-plasmid-filter', (event, filePath, minPercent, requestId) => {
+  ipcMain.on('apply-plasmid-filter', (event, filePath, minPercent, maxPercent, requestId) => {
     if (plasmidFilterAbortController) plasmidFilterAbortController.abort();
     plasmidFilterAbortController = new AbortController();
     const { signal } = plasmidFilterAbortController;
@@ -400,7 +400,10 @@ function createWindow() {
       const percent = Number(parts[1]);
       if (isNaN(position) || isNaN(percent)) return;
 
-      if (percent >= minPercent) {
+      const passesMin = minPercent === null ? true : percent >= minPercent;
+      const passesMax = maxPercent === null ? true : percent <= maxPercent;
+
+      if (passesMin && passesMax) {
         if (currentRegion === null) {
           currentRegion = { start: position, end: position };
         } else if (position - currentRegion.end <= REGION_MERGE_GAP) {

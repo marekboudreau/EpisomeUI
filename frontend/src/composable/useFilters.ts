@@ -17,7 +17,8 @@ export function useFilters() {
 
     const removeFromFilters = (filter: string) => {
         if (filter.includes('Filter plasmidic percent')) {
-            clearPlasmidFilter(min.value, max.value);
+            const filterType = filter.includes('> ') ? 'above' : 'under';
+            clearPlasmidFilter(filterType, min.value, max.value);
         }
         appliedFilters.value = appliedFilters.value.filter(item => item !== filter)
     }

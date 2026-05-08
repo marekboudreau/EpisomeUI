@@ -21,6 +21,7 @@ export interface TabState {
     isCombined: boolean;
     plasmidDataReader?: Raw<plasmidReaderService>;
     plasmidFilterPercent: number | null;
+    plasmidFilterMaxPercent: number | null;
     plasmidFilterRegions: PlasmidRegion[];
     currentFilteredRegionIndex: number;
 }

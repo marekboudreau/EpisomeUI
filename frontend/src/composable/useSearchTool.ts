@@ -7,7 +7,7 @@ import { useSectionJump } from './useSectionJump';
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
-    const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent, hasPlasmidReader } = useTabStore();
+    const { applyPlasmidFilter, clearPlasmidFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader } = useTabStore();
     const { addToFilters } = useFilters();
     const { jumpForward } = useSectionJump();
 
@@ -44,12 +44,24 @@ export function useSearchTool(searchQuery: Ref<string>) {
 
             if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidFilterPercent.value === null) {
                 list.push({
-                    label: highlight(`${numQuery}% | Filter plasmidic percent`, numericPart),
+                    label: highlight(`> ${numQuery}% | Filter plasmidic percent`, numericPart),
                     action: () => { 
-                        applyPlasmidFilter(numQuery, min.value, max.value, () => {
+                        applyPlasmidFilter(numQuery, null, min.value, max.value, () => {
                             jumpForward();
                         }); 
-                        addToFilters(`${numQuery}% | Filter plasmidic percent`);
+                        addToFilters(`> ${numQuery}% | Filter plasmidic percent`);
+                    }
+                });
+            }
+
+            if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidFilterMaxPercent.value === null) {
+                list.push({
+                    label: highlight(`< ${numQuery}% | Filter plasmidic percent`, numericPart),
+                    action: () => { 
+                        applyPlasmidFilter(null, numQuery, min.value, max.value, () => {
+                            jumpForward();
+                        }); 
+                        addToFilters(`< ${numQuery}% | Filter plasmidic percent`);
                     }
                 });
             }

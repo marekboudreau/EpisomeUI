@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
    sendStartPlasmidParsing: (filePath, params) => {ipcRenderer.send('start-plasmid-parsing', filePath, params)},
    onNewPlasmidBatch: (callback) => ipcRenderer.on('plasmid-batch', (event, data) => callback(data)),
    countFileLines: (filePath) => ipcRenderer.invoke('count-file-lines', filePath),
-   sendApplyPlasmidFilter: (filePath, minPercent, requestId) => ipcRenderer.send('apply-plasmid-filter', filePath, minPercent, requestId),
+   sendApplyPlasmidFilter: (filePath, minPercent, maxPercent, requestId) => ipcRenderer.send('apply-plasmid-filter', filePath, minPercent, maxPercent, requestId),
    onPlasmidFilterRegions: (callback) => ipcRenderer.on('plasmid-filter-regions', (event, data) => callback(data)),
    sendClearPlasmidFilter: () => ipcRenderer.send('clear-plasmid-filter'),
 });

@@ -9,7 +9,7 @@ export interface IElectronAPI {
     sendStartPlasmidParsing: (filePath: string, params: {min: number; max: number; requestId: number; step: number}) => void;
     onNewPlasmidBatch: (callback: (data: { items: any[], requestId: number }) => void) => void;
     countFileLines: (filePath: string) => Promise<number>;
-    sendApplyPlasmidFilter: (filePath: string, minPercent: number, requestId: number) => void;
+    sendApplyPlasmidFilter: (filePath: string, minPercent: number | null, maxPercent: number | null, requestId: number) => void;
     onPlasmidFilterRegions: (callback: (data: { regions: {start: number, end: number}[], requestId: number }) => void) => void;
     sendClearPlasmidFilter: () => void;
 }
