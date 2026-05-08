@@ -62,11 +62,16 @@ const handleValidateChoice = () => {
     align-items: flex-end;
     gap: 12px;
     width: 300px;
+    position: relative;
 }
 
-/* FLIP slide for the applied-filters bubble when suggestion zone appears/disappears */
-.bubble-move {
-    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+.bubble-move,
+.bubble-leave-active {
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bubble-leave-active {
+    position: absolute;
 }
 
 .search-container {
