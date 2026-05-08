@@ -250,14 +250,6 @@ export function useNavigation() {
         }
     });
 
-    const jumpToSection = (newMin: number, newMax: number) => {
-        min.value = newMin;
-        max.value = newMax;
-        zoom.value = newMax - newMin;
-        applyLimits();
-        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
-    }
-
     return {
         min,
         max,
@@ -288,7 +280,6 @@ export function useNavigation() {
         setHoveredValueY: (val: number | null) => {
             hoveredValueY.value = val;
         },
-        jumpToSection
     };
 }
 

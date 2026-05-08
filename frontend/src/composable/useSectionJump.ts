@@ -3,7 +3,7 @@ import { useNavigation } from "./useNavigation";
 
 export function useSectionJump() {
     const { getPlasmidFilterRegions, getCurrentFilterRegionIndex, setCurrentFilterRegionIndex } = useTabStore()
-    const { jumpToSection } = useNavigation()
+    const { goToPose } = useNavigation()
 
     const jumpForward = () => {
         const filterRegions = getPlasmidFilterRegions();
@@ -16,7 +16,8 @@ export function useSectionJump() {
             setCurrentFilterRegionIndex(currentRegionIndex)
 
             const region = filterRegions[currentRegionIndex]
-            if (region) jumpToSection(region.start, region.end)
+            const regionHalfLength = (region!.end - region!.start) / 2
+            if (region) goToPose(region.start + regionHalfLength)
         }
     }
 
@@ -31,7 +32,8 @@ export function useSectionJump() {
             setCurrentFilterRegionIndex(currentRegionIndex)
 
             const region = filterRegions[currentRegionIndex]
-            if (region) jumpToSection(region.start, region.end)
+            const regionHalfLength = (region!.end - region!.start) / 2
+            if (region) goToPose(region.start + regionHalfLength)
         }
     }
 

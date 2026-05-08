@@ -28,11 +28,11 @@ const handleValidateChoice = () => {
 
 <template>
     <div class="search-wrapper">
-        <AppliedFilters class="appliedFiltersZone" />
-        <Transition name="bubble">
-            <SearchBarSuggestion v-if="suggestions.length > 0" class="suggestionZone" :options="suggestions"
+        <TransitionGroup name="bubble" tag="div" class="stack-zone">
+            <AppliedFilters key="applied" />
+            <SearchBarSuggestion v-if="suggestions.length > 0" key="suggestions" :options="suggestions"
                 @close="handleValidateChoice" />
-        </Transition>
+        </TransitionGroup>
         <div class="search-container" :class="{ 'visible': isSearchBarVisible }">
             <input ref="searchInputRef" type="text" class="search-input" placeholder="Search..."
                 v-model="searchQuery" />
@@ -50,12 +50,23 @@ const handleValidateChoice = () => {
     right: 24px;
     z-index: 1000;
     pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
 }
 
-.appliedFiltersZone {
-    position: absolute;
-    bottom: 85px;
-    right: 0;
+.stack-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    width: 300px;
+}
+
+/* FLIP slide for the applied-filters bubble when suggestion zone appears/disappears */
+.bubble-move {
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .search-container {
@@ -121,14 +132,5 @@ const handleValidateChoice = () => {
     font-size: 1.2rem;
     font-weight: bold;
     color: #ffffff;
-}
-
-.suggestionZone {
-    position: absolute !important;
-    bottom: 100%;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    margin-bottom: 12px;
-    width: 300px !important;
 }
 </style>

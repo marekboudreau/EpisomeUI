@@ -42,7 +42,7 @@ export function useSearchTool(searchQuery: Ref<string>) {
                 }
             }
 
-            if (numQuery <= 100 && hasPlasmidReader.value) {
+            if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidFilterPercent.value === null) {
                 list.push({
                     label: highlight(`${numQuery}% | Filter plasmidic percent`, numericPart),
                     action: () => { 
