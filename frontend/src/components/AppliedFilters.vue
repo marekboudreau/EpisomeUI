@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { useFilters } from '@/composable/useFilters';
 
-const {removeFromFilters, appliedFilters} = useFilters()
+const { removeFilter, appliedFilters } = useFilters()
 </script>
 
 <template>
     <div class="applied-filters-container">
         <TransitionGroup name="filter-bubble">
-            <div v-for="filter in appliedFilters" :key="filter" class="filter-bubble-item" @click="removeFromFilters(filter)">
+            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item" @click="removeFilter(filter.id)">
                 <div class="bubble-wrapper">
                     <div class="selector-bg"></div>
                     <div class="filter-content">
-                        <p v-html="filter"></p>
+                        <p v-html="filter.label"></p>
                     </div>
                 </div>
             </div>

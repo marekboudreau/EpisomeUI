@@ -1,24 +1,3 @@
 {
-  "receivedFilterRegions": [
-    {
-      "start": 876301,
-      "end": 878200
-    },
-    {
-      "start": 883201,
-      "end": 885100
-    },
-    {
-      "start": 903501,
-      "end": 905400
-    },
-    {
-      "start": 907101,
-      "end": 911000
-    },
-    {
-      "start": 913801,
-      "end": 917500
-    }
-  ]
+  "receivedFilterRegions": null
 }

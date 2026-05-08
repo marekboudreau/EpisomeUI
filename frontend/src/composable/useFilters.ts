@@ -1,27 +1,27 @@
 import { readonly, ref } from "vue";
-import { useTabStore } from "../stores/tabStore";
-import { useNavigation } from "./useNavigation";
+import type { FilterEntry } from "@/types/filterType";
 
-const appliedFilters = ref<string[]>([]);
+const appliedFilters = ref<FilterEntry[]>([]);
 
 export function useFilters() {
-    const { clearPlasmidFilter } = useTabStore();
-    const { min, max } = useNavigation();
 
-    const addToFilters = (filter: string) => {
-        const formattedFilter = `✕ ${filter}`;
-        if (!appliedFilters.value.includes(formattedFilter)) {
-            appliedFilters.value.push(formattedFilter);
+    const addFilter = (filter: FilterEntry) => {
+        if (!appliedFilters.value.some(f => f.id === filter.id)) {
+            appliedFilters.value.push(filter);
         }
     }
 
-    const removeFromFilters = (filter: string) => {
-        if (filter.includes('Filter plasmidic percent')) {
-            const filterType = filter.includes('> ') ? 'above' : 'under';
-            clearPlasmidFilter(filterType, min.value, max.value);
+    const removeFilter = (id: string) => {
+        const filter = appliedFilters.value.find(f => f.id === id);
+        if (filter) {
+            filter.onRemove();
+            appliedFilters.value = appliedFilters.value.filter(f => f.id !== id);
         }
-        appliedFilters.value = appliedFilters.value.filter(item => item !== filter)
     }
 
-    return { addToFilters, removeFromFilters, appliedFilters: readonly(appliedFilters) }
+    const hasFilter = (id: string): boolean => {
+        return appliedFilters.value.some(f => f.id === id);
+    }
+
+    return { addFilter, removeFilter, hasFilter, appliedFilters: readonly(appliedFilters) }
 }

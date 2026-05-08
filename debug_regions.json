@@ -1,17 +1,13 @@
 {
   "filePath": "E:\\travail\\Marek\\Marek\\947C.tsv",
-  "minPercent": 20,
+  "minPercent": null,
   "regions": [
     {
-      "start": 876301,
+      "start": 1,
       "end": 878200
     },
     {
       "start": 883201,
-      "end": 885100
-    },
-    {
-      "start": 903501,
       "end": 905400
     },
     {
@@ -20,8 +16,8 @@
     },
     {
       "start": 913801,
-      "end": 917500
+      "end": 4667966
     }
   ],
-  "totalRegions": 5
+  "totalRegions": 4
 }

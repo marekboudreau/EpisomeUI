@@ -267,7 +267,7 @@ function createWindow() {
 
       const buffer = Math.max(10000, Math.floor((max - min) / 2));
       const existing = activePlasmidStreams.get(filePath);
-      
+
       // On réutilise si c'est le même pas (step) et que le stream est déjà bien placé
       if (existing && existing.step === step) {
         existing.requestId = requestId;
@@ -321,7 +321,7 @@ function createWindow() {
         const parts = line.trim().split(/\s+/);
         if (parts.length >= 5) {
           const position = parseInt(parts[0], 10);
-          
+
           // Indexation à la volée tous les 50000 nucléotides
           if (position % 50000 === 0) {
             let index = plasmidByteIndices.get(filePath);
