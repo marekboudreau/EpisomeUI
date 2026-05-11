@@ -4,11 +4,14 @@ import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { useSearchTool } from '@/composable/useSearchTool';
 import SearchBarSuggestion from './SearchBarSuggestion.vue';
 import AppliedFilters from './AppliedFilters.vue';
+import DownloadFilterResultButton from './DownloadFilterResultButton.vue';
+import { useTabFilters } from '@/composable/useTabFilters';
 
 const isSearchBarVisible = ref(false);
 const searchQuery = ref('');
 const searchInputRef = ref<HTMLInputElement | null>(null);
 
+const { hasActiveFilters } = useTabFilters();
 const { suggestions } = useSearchTool(searchQuery);
 
 const toggleSearch = () => {
@@ -53,12 +56,19 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeyDown));
             <SearchBarSuggestion v-if="suggestions.length > 0" key="suggestions" :options="suggestions"
                 @close="handleValidateChoice" />
         </TransitionGroup>
-        <div class="search-container" :class="{ 'visible': isSearchBarVisible }">
-            <input ref="searchInputRef" type="text" class="search-input" placeholder="Search..."
-                v-model="searchQuery" />
-            <button class="button" @click="toggleSearch">
-                <span class="pi pi-search"></span>
-            </button>
+        <div class="bottom-controls">
+            <Transition name="slide-up" appear>
+                <div v-show="hasActiveFilters" class="download-button-container">
+                    <DownloadFilterResultButton />
+                </div>
+            </Transition>
+            <div class="search-container" :class="{ 'visible': isSearchBarVisible }">
+                <input ref="searchInputRef" type="text" class="search-input" placeholder="Search..."
+                    v-model="searchQuery" />
+                <button class="button" @click="toggleSearch">
+                    <span class="pi pi-search"></span>
+                </button>
+            </div>
         </div>
     </div>
 </template>
@@ -92,6 +102,29 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeyDown));
 
 .bubble-leave-active {
     position: absolute;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+    opacity: 0;
+    transform: translateY(40px);
+}
+
+.bottom-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.bottom-controls > * {
+    pointer-events: auto;
 }
 
 .search-container {
