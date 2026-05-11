@@ -74,7 +74,8 @@ export function useTabFilters() {
         return active.maxLengthFilter;
     });
 
-    const applyLengthFilter = (length: number) => {
+    const applyLengthFilter = (length: number, currentMin: number, currentMax: number, onComplete?: () => void) => {
+        setupFilterListener();
         const tab = tabs.value[activeTab.value];
         if (!tab || !tab.filePath) return;
 
@@ -83,24 +84,21 @@ export function useTabFilters() {
         tab.reader.clearGenes();
         refreshCounter.value++;
 
-        tab.reader.start(tab.filePath, tab.min, tab.max);
-        refreshCounter.value++;
+        const requestId = Date.now();
+        filterState.value.pendingRequestId = requestId;
+        filterState.value.pendingCallback = (regions: PlasmidRegion[]) => {
+            tab.plasmidFilterRegions = regions;
+            tab.currentFilteredRegionIndex = -1;
+            tab.reader.start(tab.filePath!, currentMin, currentMax);
+            refreshCounter.value++;
+            if (onComplete) onComplete();
+        };
+
+        window.electronAPI.sendApplyLengthFilter(tab.filePath, length, tab.maxLengthFilter, requestId);
     }
 
-    const clearLengthFilter = () => {
-        const tab = tabs.value[activeTab.value];
-        if (!tab || !tab.filePath) return;
-
-        tab.lengthFilter = null;
-        tab.reader.setLengthFilter(null);
-        tab.reader.clearGenes();
-        refreshCounter.value++;
-
-        tab.reader.start(tab.filePath, tab.min, tab.max);
-        refreshCounter.value++;
-    }
-
-    const applyMaxLengthFilter = (length: number) => {
+    const applyMaxLengthFilter = (length: number, currentMin: number, currentMax: number, onComplete?: () => void) => {
+        setupFilterListener();
         const tab = tabs.value[activeTab.value];
         if (!tab || !tab.filePath) return;
 
@@ -109,11 +107,48 @@ export function useTabFilters() {
         tab.reader.clearGenes();
         refreshCounter.value++;
 
-        tab.reader.start(tab.filePath, tab.min, tab.max);
-        refreshCounter.value++;
+        const requestId = Date.now();
+        filterState.value.pendingRequestId = requestId;
+        filterState.value.pendingCallback = (regions: PlasmidRegion[]) => {
+            tab.plasmidFilterRegions = regions;
+            tab.currentFilteredRegionIndex = -1;
+            tab.reader.start(tab.filePath!, currentMin, currentMax);
+            refreshCounter.value++;
+            if (onComplete) onComplete();
+        };
+
+        window.electronAPI.sendApplyLengthFilter(tab.filePath, tab.lengthFilter, length, requestId);
     }
 
-    const clearMaxLengthFilter = () => {
+    const clearLengthFilter = (currentMin: number, currentMax: number) => {
+        setupFilterListener();
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.filePath) return;
+
+        tab.lengthFilter = null;
+        tab.reader.setLengthFilter(null);
+        tab.reader.clearGenes();
+        refreshCounter.value++;
+
+        if (tab.maxLengthFilter !== null) {
+            const requestId = Date.now();
+            filterState.value.pendingRequestId = requestId;
+            filterState.value.pendingCallback = (regions: PlasmidRegion[]) => {
+                tab.plasmidFilterRegions = regions;
+                tab.currentFilteredRegionIndex = -1;
+                tab.reader.start(tab.filePath!, currentMin, currentMax);
+                refreshCounter.value++;
+            };
+            window.electronAPI.sendApplyLengthFilter(tab.filePath, null, tab.maxLengthFilter, requestId);
+        } else {
+            tab.plasmidFilterRegions = [];
+            tab.reader.start(tab.filePath, currentMin, currentMax);
+            refreshCounter.value++;
+        }
+    }
+
+    const clearMaxLengthFilter = (currentMin: number, currentMax: number) => {
+        setupFilterListener();
         const tab = tabs.value[activeTab.value];
         if (!tab || !tab.filePath) return;
 
@@ -122,8 +157,21 @@ export function useTabFilters() {
         tab.reader.clearGenes();
         refreshCounter.value++;
 
-        tab.reader.start(tab.filePath, tab.min, tab.max);
-        refreshCounter.value++;
+        if (tab.lengthFilter !== null) {
+            const requestId = Date.now();
+            filterState.value.pendingRequestId = requestId;
+            filterState.value.pendingCallback = (regions: PlasmidRegion[]) => {
+                tab.plasmidFilterRegions = regions;
+                tab.currentFilteredRegionIndex = -1;
+                tab.reader.start(tab.filePath!, currentMin, currentMax);
+                refreshCounter.value++;
+            };
+            window.electronAPI.sendApplyLengthFilter(tab.filePath, tab.lengthFilter, null, requestId);
+        } else {
+            tab.plasmidFilterRegions = [];
+            tab.reader.start(tab.filePath, currentMin, currentMax);
+            refreshCounter.value++;
+        }
     }
 
     const clearPlasmidFilter = (filterType: 'above' | 'under' | 'all', currentMin: number, currentMax: number) => {
@@ -208,7 +256,7 @@ export function useTabFilters() {
             addFilter({
                 id: 'gene-length',
                 label: `✕ > ${tab.lengthFilter} | Gene length filter`,
-                onRemove: () => clearLengthFilter()
+                onRemove: () => clearLengthFilter(currentMin, currentMax)
             });
         }
 
@@ -216,7 +264,7 @@ export function useTabFilters() {
             addFilter({
                 id: 'gene-max-length',
                 label: `✕ < ${tab.maxLengthFilter} | Gene length filter`,
-                onRemove: () => clearMaxLengthFilter()
+                onRemove: () => clearMaxLengthFilter(currentMin, currentMax)
             });
         }
     };

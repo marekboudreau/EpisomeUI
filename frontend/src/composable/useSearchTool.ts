@@ -45,11 +45,13 @@ export function useSearchTool(searchQuery: Ref<string>) {
                     list.push({
                         label: highlight(`> ${numQuery} | length`, numericPart),
                         action: () => {
-                            applyLengthFilter(numQuery)
+                            applyLengthFilter(numQuery, min.value, max.value, () => {
+                                jumpForward();
+                            })
                             addFilter({
                                 id: 'gene-length',
                                 label: `✕ > ${numQuery} | Gene length filter`,
-                                onRemove: () => clearLengthFilter()
+                                onRemove: () => clearLengthFilter(min.value, max.value)
                             });
                         }
                     });
@@ -59,11 +61,13 @@ export function useSearchTool(searchQuery: Ref<string>) {
                     list.push({
                         label: highlight(`< ${numQuery} | length`, numericPart),
                         action: () => {
-                            applyMaxLengthFilter(numQuery)
+                            applyMaxLengthFilter(numQuery, min.value, max.value, () => {
+                                jumpForward();
+                            })
                             addFilter({
                                 id: 'gene-max-length',
                                 label: `✕ < ${numQuery} | Gene length filter`,
-                                onRemove: () => clearMaxLengthFilter()
+                                onRemove: () => clearMaxLengthFilter(min.value, max.value)
                             });
                         }
                     });

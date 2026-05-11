@@ -470,6 +470,58 @@ function createWindow() {
 
   ipcMain.on('clear-plasmid-filter', () => {
   });
+  
+  ipcMain.on('apply-length-filter', (event, filePath, minLen, maxLen, requestId) => {
+    const stream = fs.createReadStream(filePath);
+    const rl = readline.createInterface({
+      input: stream,
+      crlfDelay: Infinity
+    });
+
+    const regions = [];
+    let currentBlock = [];
+
+    const checkAndAddBlock = (block) => {
+      if (block.length === 0) return;
+      const totalLength = block[block.length - 1].lastNucleoid - block[0].firstNucleoid;
+      const passesMin = minLen === null ? true : totalLength >= minLen;
+      const passesMax = maxLen === null ? true : totalLength <= maxLen;
+
+      if (passesMin && passesMax) {
+        regions.push({ start: block[0].firstNucleoid, end: block[block.length - 1].lastNucleoid });
+      }
+    };
+
+    let lastGene = null;
+
+    rl.on('line', (line) => {
+      const newGene = geneReaderService.parseLine(line);
+      if (newGene) {
+        if (lastGene && newGene.firstNucleoid === lastGene.firstNucleoid && newGene.lastNucleoid === lastGene.lastNucleoid) {
+          return;
+        }
+
+        if (currentBlock.length > 0) {
+          const lastInBlock = currentBlock[currentBlock.length - 1];
+          if (newGene.firstNucleoid > lastInBlock.lastNucleoid + 1) {
+            checkAndAddBlock(currentBlock);
+            currentBlock = [];
+          }
+        }
+        currentBlock.push(newGene);
+        lastGene = newGene;
+      }
+    });
+
+    rl.on('close', () => {
+      checkAndAddBlock(currentBlock);
+      event.reply('plasmid-filter-regions', { regions, requestId });
+    });
+
+    rl.on('error', () => {
+      event.reply('plasmid-filter-regions', { regions: [], requestId });
+    });
+  });
 
   ipcMain.on('clear-service-state', () => {
     lastProcessedFilePath = null;
