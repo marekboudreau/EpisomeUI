@@ -15,6 +15,7 @@ export class geneReaderService {
     private lastGeneUpdateRequest = 0;
     private tabIndex: number;
     private filterRegions: PlasmidRegion[] | null = null;
+    private lengthFilter: number | null = null;
 
     private static geneIdCounter = 0;
 
@@ -45,6 +46,10 @@ export class geneReaderService {
         this.filterRegions = regions;
     }
 
+    public setLengthFilter(length: number | null) {
+        this.lengthFilter = length;
+    }
+
     public start(filePath: string, min: number, max: number) {
         this.currentRequestId = Date.now() + Math.floor(Math.random() * 1000);
 
@@ -55,6 +60,9 @@ export class geneReaderService {
         const params: any = { min, max, requestId: this.currentRequestId, tabIndex: this.tabIndex };
         if (this.filterRegions !== null) {
             params.filterRegions = JSON.parse(JSON.stringify(this.filterRegions));
+        }
+        if (this.lengthFilter !== null) {
+            params.lengthFilter = this.lengthFilter;
         }
         window.electronAPI.sendStartParsing(filePath, params)
     }
@@ -83,6 +91,7 @@ export class geneReaderService {
         this.nextGeneBatch = [];
         this.currentRequestId = 0;
         this.filterRegions = null;
+        this.lengthFilter = null;
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
     }
 
@@ -100,6 +109,9 @@ export class geneReaderService {
         const params: any = { min, max, requestId, tabIndex: this.tabIndex };
         if (this.filterRegions !== null) {
             params.filterRegions = JSON.parse(JSON.stringify(this.filterRegions));
+        }
+        if (this.lengthFilter !== null) {
+            params.lengthFilter = this.lengthFilter;
         }
         window.electronAPI.sendStartParsing(this.currentPath, params);
     }

@@ -10,7 +10,7 @@ import { plasmidReaderService } from "@/services/plasmidReaderService";
 export function useTabs() {
     const { min, max, zoom, selectedGene, isAnyGeneSelected, isSwitchingTab, focus, stopPhysic, getTotalGenomeLength } = useNavigation();
     const { morphToFocus, morphToNormal } = useArrowMorph()
-    const { saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab, addPlasmidReader, hasPlasmidReader } = useTabStore()
+    const { saveCurrentTabState, createTab, createEmptyTab, removeTabFromList, changeTabOrder, changeActiveTab, addPlasmidReader, hasPlasmidReader, syncFilters } = useTabStore()
 
     const handleSaveState = () => {
         const state: tabUpdate = { min: min.value, max: max.value, zoom: zoom.value, selectedGene: selectedGene.value || null }
@@ -54,6 +54,8 @@ export function useTabs() {
         min.value = activeTab!.min
         max.value = activeTab!.max
         zoom.value = activeTab!.zoom
+
+        syncFilters(min.value, max.value);
 
         if (activeTab!.selectedGene) {
             selectedGene.value = activeTab!.selectedGene;

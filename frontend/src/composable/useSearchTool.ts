@@ -36,12 +36,12 @@ export function useSearchTool(searchQuery: Ref<string>) {
                             action: () => goToPose(numQuery)
                         },
                         {
-                            label: highlight(`${numQuery} | length`, numericPart),
+                            label: highlight(`> ${numQuery} | length`, numericPart),
                             action: () => {
                                 applyLengthFilter(numQuery)
                                 addFilter({
                                     id: 'gene-length',
-                                    label: `✕ ${numQuery} | Gene length filter`,
+                                    label: `✕ > ${numQuery} | Gene length filter`,
                                     onRemove: () => clearLengthFilter()
                                 });
                             }

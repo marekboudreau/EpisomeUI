@@ -1,6 +1,7 @@
 import { tabs, activeTab, refreshCounter, filterState, setupFilterListener } from "../stores/tabState";
 import type { PlasmidRegion, PlasmidData } from "@/types/geneType";
 import { computed } from "vue";
+import { useFilters } from "./useFilters";
 
 export function useTabFilters() {
 
@@ -61,8 +62,36 @@ export function useTabFilters() {
         window.electronAPI.sendApplyPlasmidFilter(plasmidPath, effectiveMin, effectiveMax, requestId);
     };
 
+    const activeLengthFilter = computed<number | null>(() => {
+        const active = tabs.value[activeTab.value];
+        if (!active) return null;
+        return active.lengthFilter;
+    });
+
     const applyLengthFilter = (length: number) => {
-        
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.filePath) return;
+
+        tab.lengthFilter = length;
+        tab.reader.setLengthFilter(length);
+        tab.reader.clearGenes();
+        refreshCounter.value++;
+
+        tab.reader.start(tab.filePath, tab.min, tab.max);
+        refreshCounter.value++;
+    }
+
+    const clearLengthFilter = () => {
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.filePath) return;
+
+        tab.lengthFilter = null;
+        tab.reader.setLengthFilter(null);
+        tab.reader.clearGenes();
+        refreshCounter.value++;
+
+        tab.reader.start(tab.filePath, tab.min, tab.max);
+        refreshCounter.value++;
     }
 
     const clearPlasmidFilter = (filterType: 'above' | 'under' | 'all', currentMin: number, currentMax: number) => {
@@ -101,10 +130,6 @@ export function useTabFilters() {
         }
     };
 
-    const clearLengthFilter = () => {
-        //TODO
-    }
-
     const getPlasmidFilterRegions = (): PlasmidRegion[] => {
         const tab = tabs.value[activeTab.value]
         if (!tab) return []
@@ -123,10 +148,44 @@ export function useTabFilters() {
         return tab.currentFilteredRegionIndex
     }
 
+    const { addFilter, clearFilters } = useFilters();
+
+    const syncFilters = (currentMin: number, currentMax: number) => {
+        const tab = tabs.value[activeTab.value];
+        if (!tab) return;
+
+        clearFilters();
+
+        if (tab.plasmidFilterPercent !== null) {
+            addFilter({
+                id: 'plasmid-min-percent',
+                label: `✕ > ${tab.plasmidFilterPercent}% | Filter plasmidic percent`,
+                onRemove: () => clearPlasmidFilter('above', currentMin, currentMax)
+            });
+        }
+
+        if (tab.plasmidFilterMaxPercent !== null) {
+            addFilter({
+                id: 'plasmid-max-percent',
+                label: `✕ < ${tab.plasmidFilterMaxPercent}% | Filter plasmidic percent`,
+                onRemove: () => clearPlasmidFilter('under', currentMin, currentMax)
+            });
+        }
+
+        if (tab.lengthFilter !== null) {
+            addFilter({
+                id: 'gene-length',
+                label: `✕ > ${tab.lengthFilter} | Gene length filter`,
+                onRemove: () => clearLengthFilter()
+            });
+        }
+    };
+
     return {
         activePlasmidData,
         activePlasmidFilterPercent,
         activePlasmidFilterMaxPercent,
+        activeLengthFilter,
         hasPlasmidReader,
         applyPlasmidFilter,
         applyLengthFilter,
@@ -134,6 +193,7 @@ export function useTabFilters() {
         clearLengthFilter,
         getPlasmidFilterRegions,
         setCurrentFilterRegionIndex,
-        getCurrentFilterRegionIndex
+        getCurrentFilterRegionIndex,
+        syncFilters
     }
 }

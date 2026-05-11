@@ -23,5 +23,9 @@ export function useFilters() {
         return appliedFilters.value.some(f => f.id === id);
     }
 
-    return { addFilter, removeFilter, hasFilter, appliedFilters: readonly(appliedFilters) }
+    const clearFilters = () => {
+        appliedFilters.value = [];
+    }
+
+    return { addFilter, removeFilter, hasFilter, clearFilters, appliedFilters: readonly(appliedFilters) }
 }

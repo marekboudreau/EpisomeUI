@@ -110,10 +110,11 @@ function createWindow() {
     const min = params?.min ?? 0;
     const max = params?.max ?? 5000;
     const filterRegions = params?.filterRegions ?? null;
+    const lengthFilter = params?.lengthFilter ?? null;
 
     const buffer = Math.max(10000, Math.floor((max - min) / 2));
 
-    require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions }, null, 2));
+    require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions, lengthFilter }, null, 2));
 
     //lecture du fichier (+injection de signal qui permet d'arreter la lecture)
     const stream = fs.createReadStream(filePath, { signal });
@@ -130,12 +131,28 @@ function createWindow() {
 
     let batch = []
     let currentGene = null;
+    let currentBlock = [];
 
     const isNewFile = filePath !== lastProcessedFilePath
     if (isNewFile) {
       lastProcessedFilePath = filePath
     }
     let totalGenomLengthFound = false;
+
+    const sendBlockIfValid = (block) => {
+      if (block.length === 0) return;
+      
+      const totalLength = block[block.length - 1].lastNucleoid - block[0].firstNucleoid;
+      if (lengthFilter !== null && totalLength < lengthFilter) return;
+
+      for (const gene of block) {
+        batch.push(gene);
+        if (batch.length >= 100) {
+          event.reply('genes-batch', { genes: batch, requestId: requestId });
+          batch = [];
+        }
+      }
+    };
 
     //a chaque lignes lues dans le stream plus haut
     rl.on('line', (line) => {
@@ -156,24 +173,32 @@ function createWindow() {
           return;
         }
 
-        //si le gene  precedant entre dans ce qui est visible, l'ajouter a la batche. la batche sera envoye a 100 genes
         if (currentGene) {
-          if (currentGene.lastNucleoid >= min - buffer) {
-            // Filtre par régions plasmidiques si actif
-            const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
-            const passesFilter = geneOverlapsRegions(midpoint, midpoint, filterRegions);
-            if (passesFilter) {
-              batch.push(currentGene);
-              if (batch.length >= 100) {
-                event.reply('genes-batch', { genes: batch, requestId: requestId });
-                batch = [];
+          const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+          const passesFilter = geneOverlapsRegions(midpoint, midpoint, filterRegions);
+
+          if (passesFilter) {
+            if (currentBlock.length > 0) {
+              const lastGeneInBlock = currentBlock[currentBlock.length - 1];
+              // On considère contigu si le début du nouveau gène est <= fin du précédent + 1
+              if (currentGene.firstNucleoid > lastGeneInBlock.lastNucleoid + 1) {
+                sendBlockIfValid(currentBlock);
+                currentBlock = [];
               }
             }
+            currentBlock.push(currentGene);
+          } else {
+            sendBlockIfValid(currentBlock);
+            currentBlock = [];
           }
         }
 
         //arreter tout si le gene actuelle depasse ce qui est a l'ecran (+ le buffer)
+        // Attention : si on a un gène filtré par longueur, il pourrait finir loin après le max.
+        // Mais ici on parle de "firstNucleoid" du gène courant.
         if (newGene.firstNucleoid > max + buffer) {
+          sendBlockIfValid(currentBlock);
+          currentBlock = [];
           currentGene = null;
           rl.close();
           stream.destroy();
@@ -209,13 +234,21 @@ function createWindow() {
     //gestion d'arret de la lecture du fichier 
     rl.on('close', () => {
       if (signal.aborted) return;
-      if (currentGene && currentGene.lastNucleoid >= min - buffer) {
+      if (currentGene) {
         const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
         const passesFilter = geneOverlapsRegions(midpoint, midpoint, filterRegions);
         if (passesFilter) {
-          batch.push(currentGene);
+          if (currentBlock.length > 0) {
+            const lastGeneInBlock = currentBlock[currentBlock.length - 1];
+            if (currentGene.firstNucleoid > lastGeneInBlock.lastNucleoid + 1) {
+              sendBlockIfValid(currentBlock);
+              currentBlock = [];
+            }
+          }
+          currentBlock.push(currentGene);
         }
       }
+      sendBlockIfValid(currentBlock);
 
       if (batch.length > 0) event.reply('genes-batch', { genes: batch, requestId: requestId });
       event.reply('parsing-status', { state: 'finished', requestId: requestId });
