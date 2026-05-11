@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import 'primeicons/primeicons.css'
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { useSearchTool } from '@/composable/useSearchTool';
 import SearchBarSuggestion from './SearchBarSuggestion.vue';
 import AppliedFilters from './AppliedFilters.vue';
@@ -20,10 +20,30 @@ const toggleSearch = () => {
         searchQuery.value = '';
     }
 }
+
+const handleKeyDown = (e: KeyboardEvent) => {
+    const isCmdF = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f';
+
+    if (isCmdF) {
+        e.preventDefault();
+        if (isSearchBarVisible.value && document.activeElement === searchInputRef.value) {
+            toggleSearch();
+        } else {
+            isSearchBarVisible.value ? searchInputRef.value?.focus() : toggleSearch();
+        }
+    } else if (e.key === 'Escape' && isSearchBarVisible.value) {
+        toggleSearch();
+    }
+};
+
 const handleValidateChoice = () => {
     isSearchBarVisible.value = false;
     searchQuery.value = ''
 }
+
+onMounted(() => window.addEventListener('keydown', handleKeyDown));
+onUnmounted(() => window.removeEventListener('keydown', handleKeyDown));
+
 </script>
 
 <template>
