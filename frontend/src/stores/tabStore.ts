@@ -209,6 +209,7 @@ export function useTabStore() {
         getPlasmidFilterRegions,
         setCurrentFilterRegionIndex,
         getCurrentFilterRegionIndex,
+        hasActiveFilters,
         syncFilters
     } = useTabFilters();
 
@@ -242,6 +243,7 @@ export function useTabStore() {
         applyMaxLengthFilter,
         clearLengthFilter,
         clearMaxLengthFilter,
+        hasActiveFilters,
         syncFilters
     }
 }

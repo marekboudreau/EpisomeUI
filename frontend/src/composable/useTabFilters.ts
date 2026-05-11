@@ -74,6 +74,13 @@ export function useTabFilters() {
         return active.maxLengthFilter;
     });
 
+    const hasActiveFilters = computed(() => {
+        return activePlasmidFilterPercent.value !== null ||
+            activePlasmidFilterMaxPercent.value !== null ||
+            activeLengthFilter.value !== null ||
+            activeMaxLengthFilter.value !== null;
+    });
+
     const applyLengthFilter = (length: number, currentMin: number, currentMax: number, onComplete?: () => void) => {
         setupFilterListener();
         const tab = tabs.value[activeTab.value];
@@ -285,6 +292,7 @@ export function useTabFilters() {
         getPlasmidFilterRegions,
         setCurrentFilterRegionIndex,
         getCurrentFilterRegionIndex,
+        hasActiveFilters,
         syncFilters
     }
 }

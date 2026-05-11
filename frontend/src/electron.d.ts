@@ -10,6 +10,7 @@ export interface IElectronAPI {
     onNewPlasmidBatch: (callback: (data: { items: any[], requestId: number }) => void) => void;
     countFileLines: (filePath: string) => Promise<number>;
     sendApplyPlasmidFilter: (filePath: string, minPercent: number | null, maxPercent: number | null, requestId: number) => void;
+    sendApplyLengthFilter: (filePath: string, minLen: number | null, maxLen: number | null, requestId: number) => void;
     onPlasmidFilterRegions: (callback: (data: { regions: {start: number, end: number}[], requestId: number }) => void) => void;
     sendClearPlasmidFilter: () => void;
 }
