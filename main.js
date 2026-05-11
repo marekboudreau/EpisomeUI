@@ -111,6 +111,7 @@ function createWindow() {
     const max = params?.max ?? 5000;
     const filterRegions = params?.filterRegions ?? null;
     const lengthFilter = params?.lengthFilter ?? null;
+    const maxLengthFilter = params?.maxLengthFilter ?? null;
 
     const buffer = Math.max(10000, Math.floor((max - min) / 2));
 
@@ -144,6 +145,7 @@ function createWindow() {
       
       const totalLength = block[block.length - 1].lastNucleoid - block[0].firstNucleoid;
       if (lengthFilter !== null && totalLength < lengthFilter) return;
+      if (maxLengthFilter !== null && totalLength > maxLengthFilter) return;
 
       for (const gene of block) {
         batch.push(gene);

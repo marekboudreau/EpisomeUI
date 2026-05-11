@@ -68,6 +68,12 @@ export function useTabFilters() {
         return active.lengthFilter;
     });
 
+    const activeMaxLengthFilter = computed<number | null>(() => {
+        const active = tabs.value[activeTab.value];
+        if (!active) return null;
+        return active.maxLengthFilter;
+    });
+
     const applyLengthFilter = (length: number) => {
         const tab = tabs.value[activeTab.value];
         if (!tab || !tab.filePath) return;
@@ -87,6 +93,32 @@ export function useTabFilters() {
 
         tab.lengthFilter = null;
         tab.reader.setLengthFilter(null);
+        tab.reader.clearGenes();
+        refreshCounter.value++;
+
+        tab.reader.start(tab.filePath, tab.min, tab.max);
+        refreshCounter.value++;
+    }
+
+    const applyMaxLengthFilter = (length: number) => {
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.filePath) return;
+
+        tab.maxLengthFilter = length;
+        tab.reader.setMaxLengthFilter(length);
+        tab.reader.clearGenes();
+        refreshCounter.value++;
+
+        tab.reader.start(tab.filePath, tab.min, tab.max);
+        refreshCounter.value++;
+    }
+
+    const clearMaxLengthFilter = () => {
+        const tab = tabs.value[activeTab.value];
+        if (!tab || !tab.filePath) return;
+
+        tab.maxLengthFilter = null;
+        tab.reader.setMaxLengthFilter(null);
         tab.reader.clearGenes();
         refreshCounter.value++;
 
@@ -179,6 +211,14 @@ export function useTabFilters() {
                 onRemove: () => clearLengthFilter()
             });
         }
+
+        if (tab.maxLengthFilter !== null) {
+            addFilter({
+                id: 'gene-max-length',
+                label: `✕ < ${tab.maxLengthFilter} | Gene length filter`,
+                onRemove: () => clearMaxLengthFilter()
+            });
+        }
     };
 
     return {
@@ -186,11 +226,14 @@ export function useTabFilters() {
         activePlasmidFilterPercent,
         activePlasmidFilterMaxPercent,
         activeLengthFilter,
+        activeMaxLengthFilter,
         hasPlasmidReader,
         applyPlasmidFilter,
         applyLengthFilter,
+        applyMaxLengthFilter,
         clearPlasmidFilter,
         clearLengthFilter,
+        clearMaxLengthFilter,
         getPlasmidFilterRegions,
         setCurrentFilterRegionIndex,
         getCurrentFilterRegionIndex,

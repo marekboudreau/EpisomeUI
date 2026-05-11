@@ -25,6 +25,7 @@ export interface TabState {
     plasmidFilterRegions: PlasmidRegion[];
     currentFilteredRegionIndex: number;
     lengthFilter: number | null;
+    maxLengthFilter: number | null;
 }
 
 export interface tabUpdate {

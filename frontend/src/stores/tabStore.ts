@@ -77,7 +77,8 @@ export function useTabStore() {
             plasmidFilterMaxPercent: null,
             plasmidFilterRegions: [],
             currentFilteredRegionIndex: -1,
-            lengthFilter: null
+            lengthFilter: null,
+            maxLengthFilter: null
         };
 
         if (emptyTabIndex !== -1) {
@@ -103,7 +104,8 @@ export function useTabStore() {
             plasmidFilterMaxPercent: null,
             plasmidFilterRegions: [],
             currentFilteredRegionIndex: -1,
-            lengthFilter: null
+            lengthFilter: null,
+            maxLengthFilter: null
         })
         return tabs.value.length - 1
     }
@@ -195,11 +197,15 @@ export function useTabStore() {
         activePlasmidData,
         activePlasmidFilterPercent,
         activePlasmidFilterMaxPercent,
+        activeLengthFilter,
+        activeMaxLengthFilter,
         hasPlasmidReader,
         applyPlasmidFilter,
         applyLengthFilter,
+        applyMaxLengthFilter,
         clearPlasmidFilter,
         clearLengthFilter,
+        clearMaxLengthFilter,
         getPlasmidFilterRegions,
         setCurrentFilterRegionIndex,
         getCurrentFilterRegionIndex,
@@ -210,6 +216,8 @@ export function useTabStore() {
         activePlasmidData,
         activePlasmidFilterPercent,
         activePlasmidFilterMaxPercent,
+        activeLengthFilter,
+        activeMaxLengthFilter,
         hasPlasmidReader,
         refreshCounter,
         layersToShow,
@@ -231,7 +239,9 @@ export function useTabStore() {
         setCurrentFilterRegionIndex,
         getCurrentFilterRegionIndex,
         applyLengthFilter,
+        applyMaxLengthFilter,
         clearLengthFilter,
+        clearMaxLengthFilter,
         syncFilters
     }
 }

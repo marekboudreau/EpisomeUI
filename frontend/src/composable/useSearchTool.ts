@@ -7,7 +7,7 @@ import { useSectionJump } from './useSectionJump';
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
-    const { applyPlasmidFilter, clearPlasmidFilter, clearLengthFilter, applyLengthFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader } = useTabStore();
+    const { applyPlasmidFilter, clearPlasmidFilter, clearLengthFilter, applyLengthFilter, applyMaxLengthFilter, clearMaxLengthFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader, activeLengthFilter, activeMaxLengthFilter } = useTabStore();
     const { addFilter, hasFilter } = useFilters();
     const { jumpForward } = useSectionJump();
 
@@ -30,27 +30,42 @@ export function useSearchTool(searchQuery: Ref<string>) {
 
             if (!isPercent) {
                 if (numQuery <= totalGenome) {
-                    list.push(
-                        {
-                            label: highlight(`${numQuery} | Position`, numericPart),
-                            action: () => goToPose(numQuery)
-                        },
-                        {
-                            label: highlight(`> ${numQuery} | length`, numericPart),
-                            action: () => {
-                                applyLengthFilter(numQuery)
-                                addFilter({
-                                    id: 'gene-length',
-                                    label: `✕ > ${numQuery} | Gene length filter`,
-                                    onRemove: () => clearLengthFilter()
-                                });
-                            }
-                        }
-                    );
+                    list.push({
+                        label: highlight(`${numQuery} | Position`, numericPart),
+                        action: () => goToPose(numQuery)
+                    });
                 } else {
                     list.push({
                         label: highlight(`${totalGenome} | Position (max)`, totalGenome.toString()),
                         action: () => goToPose(totalGenome)
+                    });
+                }
+
+                if (activeLengthFilter.value === null) {
+                    list.push({
+                        label: highlight(`> ${numQuery} | length`, numericPart),
+                        action: () => {
+                            applyLengthFilter(numQuery)
+                            addFilter({
+                                id: 'gene-length',
+                                label: `✕ > ${numQuery} | Gene length filter`,
+                                onRemove: () => clearLengthFilter()
+                            });
+                        }
+                    });
+                }
+
+                if (activeMaxLengthFilter.value === null) {
+                    list.push({
+                        label: highlight(`< ${numQuery} | length`, numericPart),
+                        action: () => {
+                            applyMaxLengthFilter(numQuery)
+                            addFilter({
+                                id: 'gene-max-length',
+                                label: `✕ < ${numQuery} | Gene length filter`,
+                                onRemove: () => clearMaxLengthFilter()
+                            });
+                        }
                     });
                 }
             }
