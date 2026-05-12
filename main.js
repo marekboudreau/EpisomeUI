@@ -536,6 +536,12 @@ function createWindow() {
     for await (const line of rl) {
       const newGene = geneReaderService.parseLine(line);
       if (newGene) {
+        if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
+          if (newGene.type === 'cds') currentGene.type = 'cds';
+          geneReaderService.setLastGeneForStreamingParse(currentGene);
+          continue;
+        }
+
         if (currentGene) {
           const midpoint = Math.round((currentGene.firstNucleoid + currentGene.lastNucleoid) / 2);
           if (geneOverlapsRegions(midpoint, midpoint, regions)) genes.push(currentGene);
