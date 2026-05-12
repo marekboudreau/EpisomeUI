@@ -15,6 +15,7 @@ export interface IElectronAPI {
     sendClearPlasmidFilter: () => void;
     getGenesInRegions: (filePath: string, regions: readonly any[], plasmidFilePath?: string) => Promise<any[]>;
     onDownloadProgress: (callback: (data: { progress: number }) => void) => void;
+    saveTsvFile: (content: string, defaultFilename: string) => Promise<{ saved: boolean, filePath?: string }>;
 }
 
 declare global {

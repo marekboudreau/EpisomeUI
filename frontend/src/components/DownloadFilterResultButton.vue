@@ -35,6 +35,11 @@ const downloadFilterResults = async () => {
             downloadProgress.value = Math.round(p);
         });
     } finally {
+        // Defer the state reset so the large TSV string is dropped on the next
+        // microtask. Without this, hitting Cancel triggers a synchronous major GC
+        // (multi-MB string + filtered gene list) right as the dialog closes,
+        // which is what produced the "laggy moment" the user reported.
+        await new Promise(resolve => setTimeout(resolve, 0));
         isDownloading.value = false;
         downloadProgress.value = 0;
     }

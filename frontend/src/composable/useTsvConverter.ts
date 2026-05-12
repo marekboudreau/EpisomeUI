@@ -22,7 +22,7 @@ export function useTsvConverter(){
 
         for (let i = 0; i < data.length; i += CHUNK_SIZE) {
             const chunk = data.slice(i, i + CHUNK_SIZE);
-            const chunkRows = chunk.map(item => 
+            const chunkRows = chunk.map(item =>
                 columns.map(c => {
                     const val = item[c.key];
                     return (val === null || val === undefined || val === '') ? '--------' : String(val);
@@ -38,18 +38,24 @@ export function useTsvConverter(){
         return [headerRow, ...rows].join('\n');
     };
 
-    const downloadTSV = async (data: any[], filename = 'export.tsv', onProgress: (p: number) => void) => {
+    /**
+     * Builds the TSV string then asks the main process to show a native save dialog
+     * and write the file directly. Returns true if the user saved, false if cancelled.
+     *
+     * Going through IPC (instead of Blob + <a download>) avoids:
+     *  - the GC stall the renderer suffers when Electron tears down a cancelled
+     *    download that still references a multi-MB blob,
+     *  - the URL.revokeObjectURL race that can write empty files on success.
+     */
+    const downloadTSV = async (
+        data: any[],
+        filename = 'export.tsv',
+        onProgress: (p: number) => void
+    ): Promise<boolean> => {
         const content = await generateTSV(data, onProgress);
-        const blob = new Blob([content], { type: 'text/tab-separated-values' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        const result = await window.electronAPI.saveTsvFile(content, filename);
         onProgress(100);
+        return result.saved;
     };
 
     return { downloadTSV }

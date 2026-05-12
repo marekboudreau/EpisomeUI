@@ -18,4 +18,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
    getGenesInRegions: (filePath, regions, plasmidFilePath) =>
      ipcRenderer.invoke('get-genes-in-regions', filePath, regions, plasmidFilePath),
    onDownloadProgress: (callback) => ipcRenderer.on('download-progress', (event, data) => callback(data)),
+   saveTsvFile: (content, defaultFilename) => ipcRenderer.invoke('save-tsv-file', content, defaultFilename),
 });

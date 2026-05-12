@@ -607,6 +607,23 @@ function createWindow() {
     lastProcessedFilePath = null;
   });
 
+  // Save a TSV file via the native dialog. Done in main process so:
+  //  - cancel is awaited (renderer button state stays accurate)
+  //  - no Blob/objectURL needed in the renderer (no GC stall on cancel,
+  //    no race between revokeObjectURL and Electron's download manager).
+  ipcMain.handle('save-tsv-file', async (event, content, defaultFilename) => {
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      defaultPath: defaultFilename || 'export.tsv',
+      filters: [
+        { name: 'TSV files', extensions: ['tsv'] },
+        { name: 'All Files', extensions: ['*'] }
+      ]
+    });
+    if (canceled || !filePath) return { saved: false };
+    await fs.promises.writeFile(filePath, content);
+    return { saved: true, filePath };
+  });
+
   const pythonPath = isWindows
     ? path.join(__dirname, 'backend', '.venv', 'Scripts', 'python.exe')
     : path.join(__dirname, 'backend', '.venv', 'bin', 'python3');
