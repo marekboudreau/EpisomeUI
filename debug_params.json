@@ -1,4 +1,13 @@
 {
-  "receivedFilterRegions": null,
+  "receivedFilterRegions": [
+    {
+      "start": 877301,
+      "end": 884100
+    },
+    {
+      "start": 904501,
+      "end": 916500
+    }
+  ],
   "lengthFilter": null
 }

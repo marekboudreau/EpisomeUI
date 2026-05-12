@@ -225,7 +225,6 @@ function createWindow() {
         return;
       }
 
-      //construit le currentgene avec les informations qui manque
       if (currentGene) {
         const trimmed = line.trim();
         if (trimmed.startsWith('/gene='))
@@ -236,11 +235,9 @@ function createWindow() {
           currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
         else if (trimmed.startsWith('/protein_id='))
           currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        // /translation is handled in geneReaderService.parseLine only (avoids double-append vs parseLine)
       }
     });
 
-    //gestion d'arret de la lecture du fichier 
     rl.on('close', () => {
       if (signal.aborted) return;
       if (currentGene) {
