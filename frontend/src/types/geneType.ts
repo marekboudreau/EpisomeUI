@@ -9,6 +9,7 @@ export interface Gene {
     protein: string;
     translation: string;
     id: number;
+    plasmidicPercent?: number;
 }
 
 export interface PlasmidData {

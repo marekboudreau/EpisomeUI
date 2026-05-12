@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
    sendApplyLengthFilter: (filePath, minLen, maxLen, requestId) => ipcRenderer.send('apply-length-filter', filePath, minLen, maxLen, requestId),
    onPlasmidFilterRegions: (callback) => ipcRenderer.on('plasmid-filter-regions', (event, data) => callback(data)),
    sendClearPlasmidFilter: () => ipcRenderer.send('clear-plasmid-filter'),
-   getGenesInRegions: (filePath, regions) => ipcRenderer.invoke('get-genes-in-regions', filePath, regions),
+   getGenesInRegions: (filePath, regions, plasmidFilePath) =>
+     ipcRenderer.invoke('get-genes-in-regions', filePath, regions, plasmidFilePath),
 });

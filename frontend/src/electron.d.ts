@@ -13,7 +13,7 @@ export interface IElectronAPI {
     sendApplyLengthFilter: (filePath: string, minLen: number | null, maxLen: number | null, requestId: number) => void;
     onPlasmidFilterRegions: (callback: (data: { regions: readonly { start: number, end: number }[], requestId: number }) => void) => void;
     sendClearPlasmidFilter: () => void;
-    getGenesInRegions: (filePath: string, regions: readonly any[]) => Promise<any[]>;
+    getGenesInRegions: (filePath: string, regions: readonly any[], plasmidFilePath?: string) => Promise<any[]>;
 }
 
 declare global {

@@ -8,6 +8,17 @@ export class geneReaderService {
     public genes = ref<Gene[]>([]);
     private nextGeneBatch: Gene[] = [];
     private static lastGene: Gene | null = null;
+    /** GBFF /translation can span lines; mirrors main-process streaming parser behaviour. */
+    private static gbffReadingTranslation = false;
+
+    /**
+     * When streaming parse merges a duplicate-range gene+CDS into one object, parseLine still
+     * creates a new CDS object internally — point lastGene back at the merged feature so qualifiers
+     * (including /translation) attach to what the UI receives.
+     */
+    public static setLastGeneForStreamingParse(gene: Gene | null) {
+        this.lastGene = gene;
+    }
 
     private currentRequestId = 0;
     private currentPath = "";
@@ -36,8 +47,8 @@ export class geneReaderService {
         });
     }
 
-    public async getGenesInRegions(filePath: string, regions: readonly PlasmidRegion[]): Promise<Gene[]> {
-        return await window.electronAPI.getGenesInRegions(filePath, JSON.parse(JSON.stringify(regions)));
+    public async getGenesInRegions(filePath: string, regions: readonly PlasmidRegion[], plasmidFilePath?: string): Promise<Gene[]> {
+        return await window.electronAPI.getGenesInRegions(filePath, JSON.parse(JSON.stringify(regions)), plasmidFilePath);
     }
 
     public static initGlobal(activeTab: { value: number }, setTotalGenomeLength: (len: number) => void) {
@@ -196,6 +207,7 @@ export class geneReaderService {
         if (line.includes('  gene  ') || line.includes('  CDS  ')) {
             const gbMatch = line.match(/(\d+)\.\.(\d+)/);
             if (gbMatch) {
+                geneReaderService.gbffReadingTranslation = false;
                 this.lastGene = {
                     type: line.includes('CDS') ? 'cds' : 'gene',
                     isComplement: line.includes("complement"),
@@ -210,16 +222,36 @@ export class geneReaderService {
 
         // 2. Remplissage par référence : l'objet est déjà dans la liste 'genes', on le complète
         if (this.lastGene) {
+            if (trimmed.startsWith('/translation=')) {
+                // GenBank often splits /translation across lines with no closing " on the first line;
+                // a single-line regex misses the first segment after the opening ".
+                const afterKey = trimmed.slice('/translation='.length).trimStart();
+                const openQuote = afterKey.indexOf('"');
+                const base = this.lastGene.translation ?? '';
+                if (openQuote >= 0) {
+                    const afterOpen = afterKey.slice(openQuote + 1);
+                    const closeIdx = afterOpen.indexOf('"');
+                    if (closeIdx >= 0) {
+                        this.lastGene.translation = base + afterOpen.slice(0, closeIdx).replace(/\s/g, '');
+                        geneReaderService.gbffReadingTranslation = false;
+                    } else {
+                        this.lastGene.translation = base + afterOpen.replace(/[\s"]/g, '');
+                        geneReaderService.gbffReadingTranslation = true;
+                    }
+                } else {
+                    this.lastGene.translation = base;
+                    geneReaderService.gbffReadingTranslation = true;
+                }
+            } else if (geneReaderService.gbffReadingTranslation && !trimmed.startsWith('/')) {
+                this.lastGene.translation += trimmed.replace(/[\s"]/g, '');
+            } else if (trimmed.startsWith('/')) {
+                geneReaderService.gbffReadingTranslation = false;
+            }
+
             if (trimmed.startsWith('/gene=')) this.lastGene.name = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
             if (trimmed.startsWith('/locus_tag=')) this.lastGene.locusTag = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
             if (trimmed.startsWith('/product=')) this.lastGene.product = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
             if (trimmed.startsWith('/protein_id=')) this.lastGene.protein = trimmed.match(/"([^"]+)"/)?.[1] ?? "";
-
-            // Capture de la translation multi-ligne
-            if (trimmed.startsWith('/translation="') || (line.startsWith('                     ') && !trimmed.startsWith('/'))) {
-                const seq = trimmed.replace('/translation="', '').replace(/"/g, '').replace(/\s/g, '');
-                this.lastGene.translation += seq;
-            }
         }
 
         return null;

@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { useTabStore } from '@/stores/tabStore';
+import { useTsvConverter } from '@/composable/useTsvConverter';
 
 const { tabs, activeTab } = useTabStore();
+const { downloadTSV } = useTsvConverter();
 
 const downloadFilterResults = async () => {
     const tab = tabs.value[activeTab.value];
     if (!tab || !tab.filePath) return;
 
-    const genes = await tab.reader.getGenesInRegions(tab.filePath, tab.plasmidFilterRegions);
-    genes.forEach((gene) => {
-        console.log(`locus tag: ${gene.locusTag}`)
-    })
+    const plasmidPath = tab.plasmidDataReader?.getFilePath();
+    const genes = await tab.reader.getGenesInRegions(tab.filePath, tab.plasmidFilterRegions, plasmidPath);
+
+    if (genes.length === 0) {
+        alert("No genes found in the current filtered regions.");
+        return;
+    }
+
+    downloadTSV(genes, `${tab.name}_filtered_results.tsv`);
 }
 </script>
 

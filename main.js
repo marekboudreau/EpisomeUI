@@ -184,6 +184,8 @@ function createWindow() {
         //empeche les genes qui sont en double mais qu'un des deux est cds d'apparaitre deux fois
         if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
           if (newGene.type === 'cds') currentGene.type = 'cds';
+          // parseLine attached lastGene to the discarded duplicate feature; keep it on the merged gene
+          geneReaderService.setLastGeneForStreamingParse(currentGene);
           return;
         }
 
@@ -234,14 +236,7 @@ function createWindow() {
           currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
         else if (trimmed.startsWith('/protein_id='))
           currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-        else if (trimmed.startsWith('/translation=')) {
-          currentGene.translation = (currentGene.translation || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
-          currentGene.isReadingTranslation = true;
-        } else if (currentGene.isReadingTranslation && !trimmed.startsWith('/')) {
-          currentGene.translation += trimmed.replace(/[\s"]/g, '');
-        } else if (trimmed.startsWith('/')) {
-          currentGene.isReadingTranslation = false;
-        }
+        // /translation is handled in geneReaderService.parseLine only (avoids double-append vs parseLine)
       }
     });
 
@@ -535,7 +530,7 @@ function createWindow() {
     });
   });
 
-  ipcMain.handle('get-genes-in-regions', async (event, filePath, regions) => {
+  ipcMain.handle('get-genes-in-regions', async (event, filePath, regions, plasmidFilePath) => {
     const stream = fs.createReadStream(filePath);
     const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
     const genes = [];
@@ -545,7 +540,7 @@ function createWindow() {
       const newGene = geneReaderService.parseLine(line);
       if (newGene) {
         if (currentGene) {
-          const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+          const midpoint = Math.round((currentGene.firstNucleoid + currentGene.lastNucleoid) / 2);
           if (geneOverlapsRegions(midpoint, midpoint, regions)) genes.push(currentGene);
         }
         currentGene = newGene;
@@ -558,9 +553,38 @@ function createWindow() {
       }
     }
     if (currentGene) {
-      const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+      const midpoint = Math.round((currentGene.firstNucleoid + currentGene.lastNucleoid) / 2);
       if (geneOverlapsRegions(midpoint, midpoint, regions)) genes.push(currentGene);
     }
+
+    if (plasmidFilePath && fs.existsSync(plasmidFilePath)) {
+      const plasmidMap = new Map();
+      const pStream = fs.createReadStream(plasmidFilePath);
+      const pRl = readline.createInterface({ input: pStream, crlfDelay: Infinity });
+      for await (const pLine of pRl) {
+        const parts = pLine.split(/[\t,]/);
+        if (parts.length >= 2) {
+          const nuc = parseInt(parts[0]);
+          const perc = parseFloat(parts[1]);
+          if (!isNaN(nuc) && !isNaN(perc) && geneOverlapsRegions(nuc, nuc, regions)) {
+            plasmidMap.set(nuc, perc);
+          }
+        }
+      }
+
+      genes.forEach(gene => {
+        const midpoint = Math.round((gene.firstNucleoid + gene.lastNucleoid) / 2);
+        if (plasmidMap.has(midpoint)) {
+          gene.plasmidicPercent = plasmidMap.get(midpoint);
+        } else {
+          for (let offset = 1; offset <= 5; offset++) {
+            if (plasmidMap.has(midpoint + offset)) { gene.plasmidicPercent = plasmidMap.get(midpoint + offset); break; }
+            if (plasmidMap.has(midpoint - offset)) { gene.plasmidicPercent = plasmidMap.get(midpoint - offset); break; }
+          }
+        }
+      });
+    }
+
     return genes;
   });
 

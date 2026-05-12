@@ -1,13 +1,26 @@
 export function useTsvConverter(){
-    const generateTSV = (data: Record<string, any>[]): string => {
+    const generateTSV = (data: any[]): string => {
         if (data.length === 0) return '';
 
-        const headers = Object.keys(data[0] || {});
-        const rows = data.map(obj => 
-            headers.map(header => String(obj[header] ?? '')).join('\t')
+        const columns = [
+            { header: "name", key: "name" },
+            { header: "locus tag", key: "locusTag" },
+            { header: "type", key: "type" },
+            { header: "first nucleoid", key: "firstNucleoid" },
+            { header: "last nucleoid", key: "lastNucleoid" },
+            { header: "iscomplement", key: "isComplement" },
+            { header: "translation", key: "translation" },
+            { header: "product", key: "product" },
+            { header: "protein", key: "protein" },
+            { header: "percent of plasmidic value", key: "plasmidicPercent" }
+        ];
+
+        const headers = columns.map(c => c.header).join('\t');
+        const rows = data.map(item => 
+            columns.map(c => String(item[c.key] ?? '')).join('\t')
         );
 
-        return [headers.join('\t'), ...rows].join('\n');
+        return [headers, ...rows].join('\n');
     };
 
     const downloadTSV = (data: any[], filename = 'export.tsv') => {
