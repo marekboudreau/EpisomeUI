@@ -528,12 +528,24 @@ function createWindow() {
   });
 
   ipcMain.handle('get-genes-in-regions', async (event, filePath, regions, plasmidFilePath) => {
+    const fileSize = fs.statSync(filePath).size;
+    let bytesRead = 0;
+    let lastProgressEmit = 0;
+
     const stream = fs.createReadStream(filePath);
     const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
     const genes = [];
     let currentGene = null;
 
     for await (const line of rl) {
+      bytesRead += Buffer.byteLength(line, 'utf8') + 1;
+      const currentProgress = Math.round((bytesRead / fileSize) * 100);
+      
+      if (currentProgress > lastProgressEmit) {
+        event.sender.send('download-progress', { progress: currentProgress });
+        lastProgressEmit = currentProgress;
+      }
+
       const newGene = geneReaderService.parseLine(line);
       if (newGene) {
         if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {

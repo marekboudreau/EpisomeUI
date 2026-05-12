@@ -14,6 +14,7 @@ export interface IElectronAPI {
     onPlasmidFilterRegions: (callback: (data: { regions: readonly { start: number, end: number }[], requestId: number }) => void) => void;
     sendClearPlasmidFilter: () => void;
     getGenesInRegions: (filePath: string, regions: readonly any[], plasmidFilePath?: string) => Promise<any[]>;
+    onDownloadProgress: (callback: (data: { progress: number }) => void) => void;
 }
 
 declare global {
