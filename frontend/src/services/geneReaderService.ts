@@ -14,7 +14,7 @@ export class geneReaderService {
     private debounceTimer: ReturnType<typeof setTimeout> | null = null;
     private lastGeneUpdateRequest = 0;
     private tabIndex: number;
-    private filterRegions: PlasmidRegion[] | null = null;
+    private filterRegions: readonly PlasmidRegion[] | null = null;
     private lengthFilter: number | null = null;
     private maxLengthFilter: number | null = null;
 
@@ -35,6 +35,11 @@ export class geneReaderService {
             }
         });
     }
+
+    public async getGenesInRegions(filePath: string, regions: readonly PlasmidRegion[]): Promise<Gene[]> {
+        return await window.electronAPI.getGenesInRegions(filePath, JSON.parse(JSON.stringify(regions)));
+    }
+
     public static initGlobal(activeTab: { value: number }, setTotalGenomeLength: (len: number) => void) {
         window.electronAPI.onGenomeLength((data: { length: number, requestId: number, activeTab: number }) => {
             if (data.activeTab === activeTab.value) {
@@ -43,7 +48,7 @@ export class geneReaderService {
         });
     }
 
-    public setFilterRegions(regions: PlasmidRegion[] | null) {
+    public setFilterRegions(regions: readonly PlasmidRegion[] | null) {
         this.filterRegions = regions;
     }
 

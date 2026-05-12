@@ -8,6 +8,18 @@ const readline = require('readline');
 import { geneReaderService } from './frontend/src/services/geneReaderService.ts';
 import { INITIAL_GENE_RANGE } from './frontend/src/constants.ts';
 
+function geneOverlapsRegions(start, end, regions) {
+  if (!regions || regions.length === 0) return true;
+  let low = 0, high = regions.length - 1;
+  while (low <= high) {
+    let mid = Math.floor((low + high) / 2);
+    if (regions[mid].end < start) low = mid + 1;
+    else if (regions[mid].start > end) high = mid - 1;
+    else return true;
+  }
+  return false;
+}
+
 let win;
 let pythonProcess = null;
 let vueProcess = null;
@@ -142,7 +154,7 @@ function createWindow() {
 
     const sendBlockIfValid = (block) => {
       if (block.length === 0) return;
-      
+
       const totalLength = block[block.length - 1].lastNucleoid - block[0].firstNucleoid;
       if (lengthFilter !== null && totalLength < lengthFilter) return;
       if (maxLengthFilter !== null && totalLength > maxLengthFilter) return;
@@ -470,7 +482,7 @@ function createWindow() {
 
   ipcMain.on('clear-plasmid-filter', () => {
   });
-  
+
   ipcMain.on('apply-length-filter', (event, filePath, minLen, maxLen, requestId) => {
     const stream = fs.createReadStream(filePath);
     const rl = readline.createInterface({
@@ -521,6 +533,35 @@ function createWindow() {
     rl.on('error', () => {
       event.reply('plasmid-filter-regions', { regions: [], requestId });
     });
+  });
+
+  ipcMain.handle('get-genes-in-regions', async (event, filePath, regions) => {
+    const stream = fs.createReadStream(filePath);
+    const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+    const genes = [];
+    let currentGene = null;
+
+    for await (const line of rl) {
+      const newGene = geneReaderService.parseLine(line);
+      if (newGene) {
+        if (currentGene) {
+          const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+          if (geneOverlapsRegions(midpoint, midpoint, regions)) genes.push(currentGene);
+        }
+        currentGene = newGene;
+      } else if (currentGene) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('/gene=')) currentGene.name = (currentGene.name || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/locus_tag=')) currentGene.locusTag = (currentGene.locusTag || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/product=')) currentGene.product = (currentGene.product || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+        else if (trimmed.startsWith('/protein_id=')) currentGene.protein = (currentGene.protein || (trimmed.match(/"([^"]+)"/)?.[1] ?? ""));
+      }
+    }
+    if (currentGene) {
+      const midpoint = (currentGene.firstNucleoid + currentGene.lastNucleoid) / 2;
+      if (geneOverlapsRegions(midpoint, midpoint, regions)) genes.push(currentGene);
+    }
+    return genes;
   });
 
   ipcMain.on('clear-service-state', () => {

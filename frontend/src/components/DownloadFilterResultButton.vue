@@ -1,10 +1,23 @@
 <script setup lang="ts">
+import { useTabStore } from '@/stores/tabStore';
+
+const { tabs, activeTab } = useTabStore();
+
+const downloadFilterResults = async () => {
+    const tab = tabs.value[activeTab.value];
+    if (!tab || !tab.filePath) return;
+
+    const genes = await tab.reader.getGenesInRegions(tab.filePath, tab.plasmidFilterRegions);
+    genes.forEach((gene) => {
+        console.log(`locus tag: ${gene.locusTag}`)
+    })
+}
 </script>
 
 <template>
     <div class="button-wrapper">
         <div class="tooltip">download filter results as .tsv file</div>
-        <button class="download-btn">
+        <button class="download-btn" @click="downloadFilterResults">
             <span class="pi pi-download"></span>
         </button>
     </div>
