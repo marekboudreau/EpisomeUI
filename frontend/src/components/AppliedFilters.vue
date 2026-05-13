@@ -1,13 +1,59 @@
 <script setup lang="ts">
 import { useFilters } from '@/composable/useFilters';
+import { computed, nextTick, ref, watch } from 'vue';
+import { GRAPH_ZONE_HEIGHT } from '@/constants';
+import { useWindowSize } from '@/composable/useWindowSize';
 
+const GAP = 8;
 const { removeFilter, appliedFilters } = useFilters()
+const { height } = useWindowSize();
+const bubbleRefs = ref<HTMLElement[]>([]);
+
+const graphZone = computed(() => {
+    const mid = height.value / 2;
+    const halfGraphZone = GRAPH_ZONE_HEIGHT / 2
+
+    return {
+        min: mid - halfGraphZone,
+        max: mid + halfGraphZone
+    }
+})
+
+const checkBubblePositions = () => {
+    console.log("appelle de checkbubbleposition")
+    const firstBubbleEl = bubbleRefs.value[0]
+    if (!firstBubbleEl) return;
+    const firstBubble = firstBubbleEl.getBoundingClientRect();
+
+    const bubbleHeight = firstBubble.height;
+    const firstBubbleY = firstBubble.top;
+
+    bubbleRefs.value.forEach((bubble, index) => {
+        const currentY = firstBubbleY + (index * (bubbleHeight + GAP));
+        const centerY = currentY + (bubbleHeight / 2);
+
+        if (centerY > graphZone.value.min && centerY < graphZone.value.max) {
+            console.log("in the zone")
+            bubble.style.transform = 'translateX(90%)';
+            bubble.style.transition = 'transform 0.3s ease';
+        } else {
+            bubble.style.transform = 'translateX(0)';
+            console.log("not in the zone")
+        }
+    });
+};
+
+watch(appliedFilters, () => {
+    nextTick(() => {
+        checkBubblePositions();
+    });
+}, { deep: true })
 </script>
 
 <template>
     <div class="applied-filters-container">
         <TransitionGroup name="filter-bubble">
-            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item"
+            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item" ref="bubbleRefs"
                 @click="removeFilter(filter.id)">
                 <div class="bubble-wrapper">
                     <div class="selector-bg"></div>

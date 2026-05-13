@@ -7,7 +7,7 @@ import { useSectionJump } from './useSectionJump';
 
 export function useSearchTool(searchQuery: Ref<string>) {
     const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
-    const { applyPlasmidFilter, clearPlasmidFilter, clearLengthFilter, applyLengthFilter, applyMaxLengthFilter, clearMaxLengthFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader, activeLengthFilter, activeMaxLengthFilter } = useTabStore();
+    const { applyPlasmidFilter, clearPlasmidFilter, clearLengthFilter, applyLengthFilter, applyMaxLengthFilter, clearMaxLengthFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader, activePlasmidData, activeLengthFilter, activeMaxLengthFilter } = useTabStore();
     const { addFilter, hasFilter } = useFilters();
     const { jumpForward } = useSectionJump();
 
@@ -74,7 +74,7 @@ export function useSearchTool(searchQuery: Ref<string>) {
                 }
             }
 
-            if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidFilterPercent.value === null) {
+            if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidData.value.length > 0 && activePlasmidFilterPercent.value === null) {
                 list.push({
                     label: highlight(`> ${numQuery}% | Filter plasmidic percent`, numericPart),
                     action: () => {
@@ -90,7 +90,7 @@ export function useSearchTool(searchQuery: Ref<string>) {
                 });
             }
 
-            if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidFilterMaxPercent.value === null) {
+            if (numQuery <= 100 && hasPlasmidReader.value && activePlasmidData.value.length > 0 && activePlasmidFilterMaxPercent.value === null) {
                 list.push({
                     label: highlight(`< ${numQuery}% | Filter plasmidic percent`, numericPart),
                     action: () => {

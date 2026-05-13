@@ -540,7 +540,7 @@ function createWindow() {
     for await (const line of rl) {
       bytesRead += Buffer.byteLength(line, 'utf8') + 1;
       const currentProgress = Math.round((bytesRead / fileSize) * 100);
-      
+
       if (currentProgress > lastProgressEmit) {
         event.sender.send('download-progress', { progress: currentProgress });
         lastProgressEmit = currentProgress;
@@ -628,7 +628,7 @@ function createWindow() {
 
   waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
     win.loadURL('http://127.0.0.1:5173');
-   // win.webContents.openDevTools()
+    win.webContents.openDevTools()
   }).catch(err => console.error("Erreur waitOn:", err));;
 }
 app.whenReady().then(createWindow);

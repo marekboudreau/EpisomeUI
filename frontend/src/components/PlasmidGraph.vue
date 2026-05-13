@@ -6,6 +6,7 @@ import { useTabStore } from '@/stores/tabStore';
 import "uplot/dist/uPlot.min.css";
 import { useNavigation } from '@/composable/useNavigation';
 import { useWindowSize } from '@/composable/useWindowSize';
+import { GRAPH_ZONE_HEIGHT } from '@/constants';
 
 let u: uPlot | undefined = undefined;
 
@@ -57,7 +58,7 @@ const dots = computed<AlignedData>(() => {
 
 const opts: any = {
   width: width.value,
-  height: 250,
+  height: GRAPH_ZONE_HEIGHT,
   padding: [0, 0, 0, 0],
   legend: { show: false },
   scales: {
@@ -92,7 +93,7 @@ const initPlot = () => {
   if (chartRef.value && activePlasmidData.value.length > 0) {
 
     const ctx = document.createElement('canvas').getContext('2d');
-    const gradient = ctx?.createLinearGradient(0, 0, 0, 250);
+    const gradient = ctx?.createLinearGradient(0, 0, 0, GRAPH_ZONE_HEIGHT);
     if (gradient) {
       gradient.addColorStop(0, "rgba(0, 182, 255, 0.3)");
       gradient.addColorStop(1, "rgba(0, 182, 255, 0.1)");
@@ -161,7 +162,7 @@ onMounted(() => {
 
 watch(width, (newWidth) => {
   if (u && chartRef.value) {
-    u.setSize({ width: chartRef.value.offsetWidth, height: 250 });
+    u.setSize({ width: chartRef.value.offsetWidth, height: GRAPH_ZONE_HEIGHT });
   }
 });
 
@@ -270,7 +271,7 @@ onUnmounted(() => {
   position: absolute;
   left: 0;
   right: 0;
-  height: 250px;
+  height: v-bind("GRAPH_ZONE_HEIGHT + 'px'");
   width: 100%;
   z-index: 0;
   background-color: var(--graph-background-color);

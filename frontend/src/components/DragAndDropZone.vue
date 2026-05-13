@@ -3,13 +3,13 @@ import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTabs } from '@/composable/useTabs';
 import { useNavigation } from '@/composable/useNavigation';
-import {TSV_FILE_FILE_EXTENSION} from '@/constants'
+import { TSV_FILE_FILE_EXTENSION } from '@/constants'
 
 const isFileOverDropZone = ref(false);
 const isLoading = ref(false);
 const router = useRouter()
-const {addTab, linkPlasmidResults} = useTabs()
-const {getVelocity} = useNavigation();
+const { addTab, linkPlasmidResults } = useTabs()
+const { getVelocity } = useNavigation();
 
 const isHovering = computed(() => isFileOverDropZone.value || isLoading.value);
 
@@ -24,7 +24,7 @@ const emit = defineEmits(['showAlertBox'])
 
 const showHelper = computed(() => {
     const velocity = getVelocity();
-    return velocity < 0.3 && velocity >= -0.3 ; 
+    return velocity < 0.3 && velocity >= -0.3;
 })
 const handleDrop = (event) => {
     isFileOverDropZone.value = false;
@@ -33,7 +33,7 @@ const handleDrop = (event) => {
     const filePath = window.electronAPI.getFilePath(file);
 
     addTab(filePath);
-    
+
     if (router.currentRoute.value.path !== "/result") {
         router.push("/result");
     }
@@ -48,10 +48,10 @@ const handleGraphDrop = async (event) => {
         const filePath = window.electronAPI.getFilePath(file);
 
         const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
-        if (fileExtension === TSV_FILE_FILE_EXTENSION){
+        if (fileExtension === TSV_FILE_FILE_EXTENSION) {
             const isFileValid = await linkPlasmidResults(filePath)
-            if(!isFileValid) emit('showAlertBox', "The uploaded tsv file length does not match the current genetics data")
-        }else{
+            if (!isFileValid) emit('showAlertBox', "The uploaded tsv file length does not match the current genetics data")
+        } else {
             emit('showAlertBox', "Plasmid data file must be of type .tsv!")
         }
     } finally {
@@ -61,9 +61,12 @@ const handleGraphDrop = async (event) => {
 </script>
 
 <template>
-    <div v-if="!isInPlasmidGraphZone" class="container" :class="{'file-hover': isHovering}" @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false" @drop.prevent="handleDrop">
-        <svg width="30%" height="30%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" class="dragAndDropIcone">
-            <rect x="3" y="3" width="18" height="18" rx="4" class="dotted-rectangle"/>
+    <div v-if="!isInPlasmidGraphZone" class="container" :class="{ 'file-hover': isHovering }"
+        @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false"
+        @drop.prevent="handleDrop">
+        <svg width="30%" height="30%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"
+            stroke-linecap="round" stroke-linejoin="round" class="dragAndDropIcone">
+            <rect x="3" y="3" width="18" height="18" rx="4" class="dotted-rectangle" />
             <rect x="3" y="3" width="18" height="18" rx="4" class="line-rectangle" />
 
             <line x1="12" y1="8" x2="12" y2="16" style="stroke-dasharray: 0;" />
@@ -71,21 +74,18 @@ const handleGraphDrop = async (event) => {
         </svg>
     </div>
 
-    <div v-else 
-         class="graph-drop-zone" 
-         :class="{'file-hover': isHovering}" 
-         @dragover.prevent="isFileOverDropZone = true" 
-         @dragleave.prevent="isFileOverDropZone = false" 
-         @drop.prevent="handleGraphDrop">
-        
+    <div v-else class="graph-drop-zone" :class="{ 'file-hover': isHovering }"
+        @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false"
+        @drop.prevent="handleGraphDrop">
+
         <div class="drop-label-container">
-            <span class="drop-text" :class="{'visible': showHelper}">Drop a valid .tsv file here</span>
+            <span class="drop-text" :class="{ 'visible': showHelper }">Drop a valid .tsv file here</span>
         </div>
     </div>
 </template>
 
 <style>
-.container{
+.container {
     height: 100%;
     display: flex;
     justify-content: center;
@@ -96,31 +96,36 @@ const handleGraphDrop = async (event) => {
 }
 
 
-.dragAndDropIcone{
+.dragAndDropIcone {
     display: flex;
     color: var(--primary-color) !important;
 }
-.dragAndDropIcone rect{
+
+.dragAndDropIcone rect {
     fill: none;
     stroke: currentColor;
     stroke-width: 0.5;
 }
+
 .dotted-rectangle {
     stroke-dasharray: 0.1 1.2;
 }
-.line-rectangle{
+
+.line-rectangle {
     stroke-dasharray: 80;
     stroke-dashoffset: 80;
     transition: stroke-dashoffset 0.2s ease-in;
 }
-.file-hover .line-rectangle{
+
+.file-hover .line-rectangle {
     stroke-dashoffset: 0;
 }
 
-.dragAndDropIcone line{
+.dragAndDropIcone line {
     transform-origin: center;
     transition: transform 0.5s cubic-bezier(0.68, -0.6, 0.32, 1.8)
 }
+
 .file-hover .dragAndDropIcone line {
     transform: scale(1.2);
 }
@@ -130,7 +135,8 @@ const handleGraphDrop = async (event) => {
     position: absolute;
     inset: 0;
     z-index: 10;
-    pointer-events: auto; /* Indispensable pour capturer le drop */
+    pointer-events: auto;
+    /* Indispensable pour capturer le drop */
 
     user-select: none;
     cursor: default;
@@ -140,7 +146,7 @@ const handleGraphDrop = async (event) => {
     position: absolute;
     width: 100%;
 
-    top: 20%; 
+    top: 20%;
     display: flex;
     justify-content: center;
 }
@@ -152,14 +158,15 @@ const handleGraphDrop = async (event) => {
     text-transform: uppercase;
     opacity: 0;
     transition: all 0.3s ease;
-    
+
     border: 1px dashed rgba(0, 182, 255, 0.3);
     padding: 4px 12px;
     border-radius: 20px;
 
     transition: opacity 1 ease-in;
 }
-.drop-text.visible{
+
+.drop-text.visible {
     opacity: 0.4;
 }
 
