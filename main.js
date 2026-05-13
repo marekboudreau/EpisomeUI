@@ -33,6 +33,22 @@ ipcMain.on('set-active-tab-index', (event, index) => {
 
 const isMac = process.platform === 'darwin';
 
+const importGeneBankFile = async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    properties: ['openFile'],
+    filters: [
+      { name: 'GenoBank Files', extensions: ['gbff', 'gff3', 'gbk'] },
+      { name: 'All Files', extensions: ['*'] }
+    ]
+  });
+
+  if (!canceled && filePaths.length > 0) {
+    win.webContents.send('selected-file', filePaths[0]);
+  }
+};
+
+ipcMain.handle('open-import-file-dialog', importGeneBankFile);
+
 const template = [
   ...(isMac ? [{ role: 'appMenu' }] : []),
   {
@@ -41,19 +57,7 @@ const template = [
       {
         label: 'Import file...',
         accelerator: 'CmdOrCtrl+O',
-        click: async () => {
-          const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-            properties: ['openFile'],
-            filters: [
-              { name: 'GenoBank Files', extensions: ['gbff', 'gff3', 'gbk'] },
-              { name: 'All Files', extensions: ['*'] }
-            ]
-          });
-
-          if (!canceled && filePaths.length > 0) {
-            win.webContents.send('selected-file', filePaths[0]);
-          }
-        }
+        click: importGeneBankFile
       },
       { type: 'separator' },
       { role: isMac ? 'close' : 'quit', label: 'Quitter' }

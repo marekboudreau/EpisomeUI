@@ -39,6 +39,10 @@ const handleDrop = (event) => {
     }
 }
 
+const handleImportClick = () => {
+    window.electronAPI.openImportFileDialog();
+}
+
 const handleGraphDrop = async (event) => {
     isFileOverDropZone.value = false;
     isLoading.value = true;
@@ -61,9 +65,9 @@ const handleGraphDrop = async (event) => {
 </script>
 
 <template>
-    <div v-if="!isInPlasmidGraphZone" class="container" :class="{ 'file-hover': isHovering }"
+    <div v-if="!isInPlasmidGraphZone" class="container drop-zone-container" :class="{ 'file-hover': isHovering }"
         @dragover.prevent="isFileOverDropZone = true" @dragleave.prevent="isFileOverDropZone = false"
-        @drop.prevent="handleDrop">
+        @drop.prevent="handleDrop" @click="handleImportClick">
         <svg width="30%" height="30%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"
             stroke-linecap="round" stroke-linejoin="round" class="dragAndDropIcone">
             <rect x="3" y="3" width="18" height="18" rx="4" class="dotted-rectangle" />
@@ -93,6 +97,10 @@ const handleGraphDrop = async (event) => {
 
     user-select: none;
     cursor: default;
+}
+
+.drop-zone-container {
+    cursor: pointer;
 }
 
 
