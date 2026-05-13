@@ -4,10 +4,10 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { GRAPH_ZONE_HEIGHT } from '@/constants';
 import { useWindowSize } from '@/composable/useWindowSize';
 
-const GAP = 8;
 const { removeFilter, appliedFilters } = useFilters()
 const { height } = useWindowSize();
 const bubbleRefs = ref<HTMLElement[]>([]);
+const tuckedIds = ref<Set<string>>(new Set());
 
 const graphZone = computed(() => {
     const mid = height.value / 2;
@@ -20,41 +20,38 @@ const graphZone = computed(() => {
 })
 
 const checkBubblePositions = () => {
-    console.log("appelle de checkbubbleposition")
-    const firstBubbleEl = bubbleRefs.value[0]
-    if (!firstBubbleEl) return;
-    const firstBubble = firstBubbleEl.getBoundingClientRect();
-
-    const bubbleHeight = firstBubble.height;
-    const firstBubbleY = firstBubble.top;
+    const MARGIN = 20;
+    const newTucked = new Set<string>();
 
     bubbleRefs.value.forEach((bubble, index) => {
-        const currentY = firstBubbleY + (index * (bubbleHeight + GAP));
-        const centerY = currentY + (bubbleHeight / 2);
+        const rect = bubble.getBoundingClientRect();
+        const filterId = appliedFilters.value[index]?.id;
+        if (!filterId) return;
 
-        if (centerY > graphZone.value.min && centerY < graphZone.value.max) {
-            console.log("in the zone")
-            bubble.style.transform = 'translateX(90%)';
-            bubble.style.transition = 'transform 0.3s ease';
-        } else {
-            bubble.style.transform = 'translateX(0)';
-            console.log("not in the zone")
+        if (rect.top < graphZone.value.max + MARGIN && rect.bottom > graphZone.value.min - MARGIN) {
+            newTucked.add(filterId);
         }
     });
+
+    tuckedIds.value = newTucked;
 };
 
 watch(appliedFilters, () => {
     nextTick(() => {
-        checkBubblePositions();
+        setTimeout(checkBubblePositions, 650);
     });
 }, { deep: true })
+
+watch(height, () => {
+    checkBubblePositions();
+})
 </script>
 
 <template>
     <div class="applied-filters-container">
         <TransitionGroup name="filter-bubble">
-            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item" ref="bubbleRefs"
-                @click="removeFilter(filter.id)">
+            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item"
+                :class="{ 'is-tucked': tuckedIds.has(filter.id) }" ref="bubbleRefs" @click="removeFilter(filter.id)">
                 <div class="bubble-wrapper">
                     <div class="selector-bg"></div>
                     <div class="filter-content">
@@ -78,8 +75,11 @@ watch(appliedFilters, () => {
 
 .filter-bubble-item {
     width: 100%;
-    pointer-events: auto;
-    cursor: pointer;
+    pointer-events: none; /* Let events pass to children */
+}
+
+.filter-bubble-item.is-tucked .bubble-wrapper {
+    transform: translateX(90%);
 }
 
 .bubble-wrapper {
@@ -94,12 +94,30 @@ watch(appliedFilters, () => {
 
     display: flex;
     flex-direction: column;
-    transform-origin: bottom center;
-    transition: transform 0.2s ease;
+    transform-origin: center right;
+    scale: 1;
+    transition: 
+        transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1),
+        scale 0.4s cubic-bezier(0.34, 2.0, 0.64, 1);
+    
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Stable hit area extension to the right */
+.bubble-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: -300px; /* Invisible tail that covers the expansion path */
+    z-index: -1;
 }
 
 .bubble-wrapper:hover {
-    transform: scale(1.02);
+    transform: translateX(0) !important;
+    scale: 1.04 0.98;
 }
 
 .selector-bg {
