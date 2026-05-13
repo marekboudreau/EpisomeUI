@@ -7,7 +7,8 @@ const { removeFilter, appliedFilters } = useFilters()
 <template>
     <div class="applied-filters-container">
         <TransitionGroup name="filter-bubble">
-            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item" @click="removeFilter(filter.id)">
+            <div v-for="filter in appliedFilters" :key="filter.id" class="filter-bubble-item"
+                @click="removeFilter(filter.id)">
                 <div class="bubble-wrapper">
                     <div class="selector-bg"></div>
                     <div class="filter-content">
@@ -44,7 +45,7 @@ const { removeFilter, appliedFilters } = useFilters()
     border-radius: 20px;
     padding: 8px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    
+
     display: flex;
     flex-direction: column;
     transform-origin: bottom center;
@@ -98,15 +99,38 @@ const { removeFilter, appliedFilters } = useFilters()
 }
 
 @keyframes bubble-entrance {
-    0% {opacity: 0; transform: scale(0, 0);}
-    40% {opacity: 1; transform: scale(0.8, 1.05);}
-    70% {transform: scale(1.1, 0.9);}
-    100% {transform: scale(1, 1)}
+    0% {
+        opacity: 0;
+        transform: scale(0, 0);
+    }
+
+    40% {
+        opacity: 1;
+        transform: scale(0.8, 1.05);
+    }
+
+    70% {
+        transform: scale(1.1, 0.9);
+    }
+
+    100% {
+        transform: scale(1, 1)
+    }
 }
 
 @keyframes bubble-exit {
-    0% {opacity: 1; transform: scale(1, 1);}
-    30% {transform: scale(1.05, 0.95);}
-    100% {opacity: 0; transform: scale(0.3, 0);}
+    0% {
+        opacity: 1;
+        transform: scale(1, 1);
+    }
+
+    30% {
+        transform: scale(1.05, 0.95);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(0.3, 0);
+    }
 }
 </style>

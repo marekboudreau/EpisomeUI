@@ -10,7 +10,7 @@ import GeneArrow from '@/components/GeneArrow.vue'
 import SearchButton from '@/components/SearchButton.vue';
 import PlasmidGraph from '@/components/PlasmidGraph.vue';
 import { useWindowSize } from '@/composable/useWindowSize';
-import { computed, ref } from 'vue';
+import { ref, watch } from 'vue';
 import type { Gene } from '@/types/geneType';
 import GeneLayer from '@/components/GeneLayer.vue';
 import alertBox from '@/components/alertBox.vue';
@@ -22,6 +22,11 @@ const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter, hasActiveF
 
 const alertMessage = ref<string | null>(null);
 const activeArrows = ref<Gene[]>([]);
+
+watch(refreshCounter, () => {
+    if (isAnyGeneSelected.value) return
+    activeArrows.value = [];
+});
 
 const handleSelectFromLayer = (gene: Gene) => {
     if (!activeArrows.value.find(g => g.id === gene.id)) {

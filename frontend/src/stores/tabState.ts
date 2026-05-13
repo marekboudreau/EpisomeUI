@@ -15,9 +15,9 @@ export const filterState = ref({
 export function setupFilterListener() {
     if (filterState.value.listenerSetup) return;
     filterState.value.listenerSetup = true;
-    window.electronAPI.onPlasmidFilterRegions((data: { regions: PlasmidRegion[], requestId: number }) => {
+    window.electronAPI.onPlasmidFilterRegions((data: { regions: readonly PlasmidRegion[], requestId: number }) => {
         if (data.requestId === filterState.value.pendingRequestId && filterState.value.pendingCallback) {
-            filterState.value.pendingCallback(data.regions);
+            filterState.value.pendingCallback([...data.regions]);
             filterState.value.pendingCallback = null;
         }
     });
