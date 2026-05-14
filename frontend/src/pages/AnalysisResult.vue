@@ -29,7 +29,7 @@ watch(refreshCounter, () => {
 });
 
 const handleSelectFromLayer = (gene: Gene) => {
-    if (!activeArrows.value.find(gene => gene.firstNucleoid === gene.firstNucleoid && gene.lastNucleoid === gene.lastNucleoid)) {
+    if (!activeArrows.value.find(activeGene => activeGene.firstNucleoid === gene.firstNucleoid && activeGene.lastNucleoid === gene.lastNucleoid)) {
         activeArrows.value.push(gene);
     }
 }
