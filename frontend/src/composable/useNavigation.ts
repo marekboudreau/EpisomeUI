@@ -25,6 +25,7 @@ const friction = 0.95;
 const velocity = ref(0);
 const rafId = ref(0);
 const lastMouseX = ref(0);
+const lastMouseY = ref(0);
 const MAX_VELOCITY_PERCENT = 0.08;
 
 const isFocusing = ref(false)
@@ -96,7 +97,7 @@ export function useNavigation() {
             const mousePercent = (event.clientX - screenZone.left) / screenZone.width
             const mousePose = min.value + (mousePercent * (max.value - min.value));
 
-            let zoomScale = event.deltaY * 6
+            let zoomScale = event.deltaY * 6 * (zoom.value / INITIAL_GENE_RANGE)
             if (isShiftPressed.value) zoomScale *= 3
 
             zoom.value = Math.max(100, zoom.value + zoomScale);
@@ -138,20 +139,40 @@ export function useNavigation() {
         rafId.value = requestAnimationFrame(applyInertia);
     };
     const handleMousedown = (e: MouseEvent) => {
-        if (isCtrlPressed.value) return;
-
         cancelAnimationFrame(rafId.value);
         velocity.value = 0;
 
         isDragging.value = true;
         lastMouseX.value = e.clientX;
+        lastMouseY.value = e.clientY;
     };
     const handleDrag = (e: MouseEvent) => {
         if (!isDragging.value) return;
         if (isAnyGeneSelected.value) return
 
         const deltaX = e.clientX - lastMouseX.value;
+        const deltaY = e.clientY - lastMouseY.value;
         lastMouseX.value = e.clientX;
+        lastMouseY.value = e.clientY;
+
+        if (isCtrlPressed.value) {
+            velocity.value = 0;
+
+            const screenZone = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            const mousePercent = (e.clientX - screenZone.left) / screenZone.width
+            const mousePose = min.value + (mousePercent * (max.value - min.value));
+
+            let zoomScale = (-deltaX + deltaY) * 12 * (zoom.value / INITIAL_GENE_RANGE)
+            if (isShiftPressed.value) zoomScale *= 3
+
+            zoom.value = Math.max(100, zoom.value + zoomScale);
+            min.value = mousePose - (zoom.value * mousePercent);
+            max.value = min.value + zoom.value;
+
+            applyLimits()
+            updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+            return;
+        }
 
         const container = e.currentTarget as HTMLElement;
         const screenWidth = container.clientWidth;
