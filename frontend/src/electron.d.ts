@@ -1,3 +1,5 @@
+import type { Gene } from './types/geneType';
+
 export interface IElectronAPI {
     getFilePath: (file: File) => string;
     sendStartParsing: (path: string, params: { min: number; max: number; requestId: number; tabIndex: number; filterRegions?: readonly { start: number, end: number }[] }) => void;
@@ -14,6 +16,7 @@ export interface IElectronAPI {
     sendApplyLengthFilter: (filePath: string, minLen: number | null, maxLen: number | null, requestId: number) => void;
     onPlasmidFilterRegions: (callback: (data: { regions: readonly { start: number, end: number }[], requestId: number }) => void) => void;
     sendClearPlasmidFilter: () => void;
+    findGeneByLocusTag: (filePath: string, locusTag: string) => Promise<Gene | null>;
     getGenesInRegions: (filePath: string, regions: readonly any[], plasmidFilePath?: string) => Promise<any[]>;
     onDownloadProgress: (callback: (data: { progress: number }) => void) => void;
     saveTsvFile: (content: string, defaultFilename: string) => Promise<{ saved: boolean, filePath?: string }>;

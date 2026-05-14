@@ -21,6 +21,7 @@ watch(() => props.options, (newOptions) => {
 
 const selectorStyle = computed(() => {
     if (hoveredIndex.value === -1 || props.options.length === 0) return { opacity: 0, transform: 'translateY(0) scaleX(1)' };
+    const activeOption = props.options[hoveredIndex.value];
     
     let top = PADDING + (hoveredIndex.value * (ITEM_HEIGHT + GAP));
     let height = ITEM_HEIGHT;
@@ -61,10 +62,12 @@ const navDown = ()=>{
     }
 }
 
-const validateChoice = () => {
+const validateChoice = async () => {
     const option = props.options[hoveredIndex.value];
-    if (option) option.action();
-    emit('close');
+    if (!option) return;
+
+    const shouldClose = await option.action();
+    if (shouldClose !== false) emit('close');
 }
 const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp') navUp();
@@ -84,13 +87,13 @@ onUnmounted(() => {
 <template>
     <div class="suggestion-box">
         <div class="bubble-wrapper">
-            <div class="selector-bg" :style="selectorStyle"></div>
+            <div class="selector-bg" :class="{ 'is-error': options[hoveredIndex]?.isError }" :style="selectorStyle"></div>
 
             <div 
                 v-for="(option, index) in options" 
                 :key="option.label" 
                 class="suggestion-item" 
-                :class="{ 'is-active': hoveredIndex === index }"
+                :class="{ 'is-active': hoveredIndex === index, 'is-error': option.isError }"
                 @mouseenter="hoveredIndex = index"
                 @click="validateChoice"
             >
@@ -138,12 +141,26 @@ onUnmounted(() => {
     border-radius: 12px;
     pointer-events: none;
     z-index: 0;
+    overflow: hidden;
     
     transition: 
         transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
         height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
         border-radius 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
         opacity 0.2s ease;
+}
+
+.selector-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ff4d4d;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.selector-bg.is-error::after {
+    opacity: 1;
 }
 
 .suggestion-item {
@@ -160,18 +177,23 @@ onUnmounted(() => {
     cursor: pointer;
     background: transparent;
 
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .suggestion-item.is-active {
     transform: translateX(4px) !important
 }
+
 .suggestion-item p {
     margin: 0;
     color: var(--text-color);
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.2;
+}
+
+.suggestion-item.is-error p {
+    animation: shake-text 0.35s ease;
 }
 
 .bubble-enter-active {
@@ -195,7 +217,6 @@ onUnmounted(() => {
     animation: bubble-exit 0.3s ease-in forwards;
 }
 
-/*Text de l'utilisateur en rouge*/
 .suggestion-item p :deep(.highlight) {
     color: #ff4d4d;
     font-weight: bold;
@@ -212,6 +233,14 @@ onUnmounted(() => {
     0% {opacity: 1; transform: scale(1, 1);}
     30% {transform: scale(1.05, 0.95);}
     100% {opacity: 0; transform: scale(0.3, 0);}
+}
+
+@keyframes shake-text {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
 }
 
 </style>

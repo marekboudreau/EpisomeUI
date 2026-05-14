@@ -6,10 +6,12 @@ import { useFilters } from './useFilters';
 import { useSectionJump } from './useSectionJump';
 
 export function useSearchTool(searchQuery: Ref<string>) {
-    const { getTotalGenomeLength, goToPose, min, max } = useNavigation();
-    const { applyPlasmidFilter, clearPlasmidFilter, clearLengthFilter, applyLengthFilter, applyMaxLengthFilter, clearMaxLengthFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader, activePlasmidData, activeLengthFilter, activeMaxLengthFilter } = useTabStore();
+    const { getTotalGenomeLength, goToPose, focus, min, max } = useNavigation();
+    const { applyPlasmidFilter, clearPlasmidFilter, clearLengthFilter, applyLengthFilter, applyMaxLengthFilter, clearMaxLengthFilter, activePlasmidFilterPercent, activePlasmidFilterMaxPercent, hasPlasmidReader, activePlasmidData, activeLengthFilter, activeMaxLengthFilter, activeTab, tabs } = useTabStore();
     const { addFilter, hasFilter } = useFilters();
     const { jumpForward } = useSectionJump();
+    const invalidLocusTag = ref<string | null>(null);
+    let resetInvalidLocusTagTimer: ReturnType<typeof setTimeout> | null = null;
 
     const highlight = (text: string, query: string) => {
         if (!query) return text;
@@ -24,6 +26,28 @@ export function useSearchTool(searchQuery: Ref<string>) {
         const numericPart = isPercent ? query.slice(0, -1) : query;
         const isNumeric = /^\d+$/.test(numericPart);
         const numQuery = Number(numericPart);
+        const currentTab = tabs.value[activeTab.value];
+
+        if (query && currentTab?.filePath) {
+            list.push({
+                label: highlight(`${query} | Locus_tag`, query),
+                isError: invalidLocusTag.value === query,
+                action: async () => {
+                    const gene = await window.electronAPI.findGeneByLocusTag(currentTab.filePath!, query);
+                    if (gene) {
+                        focus(gene.firstNucleoid, gene.lastNucleoid, gene);
+                        return true;
+                    }
+
+                    invalidLocusTag.value = query;
+                    if (resetInvalidLocusTagTimer) clearTimeout(resetInvalidLocusTagTimer);
+                    resetInvalidLocusTagTimer = setTimeout(() => {
+                        if (invalidLocusTag.value === query) invalidLocusTag.value = null;
+                    }, 1000);
+                    return false;
+                }
+            });
+        }
 
         if (isNumeric) {
             const totalGenome = getTotalGenomeLength().value;
@@ -106,7 +130,6 @@ export function useSearchTool(searchQuery: Ref<string>) {
                 });
             }
         }
-
         return list;
     });
 

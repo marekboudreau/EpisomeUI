@@ -531,6 +531,38 @@ function createWindow() {
     });
   });
 
+  ipcMain.handle('find-gene-by-locus-tag', async (event, filePath, locusTag) => {
+    const searchedLocusTag = (locusTag || '').trim().toLowerCase();
+    if (!filePath || !searchedLocusTag) return null;
+
+    const stream = fs.createReadStream(filePath);
+    const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+    let currentGene = null;
+
+    const isMatchingGene = (gene) => gene?.locusTag?.trim().toLowerCase() === searchedLocusTag;
+
+    for await (const line of rl) {
+      const newGene = geneReaderService.parseLine(line);
+      if (!newGene) continue;
+
+      if (currentGene && currentGene.firstNucleoid === newGene.firstNucleoid && currentGene.lastNucleoid === newGene.lastNucleoid) {
+        if (newGene.type === 'cds') currentGene.type = 'cds';
+        geneReaderService.setLastGeneForStreamingParse(currentGene);
+        continue;
+      }
+
+      if (isMatchingGene(currentGene)) {
+        rl.close();
+        stream.destroy();
+        return { ...currentGene };
+      }
+
+      currentGene = newGene;
+    }
+
+    return isMatchingGene(currentGene) ? { ...currentGene } : null;
+  });
+
   ipcMain.handle('get-genes-in-regions', async (event, filePath, regions, plasmidFilePath) => {
     const fileSize = fs.statSync(filePath).size;
     let bytesRead = 0;

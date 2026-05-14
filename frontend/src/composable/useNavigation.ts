@@ -97,7 +97,7 @@ export function useNavigation() {
             const mousePercent = (event.clientX - screenZone.left) / screenZone.width
             const mousePose = min.value + (mousePercent * (max.value - min.value));
 
-            let zoomScale = event.deltaY * 6 * (zoom.value / INITIAL_GENE_RANGE)
+            let zoomScale = event.deltaY * 3 * (zoom.value / INITIAL_GENE_RANGE)
             if (isShiftPressed.value) zoomScale *= 3
 
             zoom.value = Math.max(100, zoom.value + zoomScale);

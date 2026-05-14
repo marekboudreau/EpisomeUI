@@ -8,14 +8,8 @@ export class geneReaderService {
     public genes = ref<Gene[]>([]);
     private nextGeneBatch: Gene[] = [];
     private static lastGene: Gene | null = null;
-    /** GBFF /translation can span lines; mirrors main-process streaming parser behaviour. */
     private static gbffReadingTranslation = false;
 
-    /**
-     * When streaming parse merges a duplicate-range gene+CDS into one object, parseLine still
-     * creates a new CDS object internally — point lastGene back at the merged feature so qualifiers
-     * (including /translation) attach to what the UI receives.
-     */
     public static setLastGeneForStreamingParse(gene: Gene | null) {
         this.lastGene = gene;
     }

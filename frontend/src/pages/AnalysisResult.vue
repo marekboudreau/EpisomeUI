@@ -17,7 +17,7 @@ import alertBox from '@/components/alertBox.vue';
 import SectionJumpButton from '@/components/SectionJumpButton.vue';
 
 const { width: windowWidth } = useWindowSize();
-const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected } = useNavigation();
+const { min, max, handleHorizontalScroll, isCtrlPressed, handleDrag, handleMousedown, handleMouseup, isFocusing, isDragging, isShiftPressed, isAnyGeneSelected, selectedGene } = useNavigation();
 const { isCurrentTabDefined, layersToShow, activeTab, refreshCounter, hasActiveFilters } = useTabStore()
 
 const alertMessage = ref<string | null>(null);
@@ -29,10 +29,14 @@ watch(refreshCounter, () => {
 });
 
 const handleSelectFromLayer = (gene: Gene) => {
-    if (!activeArrows.value.find(g => g.id === gene.id)) {
+    if (!activeArrows.value.find(gene => gene.firstNucleoid === gene.firstNucleoid && gene.lastNucleoid === gene.lastNucleoid)) {
         activeArrows.value.push(gene);
     }
 }
+
+watch(selectedGene, (gene) => {
+    if (gene) handleSelectFromLayer(gene);
+});
 
 const handleRemoveArrow = (gene: Gene) => {
     if (isAnyGeneSelected.value) return

@@ -1,4 +1,5 @@
 export interface Option{
     label: string;
-    action: () => void;
+    action: () => void | boolean | Promise<void | boolean>;
+    isError?: boolean;
 }
