@@ -9,16 +9,6 @@ const { height } = useWindowSize();
 const bubbleRefs = ref<HTMLElement[]>([]);
 const tuckedIds = ref<Set<string>>(new Set());
 
-const getFilterPrefixParts = (label: string) => {
-    const [prefix = ''] = label.split('|');
-    const [remove = '', operator = '', value = ''] = prefix.trim().split(/\s+/);
-    return { remove, operator, value };
-}
-
-const getFilterDescription = (label: string) => {
-    return label.split('|').slice(1).join('|').trim();
-}
-
 const graphZone = computed(() => {
     const mid = height.value / 2;
     const halfGraphZone = GRAPH_ZONE_HEIGHT / 2
@@ -65,15 +55,7 @@ watch(height, () => {
                 <div class="bubble-wrapper">
                     <div class="selector-bg"></div>
                     <div class="filter-content">
-                        <p>
-                            <span class="filter-prefix">
-                                <span class="filter-remove">{{ getFilterPrefixParts(filter.label).remove }}</span>
-                                <span>{{ getFilterPrefixParts(filter.label).operator }}</span>
-                                <span class="filter-value">{{ getFilterPrefixParts(filter.label).value }}</span>
-                                <span>|</span>
-                            </span>
-                            <span class="filter-description">{{ getFilterDescription(filter.label) }}</span>
-                        </p>
+                        <p v-html="filter.label"></p>
                     </div>
                 </div>
             </div>
@@ -167,34 +149,8 @@ watch(height, () => {
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.2;
-    text-align: left;
+    text-align: center;
     width: 100%;
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    column-gap: 4px;
-    align-items: center;
-}
-
-.filter-prefix {
-    display: grid;
-    grid-template-columns: 14px 8px 4ch max-content;
-    column-gap: 4px;
-    align-items: center;
-    white-space: nowrap;
-}
-
-.filter-remove {
-    color: #ff4d4d;
-    font-weight: 800;
-}
-
-.filter-value {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-
-.filter-description {
-    white-space: nowrap;
 }
 
 /* Transitions */
