@@ -39,6 +39,8 @@ let globalMorphToNormal: () => void = () => { };
 
 let isSetup = false;
 let lastPoseBeforeFocus: Position = { min: 0, max: INITIAL_GENE_RANGE, zoom: INITIAL_GENE_RANGE };
+let lastGeneUpdateAt = 0;
+const GENE_UPDATE_MS = 200;
 
 watch([min, max], ([newMin], [oldMin]) => {
     if (isFocusing.value || isSwitchingTab.value || !selectedGene.value || oldMin === undefined) return;
@@ -54,6 +56,16 @@ export function useNavigation() {
     const { updateGenesFromActiveTab } = useTabStore();
     const { morphToNormal, morphToFocus } = useArrowMorph();
     globalMorphToNormal = morphToNormal;
+
+    const requestGeneUpdate = (isFocused: boolean, force = false) => {
+        if (!force && isDragging.value) return;
+
+        const now = Date.now();
+        if (!force && now - lastGeneUpdateAt < GENE_UPDATE_MS) return;
+
+        lastGeneUpdateAt = now;
+        updateGenesFromActiveTab(min.value, max.value, isFocused);
+    };
 
     const setTotalGenomeLength = (totalGenomeLength: number) => {
         const previousLength = TOTAL_GENOME_LENGTH.value;
@@ -97,7 +109,7 @@ export function useNavigation() {
             const mousePercent = (event.clientX - screenZone.left) / screenZone.width
             const mousePose = min.value + (mousePercent * (max.value - min.value));
 
-            let zoomScale = event.deltaY * 3 * (zoom.value / INITIAL_GENE_RANGE)
+            let zoomScale = event.deltaY * 6
             if (isShiftPressed.value) zoomScale *= 3
 
             zoom.value = Math.max(100, zoom.value + zoomScale);
@@ -117,7 +129,7 @@ export function useNavigation() {
             }
         }
         applyLimits();
-        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+        requestGeneUpdate(isAnyGeneSelected.value, true);
 
     };
 
@@ -125,6 +137,7 @@ export function useNavigation() {
     const applyInertia = () => {
         if (Math.abs(velocity.value) < 0.5 || isFocusing.value) {
             velocity.value = 0;
+            requestGeneUpdate(isAnyGeneSelected.value, true);
             return;
         }
 
@@ -132,7 +145,7 @@ export function useNavigation() {
         max.value = min.value + zoom.value;
 
         applyLimits();
-        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+        requestGeneUpdate(isAnyGeneSelected.value);
 
 
         velocity.value *= friction;
@@ -170,7 +183,6 @@ export function useNavigation() {
             max.value = min.value + zoom.value;
 
             applyLimits()
-            updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
             return;
         }
 
@@ -188,13 +200,12 @@ export function useNavigation() {
         max.value = min.value + zoom.value;
 
         applyLimits()
-        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
-
 
         velocity.value = (velocity.value * 0.8) + (clampedDelta * 0.2);
     };
     const handleMouseup = () => {
         isDragging.value = false;
+        requestGeneUpdate(isAnyGeneSelected.value, true);
         applyInertia();
     };
 
@@ -243,7 +254,7 @@ export function useNavigation() {
         min.value = pose - halfZoom;
         max.value = pose + halfZoom;
         applyLimits();
-        updateGenesFromActiveTab(min.value, max.value, isAnyGeneSelected.value);
+        requestGeneUpdate(isAnyGeneSelected.value, true);
 
     }
 
