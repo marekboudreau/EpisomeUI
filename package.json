@@ -1,12 +1,15 @@
 {
   "name": "episome-ui",
   "version": "1.0.0",
-  "main": "main.js",
+  "main": "main.dist.js",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "start": "cross-env NODE_OPTIONS=\"--import tsx\" electron main.js",
-    "dev": "vite frontend --config frontend/vite.config.ts"
+    "dev": "vite frontend --config frontend/vite.config.ts",
+    "build:main": "esbuild main.js --bundle --platform=node --external:electron --outfile=main.dist.js",
+    "build:frontend": "vite build frontend --config frontend/vite.config.ts",
+    "dist": "node scripts/prepare-release.mjs && npm run build:frontend && npm run build:main && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder && node scripts/clean-release.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.1",
@@ -33,6 +36,8 @@
     "autoprefixer": "^10.4.27",
     "cross-env": "^10.1.0",
     "electron": "^40.8.0",
+    "electron-builder": "^26.8.1",
+    "esbuild": "^0.28.0",
     "npm-run-all2": "^8.0.4",
     "postcss": "^8.5.8",
     "tailwindcss": "^4.2.1",
@@ -44,5 +49,32 @@
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
+  },
+  "build": {
+    "appId": "com.episome.ui",
+    "productName": "EpisomeUI",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.dist.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "frontend/dist",
+        "to": "app-ui",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "${productName}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

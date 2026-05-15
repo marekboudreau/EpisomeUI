@@ -89,9 +89,13 @@ function createWindow() {
   });
 
   const isWindows = process.platform === 'win32';
-  vueProcess = isWindows
-    ? spawn('cmd', ['/c', 'npx', 'vite', 'frontend', '--config', 'frontend/vite.config.ts'], { shell: false })
-    : spawn('npx', ['vite', 'frontend', '--config', 'frontend/vite.config.ts'], { shell: false });
+  const isPackaged = app.isPackaged;
+
+  if (!isPackaged) {
+    vueProcess = isWindows
+      ? spawn('cmd', ['/c', 'npx', 'vite', 'frontend', '--config', 'frontend/vite.config.ts'], { shell: false })
+      : spawn('npx', ['vite', 'frontend', '--config', 'frontend/vite.config.ts'], { shell: false });
+  }
 
   // Vérifie si un gene chevauche au moins une région filtrée (recherche binaire)
   function geneOverlapsRegions(geneStart, geneEnd, regions) {
@@ -131,7 +135,9 @@ function createWindow() {
 
     const buffer = Math.max(10000, Math.floor((max - min) / 2));
 
-    require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions, lengthFilter }, null, 2));
+    if (!app.isPackaged) {
+      require('fs').writeFileSync(require('path').join(__dirname, 'debug_params.json'), JSON.stringify({ receivedFilterRegions: filterRegions, lengthFilter }, null, 2));
+    }
 
     //lecture du fichier (+injection de signal qui permet d'arreter la lecture)
     const stream = fs.createReadStream(filePath, { signal });
@@ -467,7 +473,9 @@ function createWindow() {
       if (currentRegion !== null) {
         regions.push(currentRegion);
       }
-      require('fs').writeFileSync(require('path').join(__dirname, 'debug_regions.json'), JSON.stringify({ filePath, minPercent, regions: regions.slice(0, 100), totalRegions: regions.length }, null, 2));
+      if (!app.isPackaged) {
+        require('fs').writeFileSync(require('path').join(__dirname, 'debug_regions.json'), JSON.stringify({ filePath, minPercent, regions: regions.slice(0, 100), totalRegions: regions.length }, null, 2));
+      }
       event.reply('plasmid-filter-regions', { regions, requestId });
     });
 
@@ -656,16 +664,27 @@ function createWindow() {
     return { saved: true, filePath };
   });
 
-  const pythonPath = isWindows
-    ? path.join(__dirname, 'backend', '.venv', 'Scripts', 'python.exe')
-    : path.join(__dirname, 'backend', '.venv', 'bin', 'python3');
-  const scriptPath = path.join(__dirname, 'backend', 'main.py');
-  pythonProcess = spawn(pythonPath, [scriptPath]);
+  if (!isPackaged) {
+    const pythonPath = isWindows
+      ? path.join(__dirname, 'backend', '.venv', 'Scripts', 'python.exe')
+      : path.join(__dirname, 'backend', '.venv', 'bin', 'python3');
+    const scriptPath = path.join(__dirname, 'backend', 'main.py');
 
-  waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
-    win.loadURL('http://127.0.0.1:5173');
-    win.webContents.openDevTools()
-  }).catch(err => console.error("Erreur waitOn:", err));;
+    if (fs.existsSync(pythonPath)) {
+      pythonProcess = spawn(pythonPath, [scriptPath]);
+    }
+
+    waitOn({ resources: ['http://127.0.0.1:5173'] }).then(() => {
+      win.loadURL('http://127.0.0.1:5173');
+      win.webContents.openDevTools()
+    }).catch(err => console.error("Erreur waitOn:", err));
+  } else {
+    const indexHtml = path.join(process.resourcesPath, 'app-ui', 'index.html');
+    if (!fs.existsSync(indexHtml)) {
+      console.error('UI build missing:', indexHtml);
+    }
+    win.loadFile(indexHtml);
+  }
 }
 app.whenReady().then(createWindow);
 

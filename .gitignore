@@ -29,3 +29,8 @@ frontend/pnpm-debug.log*
 
 # TypeScript
 frontend/*.tsbuildinfo
+
+# Electron build (keep only the exe locally; do not commit large binaries)
+release/
+dist_electron/
+main.dist.js
