@@ -3,12 +3,25 @@
   "minPercent": 30,
   "regions": [
     {
+<<<<<<< HEAD
       "start": 877301,
       "end": 884100
     },
     {
       "start": 904501,
       "end": 916500
+=======
+      "start": 1,
+      "end": 876400
+    },
+    {
+      "start": 885001,
+      "end": 903600
+    },
+    {
+      "start": 917401,
+      "end": 4667966
+>>>>>>> parent of d3f1452 (text allignement in the applied filter bubbles)
     }
   ],
   "totalRegions": 2
